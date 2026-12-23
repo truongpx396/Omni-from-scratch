@@ -28,6 +28,18 @@
 
 ---
 
+## Clarifications
+
+### Session 2026-12-24
+
+- Q: What should the capstone omni model take as input and produce as output? → A: Input text, image, audio, video. Output text and streaming speech. Image generation taught in chapter 19 as an optional capstone add-on; no video generation.
+- Q: What hardware and budget should the capstone omni speedrun be designed around? → A: Two tiers, same code and recipe. Baseline: one 24 GB GPU, ≤ 24 h or ≤ US$50, model ~0.1–0.3B. Pro: one 8×H100 node, ≤ 8 h or ≤ US$300, model ~0.5–1B.
+- Q: Which parts of the default capstone speedrun must be trained from scratch, and which may start from small open pretrained components? → A: Hybrid default. From scratch: text tokenizer, language backbone, modality connectors, speech generator (Talker). Reused by default: small open vision encoder, audio encoder, speech codec. Each reused part is taught from scratch in its own chapter and selectable via an "all-from-scratch" config.
+- Q: Which human languages should the capstone model understand and speak (text and speech)? → A: English in the default capstone, plus a bonus "add your own language" recipe (tokenizer extension, data sourcing, speech data, evaluation) with one fully worked second-language example.
+- Q: What should be the main way a learner reads and runs each chapter? → A: Single source, many views. Each chapter is one commented, runnable source that is auto-rendered into a notebook, a docs-website page, and the summary script; CI checks that they match.
+
+---
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### Primary personas
@@ -113,10 +125,11 @@ The learner runs a single "omni speedrun" command. It reproduces the full pipeli
 
 **Acceptance Scenarios**:
 
-1. **Given** the reference single-GPU machine, **When** the learner runs the speedrun, **Then** it completes within the documented time budget and produces checkpoints, a report card, and a demo.
-2. **Given** the smoke version of the speedrun, **When** run on a laptop CPU, **Then** it completes end to end in under 30 minutes, proving the pipeline works (quality is not expected).
-3. **Given** a finished speedrun, **When** the learner submits the report card, **Then** it can be compared on the leaderboard by score, time, cost, and hardware.
-4. **Given** the capstone architecture chapter, **When** the learner reads it, **Then** they can explain and choose between the main omni designs: adapter-based vs. native early fusion, separate Talker vs. multi-stream vs. interleaved speech tokens, and discrete vs. diffusion image output.
+1. **Given** the baseline-tier machine (one 24 GB GPU), **When** the learner runs the speedrun with the baseline config, **Then** it completes within 24 hours and produces checkpoints, a report card, and a demo.
+2. **Given** the pro-tier machine (one 8×H100 node), **When** the learner runs the same speedrun with the pro config, **Then** it completes within 8 hours and the report card shows higher scores than the baseline tier on every modality.
+3. **Given** the smoke version of the speedrun, **When** run on a laptop CPU, **Then** it completes end to end in under 30 minutes, proving the pipeline works (quality is not expected).
+4. **Given** a finished speedrun, **When** the learner submits the report card, **Then** it can be compared on the leaderboard by score, time, cost, and hardware.
+5. **Given** the capstone architecture chapter, **When** the learner reads it, **Then** they can explain and choose between the main omni designs: adapter-based vs. native early fusion, separate Talker vs. multi-stream vs. interleaved speech tokens, and discrete vs. diffusion image output.
 
 ---
 
@@ -195,7 +208,7 @@ A contributor adds a new bonus topic or chapter. A chapter template, contributio
 - **Results vary between runs:** documented seeds and expected ranges (not single numbers) are given, with known sources of nondeterminism explained.
 - **Upstream tools change:** the environment is pinned and checked regularly. Breaking changes are tracked in a changelog.
 - **Third-party pretrained parts (e.g., an off-the-shelf audio or vision encoder):** always paired with a from-scratch option so "from scratch" holds, with license notes for the borrowed ones.
-- **Non-English learners and non-English data:** text explains the impact of multilingual data and tokenizer choices. Content is written in plain English that translates well.
+- **Non-English learners and non-English data:** the default capstone is English-only. Learners who need another language follow the "add your own language" recipe (FR-043). The tokenizer chapter explains how vocabulary choices affect non-English text efficiency. Content is written in plain English that translates well.
 - **Misuse of speech generation (voice cloning):** speech chapters include responsible-use notes and do not ship voice-cloning-of-real-people demos.
 
 ---
@@ -207,7 +220,7 @@ A contributor adds a new bonus topic or chapter. A chapter template, contributio
 **A. Curriculum structure**
 
 - **FR-001**: The curriculum MUST be organized as numbered parts and chapters that build on each other, in the order of the Chapter Map below. A top-level table of contents lists each chapter with its main notebook, summary script, and supplementary folder.
-- **FR-002**: The curriculum MUST offer at least three learning tracks: **Laptop track** (CPU, smoke runs only), **Single-GPU track** (full runs on one consumer GPU), and **Scale-up track** (multi-GPU). It MUST also offer a **Practitioner fast path** that marks which chapters to skim or skip.
+- **FR-002**: The curriculum MUST offer at least three learning tracks: **Laptop track** (CPU, smoke runs only), **Single-GPU track** (full runs on one 24 GB GPU; capstone baseline tier), and **Scale-up track** (multi-GPU up to one 8×H100 node; capstone pro tier). It MUST also offer a **Practitioner fast path** that marks which chapters to skim or skip.
 - **FR-003**: The curriculum MUST state the prerequisites, estimated reading time, estimated compute time and cost, and learning objectives at the top of every chapter.
 - **FR-004**: The curriculum MUST provide downloadable checkpoints and processed data at every chapter boundary so any chapter can be started on its own.
 - **FR-005**: The curriculum MUST include a "How to use this curriculum" guide that explains the tracks and the chapter structure, and how to get help, for each persona.
@@ -216,8 +229,7 @@ A contributor adds a new bonus topic or chapter. A chapter template, contributio
 
 - **FR-006**: Every chapter MUST contain:
   - a plain-language overview with at least one diagram, following the shared color code for data, steps, model, loss, checkpoint, and output;
-  - a main step-by-step notebook;
-  - a standalone summary script with the chapter's final code;
+  - one commented, runnable chapter source (the single source of truth), from which these are generated automatically: the main step-by-step notebook, the docs-website page, and the standalone summary script with the chapter's final code;
   - a smoke config and a full config;
   - exercises with worked solutions;
   - automated tests;
@@ -234,7 +246,7 @@ A contributor adds a new bonus topic or chapter. A chapter template, contributio
 - **FR-010**: Every chapter's smoke run MUST complete on a typical laptop CPU in under 10 minutes. Every chapter's full run MUST state its reference hardware, time, and memory.
 - **FR-011**: Every full run MUST be reproducible from a fixed seed and a pinned environment. Results MUST be reported as expected ranges, along with a reference training log to compare against.
 - **FR-012**: Every training stage MUST be driven by a small, readable config file. Any field can be overridden from the command line, and every stage has a matching smoke config.
-- **FR-013**: The curriculum MUST provide a single end-to-end "omni speedrun" command (with a smoke variant) that reproduces the capstone, and a dev log describing the experiments behind the reference settings.
+- **FR-013**: The curriculum MUST provide a single end-to-end "omni speedrun" command (with a smoke variant) that reproduces the capstone, and a dev log describing the experiments behind the reference settings. The capstone model MUST accept text, image, audio, and video as input and MUST produce text and streaming speech as output. Image output MUST be available as an optional add-on stage (from chapter 19) that the default speedrun does not need. Video output is excluded.
 - **FR-014**: The curriculum MUST provide a public leaderboard format: a report card with scores, wall-clock time, cost, and hardware, so learners can compare speedrun results.
 - **FR-015**: Every efficiency technique taught MUST come with a benchmark that measures its effect on speed, memory, and quality against the naive baseline on the learner's own hardware.
 
@@ -276,11 +288,13 @@ A contributor adds a new bonus topic or chapter. A chapter template, contributio
 
 **F. Quality and maintenance**
 
-- **FR-037**: All chapter tests and smoke runs MUST run automatically on every change, on the three major desktop operating systems.
+- **FR-037**: All chapter tests and smoke runs MUST run automatically on every change, on the three major desktop operating systems. The same automation MUST regenerate each chapter's notebook, docs page, and summary script from the chapter source, and MUST fail if any committed generated file differs from what is regenerated. Learners never edit generated views as the source.
 - **FR-038**: A chapter template and contribution guide MUST exist. An automated check MUST verify every chapter has all required parts (FR-006) and report which are missing.
 - **FR-039**: A changelog MUST record content and environment changes. Each chapter MUST show its last-verified date.
 - **FR-040**: Speech-generation chapters MUST include responsible-use guidance and MUST NOT ship demos that clone real people's voices.
 - **FR-041**: All bundled data, provided checkpoints, and third-party components MUST state their licenses. Every pretrained third-party component MUST have a from-scratch alternative in the curriculum.
+- **FR-042**: The default capstone speedrun MUST train these from scratch: the text tokenizer, the language backbone, the modality connectors (projectors/adapters), and the speech generator (Talker). It MAY reuse small, openly licensed pretrained components for the vision encoder, the audio encoder, and the speech codec only. An "all-from-scratch" capstone config MUST exist that replaces every reused component with the learner's own from chapters 13, 14, and 16. Its expected time, cost, and quality difference MUST be documented.
+- **FR-043**: The default capstone MUST target English for text and speech input and output. The curriculum MUST include a bonus "add your own language" recipe that covers tokenizer extension, text and speech data sourcing, speech-generator adaptation, and per-language evaluation. It MUST include one fully worked second-language example, with its own smoke and full configs and report card.
 
 ### Curriculum Scope: Chapter Map
 
@@ -315,7 +329,7 @@ A contributor adds a new bonus topic or chapter. A chapter template, contributio
 
 ### Key Entities
 
-- **Chapter**: a numbered learning unit. Has an overview, objectives, prerequisites, time/compute estimate, notebook, summary script, configs, exercises, solutions, tests, expected outputs, pitfalls, scale-up notes, further reading, optional bonus folders, and a last-verified date.
+- **Chapter**: a numbered learning unit built from one chapter source. Its notebook, docs page, and summary script are generated views of that source. Has an overview, objectives, prerequisites, time/compute estimate, notebook, summary script, configs, exercises, solutions, tests, expected outputs, pitfalls, scale-up notes, further reading, optional bonus folders, and a last-verified date.
 - **Learning Track**: a path through chapters (Laptop, Single-GPU, Scale-up, Practitioner fast path). Each chapter is marked required, optional, or skip for each track.
 - **Stage Config**: the readable settings for one training stage, in a smoke and a full variant, overridable from the command line.
 - **Shared Library Module**: reusable code promoted from a finished chapter and imported by later chapters.
@@ -334,8 +348,12 @@ A contributor adds a new bonus topic or chapter. A chapter template, contributio
 - **SC-001**: A learner with only basic Python finishes Part 0 and Part I through chapter 05 and has a text model producing readable sentences within **2 weekends (≈ 16 study hours)** on the Laptop or free-cloud track.
 - **SC-002**: **100%** of chapters include every required part (FR-006), checked automatically.
 - **SC-003**: **100%** of chapter smoke runs finish in **under 10 minutes** on a typical laptop CPU. The full speedrun smoke variant finishes in **under 30 minutes**.
-- **SC-004**: The capstone omni speedrun completes on a single 24 GB consumer GPU in **≤ 24 hours**, or **≤ US$50** of rented compute. It yields a model that accepts text, image, audio, and video and answers in text and streaming speech.
-- **SC-005**: The capstone demo's time to first spoken audio is **under 1 second** on the reference single GPU.
+- **SC-004**: The capstone omni speedrun meets both tiers with the same code:
+  - **Baseline tier:** one 24 GB GPU in **≤ 24 hours**, or **≤ US$50** of rented compute (model ~0.1–0.3B).
+  - **Pro tier:** one 8×H100 node in **≤ 8 hours**, or **≤ US$300** (model ~0.5–1B).
+
+  Both yield a model that accepts text, image, audio, and video and answers in text and streaming speech.
+- **SC-005**: The capstone demo's time to first spoken audio is **under 1 second** on a single 24 GB GPU, for models from both tiers.
 - **SC-006**: Following the efficiency chapter raises single-GPU training throughput by **at least 3×** over the naive baseline from chapter 05, at equal or better validation loss.
 - **SC-007**: The scaling-laws exercise predicts a 10×-larger run's final loss within **5%**.
 - **SC-008**: In pilot testing, **at least 90%** of learners rate chapter explanations "clear" or "very clear". **At least 80%** complete each chapter's exercises without opening the solution more than once.
@@ -350,12 +368,13 @@ A contributor adds a new bonus topic or chapter. A chapter template, contributio
 
 - **Audience baseline:** learners can read and write basic Python. No prior deep-learning knowledge is assumed (Appendix A and chapter 01 cover it).
 - **Language and framework:** the user's input points to Python with plain, hand-written deep-learning code ("plain PyTorch"), with minimal high-level training libraries in the core path. High-level libraries appear only in comparison, bonus, or practitioner sections. Final tool choices are confirmed in the planning phase.
-- **Reference hardware:** "single GPU" means one consumer or cloud GPU with 24 GB memory. "Laptop" means a modern laptop with 16 GB RAM and no discrete GPU. Multi-GPU means 2–8 GPUs on one node.
-- **Capstone scope:** the capstone omni model takes text, image, audio, and video as **input** and produces text and streaming speech as **output**. Image generation is taught in its own chapter (19) and offered as an optional capstone extension. **Video generation is out of scope.**
-- **Scale of "from scratch":** the capstone is small (roughly 0.1B–1B parameters), in the spirit of MiniMind-O and nanochat. The curriculum shows how the same recipe scales, but does not train frontier-size models.
-- **Pretrained parts:** small pretrained encoders or codecs MAY be used to save compute, but every one has a from-scratch alternative taught in the curriculum (FR-041).
+- **Reference hardware (confirmed 2026-12-24):** "single GPU" / baseline tier means one consumer or cloud GPU with 24 GB memory. "Pro tier" means one node with 8×H100-class GPUs. "Laptop" means a modern laptop with 16 GB RAM and no discrete GPU. The Scale-up track covers 2–8 GPUs on one node.
+- **Capstone scope (confirmed 2026-12-24):** see FR-013. The default speedrun covers text, image, audio, and video in; text and streaming speech out. Image generation is an optional add-on. **Video generation is out of scope.**
+- **Scale of "from scratch":** the capstone is small: ~0.1–0.3B parameters (baseline tier) and ~0.5–1B (pro tier), in the spirit of MiniMind-O and nanochat. The curriculum shows how the same recipe scales, but does not train frontier-size models.
+- **Pretrained parts (confirmed 2026-12-24):** see FR-042. Only the vision encoder, the audio encoder, and the speech codec may be reused by default. The language backbone is never reused in the core path; starting from an open pretrained LLM belongs to the practitioner appendix (G) only.
 - **Data:** only openly licensed public datasets are used. Small samples are bundled for smoke runs; larger data is downloaded on demand.
-- **Delivery format:** a public code repository with notebooks, scripts, and markdown docs, optionally rendered as a documentation website. Video lectures are out of scope for v1.
-- **Content language:** English, written in plain, simple sentences.
+- **Delivery format (confirmed 2026-12-24):** a public code repository. Each chapter has one runnable source that is rendered into a notebook (runnable locally or in free cloud notebooks), a documentation-website page, and a summary script (FR-006, FR-037). Video lectures are out of scope for v1.
+- **Content language:** curriculum text is in English, written in plain, simple sentences.
+- **Model language (confirmed 2026-12-24):** see FR-043. Which language is the worked second-language example is decided during planning, based on open speech and text data availability.
 - **Release strategy:** parts are released in order (Part 0–I first as the MVP), each part usable on its own when released.
 - **Dependencies:** the curated resource list in `docs/resources.md`, public datasets (e.g., FineWeb-family text, FineVision-style image-text, Emilia-style speech), and open evaluation suites.
