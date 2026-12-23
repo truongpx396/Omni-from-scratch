@@ -1,0 +1,104 @@
+# Contract: Stage Config Schema (TOML)
+
+Configs are loaded into typed dataclasses (`omni/core/config.py`). Unknown keys are errors.
+Sections a stage does not use are omitted. This example is a full omni SFT config (annotated):
+
+```toml
+extends = "../../chapters/ch20_omni/configs/full.toml"   # optional, one level only
+
+[run]
+name = "omni-sft-baseline"
+seed = 1337
+out_dir = "runs"
+tier = "baseline"            # smoke | baseline | pro | custom
+
+[data]
+mixture = [                  # dataset-card ids with sampling weights (must sum to 1.0)
+  { card = "smoltalk-en",       weight = 0.35 },
+  { card = "finevision-sub",    weight = 0.30 },
+  { card = "spoken-instruct-en", weight = 0.25 },
+  { card = "avqa-sub",          weight = 0.10 },
+]
+seq_len = 4096
+pack = true                  # sequence packing with document masks
+
+[model]
+arch = "thinker"             # gpt_classic | gpt_modern | thinker | talker | vlm | codec | vq
+d_model = 1024
+n_layers = 16
+n_heads = 16
+n_kv_heads = 4               # GQA
+ffn = "swiglu"
+norm = "rmsnorm"
+qk_norm = true
+pos = "mrope"                # learned | rope | mrope (time-aligned multimodal RoPE)
+moe = { enabled = false, n_experts = 8, top_k = 2 }
+vocab_size = 32768
+
+[vision]
+encoder = "reused:vision_encoder"    # or "scratch:ch13/vit-tiny"
+projector = "mlp2"
+token_compress = "pixel_shuffle_2x2"
+freeze_encoder = true
+
+[audio]
+encoder = "reused:audio_encoder"     # or "scratch:ch14/audio-enc"
+frame_rate_hz = 12.5
+freeze_encoder = true
+
+[video]
+fps = 2
+max_frames = 32
+
+[talker]                     # only for talker / speedrun configs
+codec = "reused:speech_codec"        # or "scratch:ch16/rvq-codec"
+n_codebooks = 8
+pattern = "delay"            # delay | depth
+d_model = 512
+n_layers = 8
+
+[train]
+stage = "sft"                # pretrain | align | omni-pretrain | sft | lora | dpo | grpo | talker | ...
+max_steps = 6000
+batch_tokens = 262144
+grad_accum = 8
+grad_checkpointing = false
+freeze = ["vision.encoder", "audio.encoder"]
+init_from = "artifact:speedrun/baseline/S3"
+
+[optim]
+name = "muon+adamw"          # adamw | muon+adamw
+lr = 3e-4
+muon_lr = 0.02
+weight_decay = 0.1
+schedule = "wsd"             # cosine | wsd (warmup-stable-decay)
+warmup_steps = 200
+grad_clip = 1.0
+
+[precision]
+dtype = "bf16"               # fp32 | bf16 | fp8 (pro tier, H100 only)
+compile = true
+attention = "sdpa"           # naive | sdpa
+
+[parallel]
+strategy = "single"          # single | ddp | fsdp | fsdp+ep
+world_size = 1
+
+[eval]
+every_steps = 500
+tasks = ["core-mini", "vqa-mini", "wer-librispeech-mini", "avqa-mini"]
+
+[log]
+every_steps = 10
+backend = "jsonl"            # jsonl (always) | wandb (optional)
+```
+
+## Validation rules
+
+- `data.mixture` weights sum to 1.0 ± 1e-6. Every `card` exists in `data/cards/`.
+- `n_heads % n_kv_heads == 0`; `d_model % n_heads == 0`.
+- `reused:*` values must be in `omni/components.toml`. In an `all_from_scratch` config, any
+  `reused:*` value is an error.
+- `precision.dtype = "fp8"` requires `run.tier = "pro"` or `custom` and an FP8-capable GPU.
+- Smoke configs: the estimated runtime on `laptop-cpu` must be < 10 min (estimator in
+  `omni/core/estimate.py`; checked in CI by actually running).
