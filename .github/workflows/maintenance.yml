@@ -1,0 +1,63 @@
+name: Monthly maintenance
+
+on:
+  schedule:
+    - cron: "0 5 2 * *"   # 05:00 UTC on the 2nd of every month
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  dependency-upgrade:
+    name: Upgrade dependencies and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Upgrade the lockfile
+        run: uv lock --upgrade
+      - name: Test with upgraded dependencies
+        id: tests
+        continue-on-error: true
+        run: |
+          uv sync --group dev --group data
+          uv run pytest -m "not gpu and not multigpu and not net"
+      - name: Open a PR if tests pass
+        if: steps.tests.outcome == 'success'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: chore/monthly-dependency-upgrade
+          title: "chore: monthly dependency upgrade"
+          commit-message: "chore: upgrade locked dependencies"
+          body: "Automated monthly `uv lock --upgrade`. CPU tests passed with the new versions."
+      - name: Open an issue if tests fail
+        if: steps.tests.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --title "Monthly dependency upgrade breaks tests" \
+            --body "The CPU test suite fails after \`uv lock --upgrade\`. See run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}."
+
+  staleness:
+    name: Find chapters not re-verified in 6 months
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Check last_verified dates
+        id: stale
+        if: hashFiles('tools/check_chapters.py') != ''
+        continue-on-error: true
+        run: uv run --no-project python tools/check_chapters.py --staleness-only > stale.txt
+      - name: Open an issue listing stale chapters
+        if: steps.stale.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --title "Chapters need re-verification (SC-011)" --body-file stale.txt

@@ -1,0 +1,64 @@
+# Docs site for Omni-from-Scratch, built with Zensical (research R4).
+# Build locally: uv sync --group docs && uv run zensical build
+# Keys follow the Material for MkDocs layout, so falling back to mkdocs-material is a small change.
+#
+# Chapter pages are generated: tools/build_chapters.py copies each chapters/*/README.md into
+# docs/chapters/ (git-ignored until then). Pages are added to `nav` as they are released.
+
+[project]
+site_name = "Omni-from-Scratch"
+site_description = "Learn to build an efficient omni model from scratch: text, image, audio and video in; text and speech out."
+site_url = "https://truongpx396.github.io/Omni-from-scratch/"
+repo_url = "https://github.com/truongpx396/Omni-from-scratch"
+edit_uri = "edit/main/docs/"
+docs_dir = "docs"
+nav = [
+  { "Resources" = "resources.md" },
+]
+
+[project.theme]
+language = "en"
+features = [
+  "content.code.annotate",
+  "content.code.copy",
+  "content.tabs.link",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+toc.permalink = true
+pymdownx.arithmatex.generic = true
+pymdownx.details = {}
+pymdownx.highlight.anchor_linenums = true
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+pymdownx.tabbed.alternate_style = true
+pymdownx.tasklist.custom_checkbox = true

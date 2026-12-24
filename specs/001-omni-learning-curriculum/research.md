@@ -20,11 +20,13 @@ verification task during implementation (license or number to confirm with a ref
   the mel/STFT front-end ourselves, which is also better pedagogy).
 
 ### R2. Environment and dependency management
-- **Decision**: `uv` with one `pyproject.toml` and `uv.lock`. Optional dependency groups:
-  `core` (torch, numpy, tomli-w), `data` (pyarrow, huggingface_hub for downloads only),
-  `audio-io` (soundfile), `vision-io` (pillow, av for video decode), `serve` (fastapi,
-  uvicorn, websockets), `docs` (zensical, jupytext), `dev` (pytest, ruff, jsonschema, transformers
-  for reference tests only), `practitioner` (transformers, peft, trl: appendix G only).
+- **Decision**: `uv` with one `pyproject.toml` and `uv.lock`. Core dependencies are always
+  installed as project dependencies: torch, numpy, safetensors (checkpoint format), tomli-w,
+  jsonschema (report-card validation). Optional dependency groups: `data` (pyarrow,
+  huggingface_hub for downloads only), `audio-io` (soundfile), `vision-io` (pillow, av for video
+  decode), `serve` (fastapi, uvicorn, websockets), `docs` (zensical, jupytext), `dev` (pytest,
+  ruff, jupytext, transformers for reference tests only), `practitioner` (transformers, peft,
+  trl: appendix G only).
 - **Rationale**: one-command reproducible installs (Principle VI); groups keep the laptop
   install tiny.
 - **Alternatives**: pip + requirements.txt (no lockfile); conda/pixi (heavier; pixi is good but

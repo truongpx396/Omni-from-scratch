@@ -78,7 +78,7 @@ def run_checks(e1, e2, e3):
     except NotImplementedError:
         results["e1"] = None
     try:
-        expected = torch.tensor([[1, 0, 0, 0], [1, 1, 0, 0], [0, 1, 1, 0], [0, 0, 1, 1]], dtype=torch.bool)
+        expected = torch.tensor([[1, 0, 0, 0], [1, 1, 0, 0], [0, 1, 1, 0], [0, 0, 1, 1]]).bool()
         causal = torch.ones(6, 6, dtype=torch.bool).tril()
         results["e2"] = torch.equal(e2(4, 2), expected) and torch.equal(e2(6, 6), causal)
     except NotImplementedError:

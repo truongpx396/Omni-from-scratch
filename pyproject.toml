@@ -1,0 +1,70 @@
+[project]
+name = "omni-from-scratch"
+version = "0.1.0"
+description = "Learn to build an efficient omni model (text, image, audio, video in; text and speech out) from scratch."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12,<3.13"
+# Core: everything the learning path needs. Plain PyTorch, no high-level training libraries.
+dependencies = [
+    "torch>=2.14",
+    "numpy>=2.0",
+    "safetensors>=0.4",  # safe checkpoint format (no pickle)
+    "tomli-w>=1.0",      # write resolved TOML configs
+    "jsonschema>=4.21",  # validate report cards (omni submit)
+]
+
+[project.scripts]
+omni = "omni.cli.main:main"
+
+[dependency-groups]
+# Install with: uv sync --group <name> [--group <name> ...]
+data = ["pyarrow>=16", "huggingface_hub>=0.24"]   # downloads only (research R2)
+audio-io = ["soundfile>=0.12"]
+vision-io = ["pillow>=10", "av>=12"]
+serve = ["fastapi>=0.115", "uvicorn>=0.30", "websockets>=13"]
+docs = ["zensical>=0.1.7", "jupytext>=1.16"]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+    "jupytext>=1.16",
+    "transformers>=4.45",  # numerical reference models in tests only; never imported by omni/
+]
+practitioner = ["transformers>=4.45", "peft>=0.12", "trl>=0.11"]  # appendix G only
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["omni"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "chapters", "appendix"]
+addopts = "-ra --import-mode=importlib"
+markers = [
+    "smoke: end-to-end smoke run on CPU (< 10 min)",
+    "gpu: needs a CUDA GPU",
+    "multigpu: needs 2+ CUDA GPUs",
+    "slow: longer than 1 minute",
+    "net: needs network access (downloads)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["*.ipynb", "chapters/*/summary.py", "specs", ".specify"]
+
+[tool.ruff.format]
+# Teaching code in chapters is hand-aligned for readability; the formatter leaves it alone.
+exclude = ["chapters/**", "appendix/**"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# Chapter sources are notebooks in percent format: imports may appear mid-file, in the cell that
+# first needs them, and names defined in one cell are used in later cells. Markdown tables in
+# comments cannot wrap, so line width for chapter code is checked by tools/readability.py instead.
+"chapters/**/*.py" = ["E402", "B023", "E501"]
+"appendix/**/*.py" = ["E402", "B023", "E501"]

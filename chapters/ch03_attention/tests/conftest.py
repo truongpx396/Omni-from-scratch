@@ -6,6 +6,7 @@ what the generator will write to disk. `chapter` holds every name defined in `ma
 """
 
 import json
+import os
 import re
 import runpy
 import types
@@ -21,7 +22,7 @@ EXPORT_TAG = "export=omni/nn/attention.py"
 def export_cells_source(path: Path, tag: str) -> str:
     """Concatenate the code of every percent-format cell carrying `tag`, in order."""
     cells, current, keep = [], [], False
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         if line.startswith("# %%"):
             if keep:
                 cells.append("\n".join(current))
@@ -49,5 +50,10 @@ def attn():
 
 @pytest.fixture(scope="session")
 def chapter():
-    """Every name defined by running the chapter source top to bottom."""
-    return runpy.run_path(str(MAIN))
+    """Every name defined by running the chapter source top to bottom, from its own folder."""
+    old_cwd = os.getcwd()
+    os.chdir(CHAPTER_DIR)  # like a notebook: relative paths such as configs/smoke.toml work
+    try:
+        return runpy.run_path(str(MAIN))
+    finally:
+        os.chdir(old_cwd)

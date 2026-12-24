@@ -11,7 +11,7 @@ criteria (SC) in [spec.md](./spec.md). Commands follow [contracts/cli.md](./cont
 
 ```bash
 git clone <repo-url> omni-from-scratch && cd omni-from-scratch
-uv sync --group core --group dev          # laptop install
+uv sync --group dev                       # laptop install (core packages are always installed)
 omni doctor                               # prints hardware + recommended track
 ```
 
