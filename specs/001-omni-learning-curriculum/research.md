@@ -68,8 +68,9 @@ verification task during implementation (license or number to confirm with a ref
     returns `base` with `wrap_model` set for ddp/fsdp/fsdp+ep. ch10's own configs and the ch24
     speedrun (pro tier) call it on top of `hooks_from_config`.
 
-  Earlier stages (ch05–ch09) pass their hooks explicitly. The same pattern applies to the
-  inference engine (ch23 hooks for quantized linears and speculative drafts).
+  Earlier stages (ch05–ch09) pass their hooks explicitly. The inference engine (ch23) follows the
+  same rule from the other side: it quantizes models and adds draft models by wrapping or
+  replacing modules of earlier chapters' models at load time. It never edits their files.
 - **Ownership rule**: each library module is owned by exactly one chapter (the one whose export
   cells write it). Later chapters add new modules (e.g., `omni/nn/modern/rope.py`) and never edit
   earlier chapters' modules. `tools/check_chapters.py` enforces this.

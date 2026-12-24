@@ -44,8 +44,9 @@ planned → drafted → verified → published ⇄ stale
 ```
 
 - `drafted`: chapter source exists; anatomy check may still fail.
-- `verified`: anatomy + tests + smoke pass on 3 OSes, and full-run reference log attached (or
-  `pending` with owner).
+- `verified`: anatomy + tests + smoke pass on 3 OSes; full-run reference log attached (or
+  `pending` with owner); and this chapter's rows in `docs/targets.md` hold measured values
+  (FR-049).
 - `published`: listed on the docs site.
 - `stale`: `last_verified` older than 6 months (set automatically by CI).
 - `failing`: any gate fails; it returns to `verified` once fixed.

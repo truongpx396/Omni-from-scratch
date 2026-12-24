@@ -49,7 +49,8 @@ Chapters without training (e.g., ch00) may omit `configs/full.toml`, `test_overf
 
 The last cell tagged `summary` MUST define `main(argv=None)` with a one-line docstring. It:
 
-1. parses `--config PATH` and `section.key=value` overrides with `omni.core.config.load_config`;
+1. parses `--config PATH` (optional; default `configs/smoke.toml`) and `section.key=value` overrides
+   with `omni.core.config.load_config`;
 2. seeds everything from `run.seed`;
 3. runs the chapter's end-to-end demo (non-training chapters) or training (training chapters) at
    the configured size, printing the same key lines as the chapter's Expected output;

@@ -34,8 +34,10 @@
 - Validation iteration 1: all items pass.
 - **Implementation details:** the product here *is* a curriculum about ML techniques. Names such as RoPE, GQA, MoE, DPO, GRPO, and Thinker–Talker are **subject matter the learner must be taught** (the WHAT), not implementation choices for building the curriculum. The language and framework ("plain PyTorch", from the user input) appear only in Assumptions as a stated user constraint, to be confirmed in `/speckit-plan`.
 - **Non-technical stakeholders:** the audience is technical by nature. Overview, user stories, and success criteria are written in plain language, with technique names explained by outcome.
-- **No clarification markers:** informed defaults are documented in Assumptions instead. The ones most worth confirming via `/speckit-clarify`:
-  1. Capstone scope: input text, image, audio, and video; output text and speech; image generation optional; video generation out of scope.
-  2. Reference hardware: a single 24 GB GPU; capstone in ≤ 24 h or ≤ US$50.
-  3. Capstone size: ~0.1B–1B parameters.
-- "Documented target/range" values in acceptance scenarios are deliberately set per chapter during planning, from the reference runs (FR-011). The SC-xxx items give the global measurable bar.
+- **No clarification markers:** the open defaults were confirmed in the Clarifications session of 2026-12-24 (spec.md, Clarifications):
+  1. Capstone scope: text, image, audio, and video in; text and streaming speech out; image generation optional; no video generation.
+  2. Hardware: two tiers. Baseline: one 24 GB GPU, ≤ 24 h or ≤ US$50. Pro: one 8×H100 node, ≤ 8 h or ≤ US$300.
+  3. Hybrid from-scratch: only the vision encoder, audio encoder, and speech codec may be reused.
+  4. English default, plus an "add your own language" recipe (Spanish worked example).
+  5. Single-source chapters with generated views.
+- "Documented" values in acceptance scenarios are set from reference runs and recorded in `docs/targets.md` (FR-049). The SC-xxx items give the global measurable bar.

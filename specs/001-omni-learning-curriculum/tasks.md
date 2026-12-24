@@ -46,6 +46,9 @@ fail before you write `main.py`.
 - "Exports" lists the library modules a chapter writes through `export=` cells. That chapter is
   the module's sole owner. Later chapters change earlier behavior only through hooks with no-op
   defaults (research R3, "Extension points"), never by editing an earlier chapter's module.
+- Training hooks: every `omni/train/stages/*.py` from ch11 onward builds its hooks with
+  `hooks_from_config(config)` (ch08). The ch10 configs and the speedrun wrap them with
+  `distributed_hooks(config, …)`.
 - `summary.py` entry point: the last `summary` cell defines `main(argv=None)`, which reads
   `--config` + overrides via `omni.core.config` ([chapter-anatomy.md](./contracts/chapter-anatomy.md)).
 - **Chapter Definition of Done** (constitution, Workflow section):
@@ -816,6 +819,7 @@ Task: "T054 ch01 test_reference.py"  Task: "T058 ch02 test_reference.py"
 Task: "T045 ch03 test_reference.py"  Task: "T064 ch04 test_reference.py"
 # appendices in parallel with chapters:
 Task: "T074 appendix A"  Task: "T075 appendix B"  Task: "T076 appendices D + F"
+Task: "T077 appendix C"
 ```
 
 ### After US2: three streams in parallel
