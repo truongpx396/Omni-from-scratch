@@ -1,0 +1,7 @@
+# Smoke config for Chapter 00: no training; it only proves the config system works.
+# Schema: specs/001-omni-learning-curriculum/contracts/config-schema.md
+
+[run]
+name = "ch00-smoke"
+seed = 0
+tier = "smoke"

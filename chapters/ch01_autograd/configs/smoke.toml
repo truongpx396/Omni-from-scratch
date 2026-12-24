@@ -1,0 +1,22 @@
+# Smoke config for Chapter 01: a spiral classifier that trains in a few seconds on a laptop.
+# Schema: specs/001-omni-learning-curriculum/contracts/config-schema.md
+# train.batch_size is the number of spiral points; we train on all of them at every step.
+
+[run]
+name = "ch01-smoke"
+seed = 0
+tier = "smoke"
+
+[model]
+d_model = 32     # hidden width
+n_layers = 2     # hidden layers
+
+[train]
+batch_size = 512
+max_steps = 1000
+
+[optim]
+lr = 0.01
+
+[log]
+every_steps = 200

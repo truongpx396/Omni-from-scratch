@@ -17,6 +17,7 @@ nav = [
   { "Learner roadmap" = "roadmap.md" },
   { "How to use this curriculum" = "how-to-use.md" },
   { "Handbooks" = [
+    { "Style guide" = "style-guide.md" },
     { "Patterns and practices" = "patterns-and-practices.md" },
     { "Troubleshooting" = "troubleshooting.md" },
     { "Glossary" = "glossary.md" },
@@ -25,7 +26,19 @@ nav = [
     { "Targets" = "targets.md" },
   ] },
   { "Chapters" = [
+    { "00: Setup" = "chapters/ch00_setup.md" },
+    { "01: Tensors, autograd and the training loop" = "chapters/ch01_autograd.md" },
+    { "02: Text data and tokenization" = "chapters/ch02_tokenization.md" },
     { "03: Attention from scratch" = "chapters/ch03_attention.md" },
+    { "04: A GPT model from scratch" = "chapters/ch04_gpt.md" },
+    { "05: Pretraining a tiny language model" = "chapters/ch05_pretraining.md" },
+  ] },
+  { "Appendices" = [
+    { "A: PyTorch primer" = "chapters/A_pytorch_primer.md" },
+    { "B: Math refresher" = "appendix/B_math.md" },
+    { "C: References by chapter" = "appendix/C_references.md" },
+    { "D: Troubleshooting by chapter" = "appendix/D_troubleshooting.md" },
+    { "F: Glossary" = "appendix/F_glossary.md" },
   ] },
   { "Resources" = "resources.md" },
 ]

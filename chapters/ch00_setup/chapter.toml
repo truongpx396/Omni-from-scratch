@@ -1,0 +1,35 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch00"
+slug = "setup"
+title = "Setup and how to use this curriculum"
+part = "0"
+order = 0
+objectives = [
+  "Install the project on Linux, macOS, Windows or a cloud notebook",
+  "Check your machine with omni doctor and pick a track",
+  "Run a first smoke test",
+  "Recognize the parts every chapter shares",
+  "Read configs and change values from the command line",
+]
+prerequisites = []
+reading_minutes = 30
+exports = []
+boundary_in = []
+boundary_out = []
+references = []
+reused_components = []
+status = "drafted"
+last_verified = "2026-12-24"
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "required"
+
+[compute]
+full = "none"
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 0.2

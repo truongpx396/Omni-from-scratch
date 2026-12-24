@@ -14,7 +14,7 @@ Checks (letters match task T031):
     f  exercises include at least one warm-up and one core exercise
     g  boundary artifacts exist in artifacts/manifest.toml
     h  speech chapters include the responsible-use callout
-    i  readability (tools/readability.py)
+    i  readability (tools/readability.py), also for docs/*.md and README-only appendices
     j  summary entry point: main(argv=None), and no __main__ guard in main.py
     k  verified/published chapters have measured values in docs/targets.md
     l  --staleness-only: only report chapters not re-verified in 6 months
@@ -171,7 +171,9 @@ def check_metadata(ch: Chapter, all_ids: dict[str, float], anchors: set[str]) ->
     missing = [k for k in REQUIRED_KEYS if k not in m]
     if missing:
         return [f"[b] chapter.toml is missing keys: {', '.join(missing)}"]
-    if not re.match(r"^(ch\d{2}|app[A-Z])$", m["id"]) or not ch.path.name.startswith(m["id"] + "_"):
+    prefix = ch.path.name.split("_")[0]
+    folder_id = f"app{prefix}" if ch.path.parent.name == "appendix" else prefix
+    if not re.match(r"^(ch\d{2}|app[A-Z])$", m["id"]) or m["id"] != folder_id:
         problems.append(f"[b] id {m['id']!r} must be chNN or appX and match the folder prefix")
     if len(m["title"]) > 60:
         problems.append(f"[b] title is {len(m['title'])} characters (limit 60)")
@@ -455,7 +457,19 @@ def run_checks(root: Path, ids: list[str] | None = None) -> list[str]:
         out += [f"{ch.id}: {p}" for p in problems]
     if not ids:
         out += [f"repo: {p}" for p in check_cards(root)]
+        out += [
+            f"docs: [i] {v}" for page in learner_pages(root) for v in readability.check(page, root)
+        ]
     return out
+
+
+def learner_pages(root: Path) -> list[Path]:
+    """docs/*.md plus README-only appendices: learner-facing prose outside chapters."""
+    pages = sorted((root / "docs").glob("*.md")) if (root / "docs").exists() else []
+    for folder in sorted((root / "appendix").glob("*")) if (root / "appendix").exists() else []:
+        if (folder / "README.md").exists() and not (folder / "chapter.toml").exists():
+            pages.append(folder / "README.md")
+    return pages
 
 
 def staleness(root: Path) -> list[str]:

@@ -1,0 +1,14 @@
+# Smoke config for Chapter 02: a 4,096-token tokenizer trained on the first 1 MB of the sample.
+# Schema: specs/001-omni-learning-curriculum/contracts/config-schema.md
+
+[run]
+name = "ch02-smoke"
+seed = 0
+tier = "smoke"
+
+[data]
+path = "data/samples/text/fineweb_edu_sample.txt"  # relative to the repository root
+max_bytes = 1_000_000
+
+[model]
+vocab_size = 4096

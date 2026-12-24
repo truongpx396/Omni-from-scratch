@@ -6,8 +6,9 @@ audio and video, and answers in text and streaming speech.
 You start with basic Python. You finish able to design, train, evaluate and ship an efficient
 omni model. Every chapter runs on a laptop first and shows you how to scale up.
 
-> **Status:** early development. Chapter 03 is the finished pilot chapter. Other chapters arrive
-> in releases (see [the plan](specs/001-omni-learning-curriculum/plan.md)).
+> **Status:** Part 0 and Part I up to Chapter 05 are ready (chapters 00–05, appendices A–D and F):
+> you can go from zero to a small language model that writes sentences. Later chapters arrive in
+> releases (see [the plan](specs/001-omni-learning-curriculum/plan.md)).
 
 **New here? Start with the [learner roadmap](docs/roadmap.md):** the whole path on one page.
 

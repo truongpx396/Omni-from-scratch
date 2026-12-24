@@ -1,0 +1,6 @@
+Full run pending: configs/full.toml (about 36M parameters, about 600M tokens of FineWeb-Edu).
+Owner: maintainers (task T073). Needs one 24 GB GPU for about 3 hours, and the data download:
+  omni data fineweb-sample --config chapters/ch05_pretraining/configs/data.toml
+  omni train pretrain --config chapters/ch05_pretraining/configs/full.toml
+When done: save reference_log.jsonl and sample generations here, publish artifact ch05/base-tiny,
+and fill the US1-S3 row of docs/targets.md.

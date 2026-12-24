@@ -147,3 +147,13 @@ def test_pilot_smoke_config_loads():
     root = Path(__file__).resolve().parents[2]
     cfg = load_config(root / "chapters/ch03_attention/configs/smoke.toml")
     assert cfg.model.d_model == 32
+
+
+def test_resolve_paths_from_the_repository_root(tmp_path):
+    (tmp_path / "pyproject.toml").write_text("", encoding="utf-8")
+    nested = tmp_path / "chapters" / "ch99" / "configs"
+    nested.mkdir(parents=True)
+    cfg = load_config(write(nested, "c.toml", BASE + '\n[data]\npath = "data/x.txt"\n'))
+    assert cfg.resolve(cfg.data.path) == tmp_path / "data" / "x.txt"
+    absolute = tmp_path / "elsewhere" / "file.txt"  # absolute on every OS (has a drive on Windows)
+    assert cfg.resolve(str(absolute)) == absolute

@@ -1,0 +1,45 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch05"
+slug = "pretraining"
+title = "Pretraining a tiny language model"
+part = "I"
+order = 5
+objectives = [
+  "Compute the next-token loss by hand",
+  "Prepare token shards and load batches through a memory map",
+  "Schedule the learning rate with warmup and cosine or warmup-stable-decay",
+  "Write a training loop with clipping, evaluation, checkpoints and hooks",
+  "Train a GPT on real text and sample from it",
+]
+prerequisites = ["ch02", "ch04"]
+reading_minutes = 75
+exports = [
+  "omni/data/prepare_text.py",
+  "omni/data/text.py",
+  "omni/train/loop.py",
+  "omni/train/schedules.py",
+  "omni/train/stages/pretrain.py",
+]
+boundary_in = []
+boundary_out = ["ch05/base-tiny"]
+references = [
+  "docs/resources.md#1-courses-books-playbooks",
+  "docs/resources.md#2-minimal-from-scratch-codebases-read-every-line",
+  "docs/resources.md#5-tokenizers-and-pretraining-data",
+]
+reused_components = []
+status = "drafted"
+last_verified = "2026-12-24"
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "optional"
+
+[compute]
+full = { hardware = "rtx4090-24gb", hours = 3.0, memory_gb = 18.0, cost_usd = 1.2 }
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 1.5

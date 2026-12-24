@@ -1,0 +1,78 @@
+"""Tests for `omni chat` and `omni data` (offline: a tiny checkpoint and a fake Parquet file)."""
+
+import io
+
+import pytest
+import torch
+
+from omni.cli import main as cli
+from omni.core.checkpoint import save_checkpoint
+from omni.core.config import load_config
+
+
+@pytest.fixture
+def checkpoint(tmp_path):
+    """A tiny trained-from-nothing checkpoint folder, laid out like the pretrain stage's."""
+    from omni.nn.gpt import GPT, GPTConfig
+    from omni.tokenizers.bpe import SPECIAL_TOKENS, BPETokenizer
+
+    cfg_path = tmp_path / "c.toml"
+    cfg_path.write_text(
+        "[run]\nseed = 0\n[data]\nseq_len = 16\n[model]\nvocab_size = 300\nd_model = 32\n"
+        "n_layers = 1\nn_heads = 4\n",
+        encoding="utf-8",
+    )
+    cfg = load_config(cfg_path)
+    tok = BPETokenizer.train("the cat sat on the mat " * 20, 300)
+    assert tok.vocab_size <= 300 and len(SPECIAL_TOKENS) == 8  # tiny text: fewer merges
+    cfg.model.vocab_size = tok.vocab_size  # as the pretrain stage does
+    torch.manual_seed(0)
+    ckpt = tmp_path / "ckpt"
+    save_checkpoint(ckpt, GPT(GPTConfig.from_config(cfg)), config=cfg)
+    tok.save(ckpt / "tokenizer.json")
+    return ckpt
+
+
+def test_chat_one_prompt(checkpoint, capsys):
+    code = cli.main(
+        [
+            "chat",
+            "--ckpt",
+            str(checkpoint),
+            "--prompt",
+            "the cat",
+            "--max-tokens",
+            "5",
+            "--seed",
+            "0",
+        ]
+    )
+    assert code == 0
+    assert capsys.readouterr().out.startswith("the cat")
+
+
+def test_chat_interactive_until_empty_line(checkpoint, capsys, monkeypatch):
+    monkeypatch.setattr("sys.stdin", io.StringIO("the\n\n"))
+    assert cli.main(["chat", "--ckpt", str(checkpoint), "--max-tokens", "3"]) == 0
+
+
+def test_chat_rejects_a_folder_that_is_not_a_checkpoint(tmp_path, capsys):
+    assert cli.main(["chat", "--ckpt", str(tmp_path)]) == 2
+    assert "model.safetensors" in capsys.readouterr().err
+
+
+def test_parquet_text_respects_the_byte_budget(tmp_path):
+    pa = pytest.importorskip("pyarrow")
+    pq = pytest.importorskip("pyarrow.parquet")
+    from omni.cli.data import SEPARATOR, write_text_from_parquet
+
+    docs = [f"document number {i}" for i in range(100)]
+    path = tmp_path / "x.parquet"
+    pq.write_table(pa.table({"text": docs, "id": list(range(100))}), path)
+    out_path = tmp_path / "out.txt"
+    with open(out_path, "wb") as out:
+        written = write_text_from_parquet(path, out, budget=200)
+    text = out_path.read_text(encoding="utf-8")
+    assert written == len(text.encode("utf-8")) <= 200
+    assert text.startswith("document number 0" + SEPARATOR)
+    assert text.endswith(SEPARATOR)  # never cuts a document in half
