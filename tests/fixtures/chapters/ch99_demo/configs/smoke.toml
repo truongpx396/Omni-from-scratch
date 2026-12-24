@@ -1,0 +1,4 @@
+[run]
+name = "ch99-smoke"
+seed = 0
+tier = "smoke"

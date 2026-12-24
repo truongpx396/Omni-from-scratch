@@ -1,0 +1,37 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "{{ID}}"
+slug = "{{SLUG}}"
+title = "{{TITLE}}"
+part = "{{PART}}"
+order = {{ORDER}}
+objectives = [
+  "TODO(fill): Build ...",
+  "TODO(fill): Measure ...",
+  "TODO(fill): Explain ...",
+]
+prerequisites = []
+reading_minutes = 45
+exports = []  # library modules written by `export=omni/<path>.py` cells
+boundary_in = []  # artifacts needed to start this chapter on its own
+boundary_out = []  # artifacts this chapter produces
+references = [
+  "docs/resources.md#TODO(fill)",
+  "docs/resources.md#TODO(fill)",
+  "docs/resources.md#TODO(fill)",
+]
+reused_components = []
+status = "drafted"
+last_verified = "{{TODAY}}"
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "optional"
+
+[compute]
+full = "none"  # replace with { hardware = "rtx4090-24gb", hours = 1.0, memory_gb = 8.0, cost_usd = 0.4 } if the chapter trains
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 1.0

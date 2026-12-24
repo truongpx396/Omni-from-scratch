@@ -1,0 +1,7 @@
+[[artifact]]
+id = "ch98/demo-checkpoint"
+kind = "checkpoint"
+produced_by = "ch98"
+license = "Apache-2.0"
+urls = ["https://example.com/demo"]
+files = []

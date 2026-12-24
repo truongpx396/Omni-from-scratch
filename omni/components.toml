@@ -1,0 +1,24 @@
+# Registry of the ONLY pretrained components the default capstone may reuse (spec FR-042).
+# Every entry needs a from-scratch alternative taught in the curriculum.
+# Licenses are verified in task T185; until then they read "TO-VERIFY".
+
+[vision_encoder]
+name = "SigLIP2-base"
+version = "TO-VERIFY"
+source_url = "https://huggingface.co/google/siglip2-base-patch16-224"
+license = "TO-VERIFY"
+from_scratch_alternative = "ch13/vit-tiny"
+
+[audio_encoder]
+name = "Whisper-base encoder"
+version = "TO-VERIFY"
+source_url = "https://huggingface.co/openai/whisper-base"
+license = "TO-VERIFY"
+from_scratch_alternative = "ch14/audio-enc"
+
+[speech_codec]
+name = "Mimi"
+version = "TO-VERIFY"
+source_url = "https://huggingface.co/kyutai/mimi"
+license = "TO-VERIFY"
+from_scratch_alternative = "ch16/rvq-codec"

@@ -1,7 +1,6 @@
 """GENERATED from chapters/ch03_attention/main.py (cells tagged `summary`): edit main.py, not this file.
 
-Chapter 03 in one file: the causal mask, scaled dot-product attention, batched multi-head
-attention, and main(). Run: python summary.py --config configs/smoke.toml
+Run: python summary.py --config configs/smoke.toml
 """
 
 import math

@@ -1,0 +1,34 @@
+# The four learning tracks (spec FR-002, data-model §2).
+# Which chapters belong to a track comes from each chapter's `tracks` table in chapter.toml.
+
+[[track]]
+id = "laptop"
+title = "Laptop track"
+audience = "Anyone with a laptop. Runs every chapter's smoke run."
+hardware = "16 GB RAM laptop, no GPU"
+capstone_tier = "smoke"
+expected_hours = 120
+
+[[track]]
+id = "single_gpu"
+title = "Single-GPU track"
+audience = "Learners with one 24 GB GPU, local or rented. Runs every full run."
+hardware = "one 24 GB GPU"
+capstone_tier = "baseline"
+expected_hours = 180
+
+[[track]]
+id = "scale_up"
+title = "Scale-up track"
+audience = "Learners with access to several GPUs. Adds distributed training and the pro capstone."
+hardware = "2–8 GPUs on one node, up to 8×H100"
+capstone_tier = "pro"
+expected_hours = 220
+
+[[track]]
+id = "practitioner"
+title = "Practitioner fast path"
+audience = "Engineers who know PyTorch and want the omni-specific parts quickly."
+hardware = "any"
+capstone_tier = "none"
+expected_hours = 60

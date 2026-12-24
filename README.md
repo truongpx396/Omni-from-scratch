@@ -9,6 +9,8 @@ omni model. Every chapter runs on a laptop first and shows you how to scale up.
 > **Status:** early development. Chapter 03 is the finished pilot chapter. Other chapters arrive
 > in releases (see [the plan](specs/001-omni-learning-curriculum/plan.md)).
 
+**New here? Start with the [learner roadmap](docs/roadmap.md):** the whole path on one page.
+
 ## Who this is for
 
 | You are | Start here |

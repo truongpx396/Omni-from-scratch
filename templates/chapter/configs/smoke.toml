@@ -1,0 +1,7 @@
+# Smoke config for {{ID}}: must finish in under 10 minutes on a laptop CPU.
+# Schema: specs/001-omni-learning-curriculum/contracts/config-schema.md
+
+[run]
+name = "{{ID}}-smoke"
+seed = 0
+tier = "smoke"
