@@ -34,7 +34,7 @@ def tiny_batch():
 # ## Exercise ch05.e1 (warm-up): try learning rates
 #
 # Train a fresh `tiny_model()` on `tiny_batch()` for 50 AdamW steps at the given learning rate.
-# Return the final loss. The check compares a sensible rate with a far too large one.
+# Return the final loss. The check tries three rates: far too small, sensible, and far too large.
 
 # %%
 def final_loss_at(lr, steps=50):
@@ -76,7 +76,8 @@ def run_checks(e1, e2, e3):
     """Check all three exercises and print a short report."""
     results = {}
     try:
-        results["e1"] = e1(3e-3) < 1.0 < e1(5.0)
+        # A diverging run may end at nan, and every comparison with nan is False, hence `not`.
+        results["e1"] = e1(3e-3) < 0.5 < e1(1e-5) and not e1(5.0) < 0.5
     except NotImplementedError:
         results["e1"] = None
     try:

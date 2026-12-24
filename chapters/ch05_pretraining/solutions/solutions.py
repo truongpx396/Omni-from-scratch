@@ -22,8 +22,9 @@ from exercises import run_checks, tiny_batch, tiny_model  # noqa: E402
 # %% [markdown]
 # ## ch05.e1: learning rates
 #
-# A sensible rate memorizes the repeating sequence. A rate of 5.0 throws the weights around so
-# hard that the loss stays high, or explodes. Always try a few rates on a small run first.
+# A sensible rate (0.003) memorizes the repeating sequence: the loss ends near 0.2. A tiny rate
+# (0.00001) barely moves from ln(20) ≈ 3.0. A rate of 5.0 throws the weights around so hard that the
+# loss explodes, sometimes all the way to nan. Always try a few rates on a small run first.
 
 # %%
 def final_loss_at(lr, steps=50):
