@@ -88,6 +88,7 @@ blocks, and quoted output.
 | Prose before code | every code cell directly preceded by a markdown cell | yes |
 | Abbreviations | spelled out on first use: an all-caps token of 2+ letters (optionally plural, e.g. GPUs) must first appear as `Long Name (ABBR)`. Exact allow-list: GPU, CPU, AI, ML, API, RAM, GB, MB, OK, TODO. Code spans are excluded, so identifiers never count | yes |
 | Code cell size | ≤ 40 lines | yes |
+| Code line width | ≤ 100 characters (code lines only; markdown tables in comments are exempt, so ruff's E501 is off for chapter sources) | yes |
 | Functions | ≤ 50 lines, one-line docstring (including nested helper functions) | yes |
 | One sentence + analogy | present, ≤ 30 words / ≤ 3 sentences | yes |
 | Recap | exactly 5 bullets | yes |

@@ -66,33 +66,33 @@ fail before you write `main.py`.
 
 **Purpose**: repository skeleton, environment, CI, docs site
 
-- [ ] T001 Create the top-level directory skeleton from plan.md, with `.gitkeep` files: `chapters/`, `appendix/`, `omni/{cli,core,autograd,tokenizers,nn/modern,data/pipeline,data/multimodal,train/optim,train/stages,train/distributed,scaling,vision,audio,video,imagegen,omni_model,eval/tasks,infer/static,speedrun,bench}/`, `speedrun/configs/`, `artifacts/`, `data/cards/`, `data/samples/{text,images,audio,video}/`, `docs/`, `leaderboard/entries/`, `dev/`, `templates/chapter/`, `tools/`, `tests/{core,cli,tools,speedrun,fixtures}/`, `setup/`, `curriculum/`, `.github/workflows/`
-- [ ] T002 Create `pyproject.toml`:
+- [X] T001 Create the top-level directory skeleton from plan.md, with `.gitkeep` files: `chapters/`, `appendix/`, `omni/{cli,core,autograd,tokenizers,nn/modern,data/pipeline,data/multimodal,train/optim,train/stages,train/distributed,scaling,vision,audio,video,imagegen,omni_model,eval/tasks,infer/static,speedrun,bench}/`, `speedrun/configs/`, `artifacts/`, `data/cards/`, `data/samples/{text,images,audio,video}/`, `docs/`, `leaderboard/entries/`, `dev/`, `templates/chapter/`, `tools/`, `tests/{core,cli,tools,speedrun,fixtures}/`, `setup/`, `curriculum/`, `.github/workflows/`
+- [X] T002 Create `pyproject.toml`:
   - Python `>=3.12,<3.13`; package `omni`; console script `omni = "omni.cli.main:main"`.
   - Dependency groups per research R2: core = torch (>=2.14, lock latest stable; 2.16.0 verified), numpy, tomli-w; data = pyarrow, huggingface_hub; audio-io = soundfile; vision-io = pillow, av; serve = fastapi, uvicorn, websockets; docs = zensical, jupytext; dev = pytest, ruff, jsonschema, transformers, jupytext; practitioner = transformers, peft, trl.
   - pytest markers `smoke`, `gpu`, `multigpu`, `slow`, `net`; ruff config with line length 100.
   - Then run `uv lock` to produce `uv.lock`.
-- [ ] T003 [P] Create `.gitignore` (`runs/`, `.ipynb_checkpoints/`, `*.safetensors` except under `tests/fixtures/`, `__pycache__/`, `.venv/`), `.python-version` (`3.12`), `.editorconfig`
-- [ ] T004 [P] Create `LICENSE` (Apache-2.0 for code). Add a "Licensing" section to `README.md` stating curriculum prose is CC BY 4.0 and data/component licenses live in dataset cards and `omni/components.toml`
-- [ ] T005 [P] Create the `README.md` skeleton:
+- [X] T003 [P] Create `.gitignore` (`runs/`, `.ipynb_checkpoints/`, `*.safetensors` except under `tests/fixtures/`, `__pycache__/`, `.venv/`), `.python-version` (`3.12`), `.editorconfig`
+- [X] T004 [P] Create `LICENSE` (Apache-2.0 for code). Add a "Licensing" section to `README.md` stating curriculum prose is CC BY 4.0 and data/component licenses live in dataset cards and `omni/components.toml`
+- [X] T005 [P] Create the `README.md` skeleton:
   - project pitch and "Who this is for" by persona (Beginner, Practitioner, Researcher, Contributor);
   - tracks table (Laptop, Single-GPU, Scale-up, Practitioner fast path);
   - rasbt-style TOC table "Chapter | Main notebook | Summary script | All code" for ch00–ch24 + appendices A–G (links may 404 until built);
   - links to `docs/resources.md`, `LEADERBOARD.md`, `CONTRIBUTING.md`.
-- [ ] T006 [P] Create `CHANGELOG.md` (Keep a Changelog format) and `dev/LOG.md` with the required entry format: date, question, change, result (numbers), decision
-- [ ] T007 [P] Create `zensical.toml` (Material-compatible keys):
+- [X] T006 [P] Create `CHANGELOG.md` (Keep a Changelog format) and `dev/LOG.md` with the required entry format: date, question, change, result (numbers), decision
+- [X] T007 [P] Create `zensical.toml` (Material-compatible keys):
   - site name; nav: Home `docs/index.md`, How to use, Chapters (generated `chapters/*/README.md`), Appendices, Handbooks (patterns, glossary, troubleshooting, hardware & cost, diagram style), Resources `docs/resources.md`, Leaderboard;
   - Mermaid enabled; search enabled.
-- [ ] T008 [P] Create `.github/workflows/ci.yml`:
+- [X] T008 [P] Create `.github/workflows/ci.yml`:
   - triggers: push and pull_request;
-  - matrix: `ubuntu-latest`, `macos-14`, `windows-latest`;
-  - steps: setup uv + Python 3.12 → `uv sync --group core --group dev --group data` → `uv run ruff check .` → `uv run python tools/build_chapters.py --check` → `uv run python tools/check_chapters.py` → `uv run pytest -m "not gpu and not multigpu and not net"`.
-- [ ] T009 [P] Create the remaining workflows:
+  - matrix: `ubuntu-latest`, `macos-latest`, `windows-latest`;
+  - steps: setup uv + Python 3.12 → `uv sync --group dev --group data` → `uv run ruff check .` → `uv run python tools/build_chapters.py --check` → `uv run python tools/check_chapters.py` → `uv run pytest -m "not gpu and not multigpu and not net"`.
+- [X] T009 [P] Create the remaining workflows:
   - `.github/workflows/docs.yml`: build with `zensical build` and deploy to GitHub Pages on main.
   - `.github/workflows/links.yml`: monthly cron running `tools/check_links.py`.
   - `.github/workflows/gpu-nightly.yml`: `workflow_dispatch` + nightly schedule on a `self-hosted, gpu` runner, running `pytest -m "gpu"`.
   - `.github/workflows/maintenance.yml`: monthly cron that (1) runs `uv lock --upgrade` and the CPU test suite on a branch, opening a PR if green and an issue if red; (2) runs `tools/check_chapters.py --staleness-only` and opens an issue listing chapters whose `last_verified` is over 6 months old (SC-011).
-- [ ] T010 [P] Create `.pre-commit-config.yaml` with ruff (lint + format) and a local hook running `python tools/build_chapters.py --check`
+- [X] T010 [P] Create `.pre-commit-config.yaml` with ruff (lint + format) and a local hook running `python tools/build_chapters.py --check`
 
 ---
 

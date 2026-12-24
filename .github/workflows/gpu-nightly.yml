@@ -1,0 +1,21 @@
+name: GPU nightly
+
+# Runs only when the repository variable HAS_GPU_RUNNER is "true" and a self-hosted runner with
+# the labels [self-hosted, gpu] is online. Otherwise every run is skipped.
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  gpu-tests:
+    if: ${{ vars.HAS_GPU_RUNNER == 'true' }}
+    runs-on: [self-hosted, gpu]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --group dev --group data
+      - name: GPU tests
+        run: uv run pytest -m "gpu"

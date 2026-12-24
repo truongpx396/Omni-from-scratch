@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Training outputs and caches
+runs/
+wandb/
+*.safetensors
+!tests/fixtures/**/*.safetensors
+
+# Docs build output
+site/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+.idea/
+.vscode/
+.cache/

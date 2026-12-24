@@ -368,8 +368,9 @@ def copy_looped_into_batched(looped, batched):
     """Copy weights so both versions compute exactly the same function."""
     C = batched.out.in_features
     for i, name in enumerate(["q", "k", "v"]):
-        batched.qkv.weight[i * C:(i + 1) * C] = torch.cat([getattr(h, name).weight for h in looped.heads])
-        batched.qkv.bias[i * C:(i + 1) * C] = torch.cat([getattr(h, name).bias for h in looped.heads])
+        rows = slice(i * C, (i + 1) * C)  # the q, k or v block of the big qkv layer
+        batched.qkv.weight[rows] = torch.cat([getattr(h, name).weight for h in looped.heads])
+        batched.qkv.bias[rows] = torch.cat([getattr(h, name).bias for h in looped.heads])
     batched.out.load_state_dict(looped.out.state_dict())
 
 
