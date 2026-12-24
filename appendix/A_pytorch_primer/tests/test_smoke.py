@@ -1,5 +1,6 @@
 """Smoke tests for Appendix A: the primer, its summary and its solutions run quickly."""
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -11,8 +12,15 @@ FOLDER = Path(__file__).resolve().parents[1]
 
 def run(script: str, *args: str) -> str:
     """Run a script from the appendix folder; return its output."""
-    result = subprocess.run([sys.executable, script, *args], capture_output=True, text=True,
-                            timeout=300, cwd=FOLDER)
+    result = subprocess.run(
+        [sys.executable, script, *args],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",  # chapters print characters such as ≈; Windows pipes default to cp1252
+        env={**os.environ, "PYTHONUTF8": "1"},
+        timeout=300,
+        cwd=FOLDER,
+    )
     assert result.returncode == 0, result.stderr[-3000:]
     return result.stdout
 

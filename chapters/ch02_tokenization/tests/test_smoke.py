@@ -1,5 +1,6 @@
 """Smoke tests: the chapter and its solutions run end to end, fast, on a CPU."""
 
+import os
 import subprocess
 import sys
 import time
@@ -13,8 +14,15 @@ CHAPTER_DIR = Path(__file__).resolve().parents[1]
 def run(script: Path, *args: str) -> tuple[str, float]:
     """Run a script in a fresh interpreter; return its stdout and the seconds it took."""
     start = time.perf_counter()
-    result = subprocess.run([sys.executable, str(script), *args], capture_output=True, text=True,
-                            timeout=600, cwd=CHAPTER_DIR)
+    result = subprocess.run(
+        [sys.executable, str(script), *args],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",  # chapters print characters such as ≈; Windows pipes default to cp1252
+        env={**os.environ, "PYTHONUTF8": "1"},
+        timeout=600,
+        cwd=CHAPTER_DIR,
+    )
     assert result.returncode == 0, result.stderr
     return result.stdout, time.perf_counter() - start
 

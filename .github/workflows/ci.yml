@@ -17,6 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
+    env:
+      PYTHONUTF8: "1"  # chapters print characters such as ≈ and emoji; Windows pipes default to cp1252
     defaults:
       run:
         shell: bash

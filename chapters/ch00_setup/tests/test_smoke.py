@@ -1,5 +1,6 @@
 """Smoke tests for Chapter 00: the setup checks run quickly and recommend a track."""
 
+import os
 import subprocess
 import sys
 import time
@@ -13,8 +14,15 @@ CHAPTER_DIR = Path(__file__).resolve().parents[1]
 def run(script: str, *args: str) -> tuple[str, float]:
     """Run a script from the chapter folder; return its output and the seconds it took."""
     start = time.perf_counter()
-    result = subprocess.run([sys.executable, script, *args], capture_output=True, text=True,
-                            timeout=300, cwd=CHAPTER_DIR)
+    result = subprocess.run(
+        [sys.executable, script, *args],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",  # chapters print characters such as ≈; Windows pipes default to cp1252
+        env={**os.environ, "PYTHONUTF8": "1"},
+        timeout=300,
+        cwd=CHAPTER_DIR,
+    )
     assert result.returncode == 0, result.stderr[-3000:]
     return result.stdout, time.perf_counter() - start
 

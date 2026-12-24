@@ -155,4 +155,5 @@ def test_resolve_paths_from_the_repository_root(tmp_path):
     nested.mkdir(parents=True)
     cfg = load_config(write(nested, "c.toml", BASE + '\n[data]\npath = "data/x.txt"\n'))
     assert cfg.resolve(cfg.data.path) == tmp_path / "data" / "x.txt"
-    assert cfg.resolve("/abs/file.txt") == Path("/abs/file.txt")
+    absolute = tmp_path / "elsewhere" / "file.txt"  # absolute on every OS (has a drive on Windows)
+    assert cfg.resolve(str(absolute)) == absolute
