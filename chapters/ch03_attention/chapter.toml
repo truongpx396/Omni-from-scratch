@@ -1,0 +1,40 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch03"
+slug = "attention"
+title = "Attention from scratch"
+part = "I"
+order = 3
+objectives = [
+  "Compute attention by hand on a 3-word example",
+  "Build one attention head with queries, keys and values",
+  "Add a causal mask so words cannot see the future",
+  "Combine heads into batched multi-head attention",
+  "Verify your layer against PyTorch and measure the fused version",
+]
+prerequisites = ["ch01"]
+reading_minutes = 45
+exports = ["omni/nn/attention.py"]
+boundary_in = []
+boundary_out = []
+references = [
+  "docs/resources.md#1-courses-books-playbooks",
+  "docs/resources.md#2-minimal-from-scratch-codebases-read-every-line",
+  "docs/resources.md#14-core-reading-list-in-order",
+]
+reused_components = []
+status = "drafted"
+last_verified = "2026-12-24"
+pilot = true  # FR-048: reference chapter for tone, depth and structure
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "optional"
+
+[compute]
+full = "none"  # no training in this chapter
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 0.1

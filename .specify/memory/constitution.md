@@ -1,5 +1,14 @@
 <!--
-Sync Impact Report
+Sync Impact Report (amendment 1.0.0 → 1.1.0, 2026-12-24)
+- Version change: 1.0.0 → 1.1.0 (MINOR: Principle I materially expanded)
+- Modified principles: I. Learner-First Clarity, which adds automated readability rules
+  (one-sentence summary + analogy, 5-bullet recap, sentence-length limits, prose before code,
+  abbreviations spelled out, hand-checkable examples) and names Chapter 03 as the pilot chapter
+- Modified sections: Development Workflow & Quality Gates (DoD item 1 now includes readability)
+- Templates: none modified
+- Deferred TODOs: none
+
+Previous report (template → 1.0.0):
 - Version change: (unversioned template) → 1.0.0
 - Principles defined (all new; template placeholders replaced):
   - [PRINCIPLE_1_NAME] → I. Learner-First Clarity
@@ -31,9 +40,17 @@ Every piece of content exists to make a learner understand, not to impress.
   appears and listed in the glossary.
 - Every chapter MUST include a "Good practices and common pitfalls" box (symptom → cause → fix)
   and a "Scale-up path" box.
+- Readability is checked automatically, not only by review. Every chapter MUST:
+  - open with an "In one sentence" summary (≤ 30 words) and an everyday analogy;
+  - close with a 5-bullet "Recap";
+  - keep prose at an average of ≤ 20 words per sentence, with none over 35;
+  - put a plain-words prose cell before every code cell;
+  - spell out every abbreviation on first use;
+  - show each new idea on a tiny hand-checkable example before the general version.
+- Chapter 03 is the pilot chapter. When in doubt about tone or depth, match it.
 
 Rationale: the project's promise is "zero to pro". If a beginner cannot follow it, nothing else
-counts.
+counts. Measurable rules keep 25+ chapters equally clear.
 
 ### II. Honest From-Scratch
 
@@ -143,7 +160,7 @@ learning, and a single source keeps 25+ chapters consistent.
 - **Spec-driven flow:** changes of chapter scale or larger follow specify → clarify → plan →
   tasks → implement. Every plan MUST include a Constitution Check against Principles I–VII.
 - **Chapter Definition of Done**, all of which MUST hold before merge:
-  1. All standard anatomy parts present (verified automatically).
+  1. All standard anatomy parts present and readability checks pass (verified automatically).
   2. Reference tests, overfit test, and smoke run pass on Linux, macOS, and Windows.
   3. Generated notebook, docs page, and summary script match the chapter source.
   4. Expected outputs, pitfalls box, scale-up box, and ≥ 3 curated references present.
@@ -168,4 +185,4 @@ learning, and a single source keeps 25+ chapters consistent.
 - **Compliance:** `/speckit-plan` Constitution Checks, code review, and the automated chapter
   checks enforce these rules. Any unresolved violation blocks merge.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-24 | **Last Amended**: 2026-12-24
+**Version**: 1.1.0 | **Ratified**: 2026-12-24 | **Last Amended**: 2026-12-24

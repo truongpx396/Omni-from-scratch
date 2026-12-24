@@ -10,7 +10,7 @@ verification task during implementation (license or number to confirm with a ref
 ## A. Language, environment, tooling
 
 ### R1. Language and framework versions
-- **Decision**: Python 3.12. PyTorch pinned to the 2.14/2.15 line (latest stable as of Dec 2026),
+- **Decision**: Python 3.12. PyTorch ≥ 2.14, latest stable (2.16.0 verified 2026-12-24),
   locked in `uv.lock`. The core path uses only `torch` (incl. `torch.nn.functional`,
   `torch.distributed`, `torch.compile`) plus `numpy`.
 - **Rationale**: 3.12 has the widest wheel coverage (CUDA, MPS, Windows CPU). Plain PyTorch is a

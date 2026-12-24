@@ -28,7 +28,7 @@ codec may be reused, and each has a from-scratch alternative. Details: [research
 **Language/Version**: Python 3.12
 
 **Primary Dependencies**:
-- core: PyTorch 2.14/2.15 (locked), numpy;
+- core: PyTorch ≥ 2.14, latest stable locked (2.16.0 verified 2026-12-24), numpy;
 - data: pyarrow, huggingface_hub (downloads only);
 - I/O: soundfile, pillow, av;
 - serve: fastapi, uvicorn, websockets;

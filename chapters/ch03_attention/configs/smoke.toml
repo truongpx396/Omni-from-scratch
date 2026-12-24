@@ -1,0 +1,13 @@
+# Smoke config for Chapter 03. Schema: specs/001-omni-learning-curriculum/contracts/config-schema.md
+# Chapter 03 has no training, so this only fixes the demo sizes and the seed.
+# The values match the constants used in main.py; omni.core.config will load this file once it exists.
+
+[run]
+name = "ch03-smoke"
+seed = 0
+tier = "smoke"
+
+[model]
+arch = "attention_demo"
+d_model = 32
+n_heads = 4

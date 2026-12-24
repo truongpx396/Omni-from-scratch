@@ -30,16 +30,20 @@ Chapters without training (e.g., ch00) may omit `configs/full.toml`, `test_overf
 
 ## Required sections inside `main.py` (as markdown cells, in order)
 
-1. `# Chapter NN: Title`, then a "What you will build" picture/diagram (Mermaid, shared color code)
-2. **At a glance**: objectives, prerequisites, reading time, compute (smoke/full), tracks
-3. Concept sections. Each one follows: **Intuition → Minimal code → Test against reference →
-   Efficient version → Measured comparison** (where an efficient version exists)
-4. **Expected output** block after every runnable step
-5. **Good practices & common pitfalls**: table with symptom, cause, fix
-6. **Scale-up path**: what changes at 10× and 100× size
-7. **Exercises**: links to `exercises/`
-8. **Further reading**: ≥ 3 anchors into `docs/resources.md`
-9. **Feedback**: link to the 3-question form
+1. `# Chapter NN: Title`
+2. **In one sentence** (≤ 30 words) + **Everyday analogy** (≤ 3 sentences) (FR-044)
+3. "What you will build" picture/diagram (Mermaid, shared color code)
+4. **At a glance**: objectives, prerequisites, reading time, compute (smoke/full), tracks
+5. Concept sections. Each one follows: **Intuition → Tiny hand-checkable example → Minimal code →
+   Test against reference → Efficient version → Measured comparison** (where an efficient
+   version exists) (FR-007, FR-046)
+6. **Expected output** block after every runnable step
+7. **Good practices & common pitfalls**: table with symptom, cause, fix
+8. **Scale-up path**: what changes at 10× and 100× size
+9. **Recap**: exactly 5 one-sentence bullets (FR-044)
+10. **Exercises**: links to `exercises/`
+11. **Further reading**: ≥ 3 anchors into `docs/resources.md`
+12. **Feedback**: link to the 3-question form
 
 ## Cell tags
 
@@ -50,9 +54,28 @@ Chapters without training (e.g., ch00) may omit `configs/full.toml`, `test_overf
 | `smoke-skip` | cell is skipped when executed under smoke tests (e.g., long downloads) |
 | `gpu-only` | cell is skipped without CUDA; markdown explains the CPU alternative |
 
-## Style rules (checked where automatable)
+## Style and readability rules (FR-045; checked by `tools/check_chapters.py`)
 
-- Code cells ≤ 40 lines; functions ≤ 50 lines; no hidden global state.
-- Every new term is bold on first use and present in `docs/glossary.md`.
+Prose = markdown cells, excluding code spans, fenced code, tables, math blocks, and quoted
+output.
+
+| Rule | Limit | Automated |
+|---|---|---|
+| Average sentence length | ≤ 20 words | yes |
+| Longest sentence | ≤ 35 words | yes |
+| Prose before code | every code cell directly preceded by a markdown cell | yes |
+| Abbreviations | spelled out on first use: an all-caps token of 2+ letters must first appear as `Long Name (ABBR)` (allow-list: GPU, CPU, AI, ML, API, RAM, PyTorch identifiers) | yes |
+| Code cell size | ≤ 40 lines | yes |
+| Functions | ≤ 50 lines, one-line docstring | yes |
+| One sentence + analogy | present, ≤ 30 words / ≤ 3 sentences | yes |
+| Recap | exactly 5 bullets | yes |
+| New terms | bold on first use and present in `docs/glossary.md` | yes |
+| Tiny example first | each concept section has a hand-checkable example | review |
+| Voice | "you", present tense, active voice, no "simply"/"obviously"/"trivially" | partly (banned-word list) |
+
+Other rules:
+- No hidden global state.
 - Every pretrained reused component is marked with a `> ♻️ Reused component:` callout + license.
 - Speech-generation chapters include the responsible-use callout (FR-040).
+- Chapter 03 (`chapters/ch03_attention/`) is the pilot chapter and the reference for tone and
+  depth (FR-048).

@@ -286,6 +286,18 @@ A contributor adds a new bonus topic or chapter. A chapter template, contributio
 - **FR-035**: Every chapter MUST flag its most common mistakes, their symptoms, and the fix.
 - **FR-036**: The curriculum MUST provide a glossary, a troubleshooting guide, a hardware and cloud cost guide, and a curated references appendix linked to `docs/resources.md`.
 
+**E2. Readability (easy to understand, checked automatically)**
+
+- **FR-044**: Every chapter MUST open with an **"In one sentence"** summary (≤ 30 words) and an **everyday analogy** (≤ 3 sentences), before any technical detail. It MUST close with a **"Recap"** of exactly 5 bullets, each one sentence.
+- **FR-045**: Chapter prose MUST meet these limits, verified by the chapter checker. Code, tables, math blocks, and quoted output are excluded.
+  - Average sentence length ≤ 20 words; no sentence longer than 35 words.
+  - Every code cell is directly preceded by a prose cell that says, in plain words, what the code does and why.
+  - Every abbreviation is spelled out on first use in that chapter (e.g., "multi-head attention (MHA)").
+  - Every code cell is ≤ 40 lines, and every function has a one-line docstring.
+- **FR-046**: Every new idea MUST be shown on a tiny concrete example the learner can check by hand (e.g., 3 tokens, 2 dimensions) before the general version. Hand-checkable numbers MUST appear in the Expected output.
+- **FR-047**: The curriculum MUST include a one-page **learner roadmap** (`docs/roadmap.md`): a visual "zero → pro" map in plain words showing every part and chapter, what each one gives the learner, the study time, and the hardware needed.
+- **FR-048**: Chapter 03 (Attention from scratch) MUST be produced first as the **pilot chapter**. Its tone, depth, and structure are the reference every other chapter follows, and the chapter template MUST be derived from it.
+
 **F. Quality and maintenance**
 
 - **FR-037**: All chapter tests and smoke runs MUST run automatically on every change, on the three major desktop operating systems. The same automation MUST regenerate each chapter's notebook, docs page, and summary script from the chapter source, and MUST fail if any committed generated file differs from what is regenerated. Learners never edit generated views as the source.
@@ -361,6 +373,7 @@ A contributor adds a new bonus topic or chapter. A chapter template, contributio
 - **SC-010**: Every chapter can be started on its own using boundary artifacts. **100%** of chapter boundaries have downloadable checkpoints or data.
 - **SC-011**: All automated tests pass on the three major desktop operating systems on every change, and every chapter has been re-verified within the last **6 months**.
 - **SC-012**: Every concept chapter links to **at least 3** curated open-source references.
+- **SC-013**: **100%** of chapters pass the automated readability checks (FR-044–FR-046) on every change. In pilot testing, learners report needing to re-read a paragraph "rarely or never" for **at least 80%** of chapters.
 
 ---
 
