@@ -68,6 +68,7 @@ def run_checks(e1, e2, e3):
     import math
 
     def attention(q, k, v, mask):
+        """Plain causal attention, used as the reference answer."""
         scores = (q @ k.transpose(-2, -1) / math.sqrt(q.size(-1))).masked_fill(~mask, float("-inf"))
         return torch.softmax(scores, dim=-1) @ v
 

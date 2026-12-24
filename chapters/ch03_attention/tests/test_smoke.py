@@ -10,10 +10,10 @@ import pytest
 CHAPTER_DIR = Path(__file__).resolve().parents[1]
 
 
-def run(script: Path) -> tuple[str, float]:
+def run(script: Path, *args: str) -> tuple[str, float]:
     """Run a script in a fresh interpreter; return its stdout and the seconds it took."""
     start = time.perf_counter()
-    result = subprocess.run([sys.executable, str(script)], capture_output=True, text=True,
+    result = subprocess.run([sys.executable, str(script), *args], capture_output=True, text=True,
                             timeout=600, cwd=CHAPTER_DIR)
     assert result.returncode == 0, result.stderr
     return result.stdout, time.perf_counter() - start
@@ -28,6 +28,15 @@ def test_chapter_runs_under_ten_minutes():
     assert "same answer: True" in out
     diff = float(out.split("max difference vs PyTorch:")[1].split()[0])
     assert diff < 1e-5
+
+
+@pytest.mark.smoke
+def test_summary_runs_with_smoke_config():
+    """`summary.py --config configs/smoke.toml` runs the chapter's key checks (contract)."""
+    out, seconds = run(CHAPTER_DIR / "summary.py", "--config", "configs/smoke.toml")
+    assert seconds < 600
+    assert "first 9 outputs unchanged: True" in out
+    assert float(out.split("max difference vs PyTorch:")[1].split()[0]) < 1e-5
 
 
 @pytest.mark.smoke

@@ -485,6 +485,55 @@ for n_tokens in [1_024, 8_192, 32_768, 131_072]:
 # kernels that never store the whole grid.
 
 # %% [markdown]
+# ## 9. The whole chapter in one command
+#
+# Everything above can run as one script. The function below reads its sizes from a config
+# file, then repeats the two most important checks. It goes into `summary.py`, so you can run
+# `python summary.py --config configs/smoke.toml` from a terminal.
+
+# %% tags=["summary"]
+def main(argv=None):
+    """Check attention against PyTorch and the causal mask, at the sizes in a config file."""
+    import argparse
+    import tomllib
+
+    parser = argparse.ArgumentParser(description="Chapter 03: attention from scratch")
+    parser.add_argument("--config", default="configs/smoke.toml", help="path to a TOML config")
+    args = parser.parse_args(argv)
+    with open(args.config, "rb") as f:
+        cfg = tomllib.load(f)
+    torch.manual_seed(cfg["run"]["seed"])
+    d_model, n_heads = cfg["model"]["d_model"], cfg["model"]["n_heads"]
+
+    ours = MultiHeadAttention(d_model, n_heads).eval()
+    ref = nn.MultiheadAttention(d_model, n_heads, batch_first=True).eval()
+    with torch.no_grad():
+        ref.in_proj_weight.copy_(ours.qkv.weight)
+        ref.in_proj_bias.copy_(ours.qkv.bias)
+        ref.out_proj.load_state_dict(ours.out.state_dict())
+        x = torch.randn(2, 10, d_model)
+        expected, _ = ref(x, x, x, attn_mask=~causal_mask(10), need_weights=False)
+        print(f"max difference vs PyTorch: {(ours(x) - expected).abs().max().item():.1e}")
+        changed = x.clone()
+        changed[:, -1] += 100.0  # change only the last word
+        same = torch.allclose(ours(x)[:, :9], ours(changed)[:, :9], atol=1e-6)
+    print(f"first 9 outputs unchanged: {same}")
+
+# %% [markdown]
+# Run it here with the smoke config. In a terminal, `summary.py` does the same thing.
+
+# %%
+main(["--config", "configs/smoke.toml"])
+
+# %% [markdown]
+# **Expected output** (any difference below 1e-5 is a pass)
+#
+# ```text
+# max difference vs PyTorch: 1.2e-07
+# first 9 outputs unchanged: True
+# ```
+
+# %% [markdown]
 # ## Good practices and common pitfalls
 #
 # | Symptom | Likely cause | Fix |
@@ -536,5 +585,5 @@ for n_tokens in [1_024, 8_192, 32_768, 131_072]:
 #
 # ## Feedback
 #
-# How clear was this chapter? The 3-question form (1 minute) arrives with the public
-# repository.
+# How clear was this chapter? The 4-question form (1 minute) arrives with the public
+# repository. It asks about clarity, the exercises, your time, and how often you re-read.

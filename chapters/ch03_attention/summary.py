@@ -1,7 +1,7 @@
 """GENERATED from chapters/ch03_attention/main.py (cells tagged `summary`): edit main.py, not this file.
 
-Chapter 03 in one file: the causal mask, scaled dot-product attention, and batched
-multi-head attention. Later chapters import the same code from `omni/nn/attention.py`.
+Chapter 03 in one file: the causal mask, scaled dot-product attention, batched multi-head
+attention, and main(). Run: python summary.py --config configs/smoke.toml
 """
 
 import math
@@ -50,3 +50,35 @@ class MultiHeadAttention(nn.Module):
             y = attention(q, k, v, mask, dropout_p=p)
         y = y.transpose(1, 2).contiguous().view(B, T, C)  # glue the heads back together
         return self.out(y)
+
+
+def main(argv=None):
+    """Check attention against PyTorch and the causal mask, at the sizes in a config file."""
+    import argparse
+    import tomllib
+
+    parser = argparse.ArgumentParser(description="Chapter 03: attention from scratch")
+    parser.add_argument("--config", default="configs/smoke.toml", help="path to a TOML config")
+    args = parser.parse_args(argv)
+    with open(args.config, "rb") as f:
+        cfg = tomllib.load(f)
+    torch.manual_seed(cfg["run"]["seed"])
+    d_model, n_heads = cfg["model"]["d_model"], cfg["model"]["n_heads"]
+
+    ours = MultiHeadAttention(d_model, n_heads).eval()
+    ref = nn.MultiheadAttention(d_model, n_heads, batch_first=True).eval()
+    with torch.no_grad():
+        ref.in_proj_weight.copy_(ours.qkv.weight)
+        ref.in_proj_bias.copy_(ours.qkv.bias)
+        ref.out_proj.load_state_dict(ours.out.state_dict())
+        x = torch.randn(2, 10, d_model)
+        expected, _ = ref(x, x, x, attn_mask=~causal_mask(10), need_weights=False)
+        print(f"max difference vs PyTorch: {(ours(x) - expected).abs().max().item():.1e}")
+        changed = x.clone()
+        changed[:, -1] += 100.0  # change only the last word
+        same = torch.allclose(ours(x)[:, :9], ours(changed)[:, :9], atol=1e-6)
+    print(f"first 9 outputs unchanged: {same}")
+
+
+if __name__ == "__main__":
+    main()

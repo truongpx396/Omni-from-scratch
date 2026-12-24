@@ -36,6 +36,10 @@ naive: 2.8 ms   fused: 1.3 ms   speed-up: 2.1x
   8,192 tokens -> score grid of     2.15 GB
  32,768 tokens -> score grid of    34.36 GB
 131,072 tokens -> score grid of   549.76 GB
+max difference vs PyTorch: 1.2e-07
+first 9 outputs unchanged: True
 ```
 
-Full chapter run time: 1.4 s. Tests: 16 passed in 2.5 s.
+`python summary.py --config configs/smoke.toml` prints the last two lines.
+
+Full chapter run time: about 1.4 s. Tests: 17 passed in 2.7 s.

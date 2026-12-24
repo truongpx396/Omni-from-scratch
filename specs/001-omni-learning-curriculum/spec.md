@@ -101,7 +101,7 @@ The learner adds perception: images (patches, pretrained or from-scratch vision 
 
 ### User Story 4: Make the model speak, in real time (Priority: P2)
 
-The learner turns audio into discrete tokens (neural codecs, multi-codebook quantization, frame-rate trade-offs) and builds speech output. They cover streaming text-to-speech, the Thinker–Talker pattern (one part reasons, a second part speaks), and Moshi-style full-duplex conversation where the model can listen and talk at the same time and handle interruptions.
+The learner turns audio into discrete tokens (speech codecs, multi-codebook quantization, frame-rate trade-offs) and builds speech output. They cover streaming text-to-speech, the Thinker–Talker pattern (one part reasons, a second part speaks), and Moshi-style full-duplex conversation where the model can listen and talk at the same time and handle interruptions.
 
 **Why this priority**: natural voice interaction is what makes a model "omni" rather than just multimodal. It is also the least documented area in open education.
 
@@ -137,9 +137,9 @@ The learner runs a single "omni speedrun" command. It reproduces the full pipeli
 
 The learner turns base models into assistants: instruction tuning with chat templates, parameter-efficient tuning (LoRA and variants), preference optimization (DPO and relatives), and reinforcement learning with verifiable rewards (GRPO and relatives). They cover text first, then multimodal and spoken data, with basic safety behavior.
 
-**Why this priority**: high value, but it depends on having a base model. Text post-training can also be learned on its own after Story 1.
+**Why this priority**: high value, but it depends on having a base model. Text post-training can also be learned right after Story 1, starting from the downloadable modern base checkpoint (Story 2 does not need to be completed).
 
-**Independent Test**: after Story 1, the learner runs the text post-training chapters and shows a measurable gain on the chapter's instruction-following and reasoning evals.
+**Independent Test**: after Story 1, starting from the downloadable modern base checkpoint, the learner runs the text post-training chapters and shows a measurable gain on the chapter's instruction-following and reasoning evals.
 
 **Acceptance Scenarios**:
 
@@ -230,7 +230,7 @@ A contributor adds a new bonus topic or chapter. A chapter template, contributio
 - **FR-006**: Every chapter MUST contain:
   - a plain-language overview with at least one diagram, following the shared color code for data, steps, model, loss, checkpoint, and output;
   - one commented, runnable chapter source (the single source of truth), from which these are generated automatically: the main step-by-step notebook, the docs-website page, and the standalone summary script with the chapter's final code;
-  - a smoke config and a full config;
+  - a smoke config, plus a full config for every chapter that trains a model;
   - exercises with worked solutions;
   - automated tests;
   - an "Expected output" block for every runnable step;
@@ -243,7 +243,7 @@ A contributor adds a new bonus topic or chapter. A chapter template, contributio
 
 **C. Runnability, reproducibility, efficiency**
 
-- **FR-010**: Every chapter's smoke run MUST complete on a typical laptop CPU in under 10 minutes. Every chapter's full run MUST state its reference hardware, time, and memory.
+- **FR-010**: Every chapter's smoke run MUST complete on a typical laptop CPU in under 10 minutes. Every training chapter's full run MUST state its reference hardware, time, and memory.
 - **FR-011**: Every full run MUST be reproducible from a fixed seed and a pinned environment. Results MUST be reported as expected ranges, along with a reference training log to compare against.
 - **FR-012**: Every training stage MUST be driven by a small, readable config file. Any field can be overridden from the command line, and every stage has a matching smoke config.
 - **FR-013**: The curriculum MUST provide a single end-to-end "omni speedrun" command (with a smoke variant) that reproduces the capstone, and a dev log describing the experiments behind the reference settings. The capstone model MUST accept text, image, audio, and video as input and MUST produce text and streaming speech as output. Image output MUST be available as an optional add-on stage (from chapter 19) that the default speedrun does not need. Video output is excluded.
@@ -253,7 +253,7 @@ A contributor adds a new bonus topic or chapter. A chapter template, contributio
 **D. Content coverage** (see Chapter Map for order)
 
 - **FR-016**: Foundations MUST cover tensors, automatic differentiation built from scratch, the training loop, debugging habits, and the needed math in plain language.
-- **FR-017**: Tokenization MUST cover byte-pair encoding built from scratch, image tokenization (continuous patches and discrete quantized tokens), and audio tokenization (spectrogram features and neural codec tokens), with the trade-offs of each.
+- **FR-017**: Tokenization MUST cover byte-pair encoding built from scratch, image tokenization (continuous patches and discrete quantized tokens), and audio tokenization (spectrogram features and speech codec tokens), with the trade-offs of each.
 - **FR-018**: The language backbone MUST be built first in classic form (attention, multi-head attention, transformer block, GPT), then modernized step by step: rotary positions, RMSNorm, SwiGLU, grouped-query attention, latent attention, mixture-of-experts, KV cache, and stability tricks such as QK normalization.
 - **FR-019**: Pretraining MUST cover the training loop at scale, learning-rate schedules, checkpointing and resuming, sampling strategies, and loss-based evaluation.
 - **FR-020**: Data MUST cover sourcing, licensing, quality filtering, deduplication, decontamination, mixing ratios, sequence packing, and multimodal data pairing (image-text, audio-text, video-audio-text, interleaved).
@@ -263,7 +263,7 @@ A contributor adds a new bonus topic or chapter. A chapter template, contributio
 - **FR-024**: Vision MUST cover image encoders (from scratch and pretrained), projectors, resolution and tiling, visual token compression, and a tiny vision-language model.
 - **FR-025**: Audio understanding MUST cover waveforms, spectrograms, audio encoders, speech recognition, and a speech-in language model.
 - **FR-026**: Video MUST cover frame sampling, time-aligned positional encoding across audio and video, and audio-visual question answering.
-- **FR-027**: Speech output MUST cover neural audio codecs, multi-codebook prediction, streaming synthesis, the Thinker–Talker pattern, latency measurement, a half-duplex baseline, and Moshi-style full-duplex conversation with interruption handling.
+- **FR-027**: Speech output MUST cover speech codecs, multi-codebook prediction, streaming synthesis, the Thinker–Talker pattern, latency measurement, a half-duplex baseline, and Moshi-style full-duplex conversation with interruption handling.
 - **FR-028**: Image generation MUST cover at least two approaches inside a language model: autoregressive over discrete image tokens, and a diffusion or flow-matching head (Transfusion/BAGEL style), with their trade-offs.
 - **FR-029**: The omni chapter MUST cover the main fusion designs (adapter-based vs. native early fusion), modality-specific vs. shared parameters (e.g., mixture-of-transformers), staged training curricula (alignment → joint pretraining → instruction tuning), and cross-modal data balancing. It MUST include a decision guide for choosing a design under a given compute budget.
 - **FR-030**: Post-training MUST cover chat templates, supervised instruction tuning, parameter-efficient tuning, preference optimization, and reinforcement learning with verifiable rewards. It covers text first, then multimodal and spoken data, plus basic safety behavior.
@@ -283,13 +283,13 @@ A contributor adds a new bonus topic or chapter. A chapter template, contributio
   - prefer simple readable code first, then optimize measured bottlenecks;
   - keep configs small and explicit;
   - version data and checkpoints.
-- **FR-035**: Every chapter MUST flag its most common mistakes, their symptoms, and the fix.
+- **FR-035**: The pitfalls box required by FR-006 MUST use "symptom → cause → fix" rows and list at least 3 common mistakes for the chapter.
 - **FR-036**: The curriculum MUST provide a glossary, a troubleshooting guide, a hardware and cloud cost guide, and a curated references appendix linked to `docs/resources.md`.
 
 **E2. Readability (easy to understand, checked automatically)**
 
 - **FR-044**: Every chapter MUST open with an **"In one sentence"** summary (≤ 30 words) and an **everyday analogy** (≤ 3 sentences), before any technical detail. It MUST close with a **"Recap"** of exactly 5 bullets, each one sentence.
-- **FR-045**: Chapter prose MUST meet these limits, verified by the chapter checker. Code, tables, math blocks, and quoted output are excluded.
+- **FR-045**: Learner-facing prose MUST meet these limits, verified by the chapter checker. Scope: every chapter and appendix source (`main.py`), exercise and solution files, README-only appendices, and `docs/*.md` pages. Tests and maintainer tooling are excluded. Within prose, code, tables, math blocks, and quoted output are excluded. The code-cell rules below apply to percent-format files only.
   - Average sentence length ≤ 20 words; no sentence longer than 35 words.
   - Every code cell is directly preceded by a prose cell that says, in plain words, what the code does and why.
   - Every abbreviation is spelled out on first use in that chapter (e.g., "multi-head attention (MHA)").
@@ -297,6 +297,7 @@ A contributor adds a new bonus topic or chapter. A chapter template, contributio
 - **FR-046**: Every new idea MUST be shown on a tiny concrete example the learner can check by hand (e.g., 3 tokens, 2 dimensions) before the general version. Hand-checkable numbers MUST appear in the Expected output.
 - **FR-047**: The curriculum MUST include a one-page **learner roadmap** (`docs/roadmap.md`): a visual "zero → pro" map in plain words showing every part and chapter, what each one gives the learner, the study time, and the hardware needed.
 - **FR-048**: Chapter 03 (Attention from scratch) MUST be produced first as the **pilot chapter**. Its tone, depth, and structure are the reference every other chapter follows, and the chapter template MUST be derived from it.
+- **FR-049**: Every value an acceptance scenario calls "documented" (target, range, score, factor, tolerance, latency, margin, time, efficiency) MUST be recorded, with its measured source run, in `docs/targets.md` and in the owning chapter's `expected/` folder before that chapter is marked verified.
 
 **F. Quality and maintenance**
 
@@ -304,7 +305,7 @@ A contributor adds a new bonus topic or chapter. A chapter template, contributio
 - **FR-038**: A chapter template and contribution guide MUST exist. An automated check MUST verify every chapter has all required parts (FR-006) and report which are missing.
 - **FR-039**: A changelog MUST record content and environment changes. Each chapter MUST show its last-verified date.
 - **FR-040**: Speech-generation chapters MUST include responsible-use guidance and MUST NOT ship demos that clone real people's voices.
-- **FR-041**: All bundled data, provided checkpoints, and third-party components MUST state their licenses. Every pretrained third-party component MUST have a from-scratch alternative in the curriculum.
+- **FR-041**: All bundled data, provided checkpoints, and third-party components MUST state their licenses. (From-scratch alternatives for reused components: see FR-042.)
 - **FR-042**: The default capstone speedrun MUST train these from scratch: the text tokenizer, the language backbone, the modality connectors (projectors/adapters), and the speech generator (Talker). It MAY reuse small, openly licensed pretrained components for the vision encoder, the audio encoder, and the speech codec only. An "all-from-scratch" capstone config MUST exist that replaces every reused component with the learner's own from chapters 13, 14, and 16. Its expected time, cost, and quality difference MUST be documented.
 - **FR-043**: The default capstone MUST target English for text and speech input and output. The curriculum MUST include a bonus "add your own language" recipe that covers tokenizer extension, text and speech data sourcing, speech-generator adaptation, and per-language evaluation. It MUST include one fully worked second-language example, with its own smoke and full configs and report card.
 
@@ -328,7 +329,7 @@ A contributor adds a new bonus topic or chapter. A chapter template, contributio
 | **III. Perception** | 13 | Vision: images as tokens | Build a tiny vision-language model |
 | | 14 | Audio: hearing speech | Build a speech-in model; measure word error rate |
 | | 15 | Video: time and sync | Answer questions needing both frames and sound |
-| **IV. Generation beyond text** | 16 | Discrete tokenizers for images and audio | Train a VQ image tokenizer and a neural audio codec; reason about frame rates and bitrates |
+| **IV. Generation beyond text** | 16 | Discrete tokenizers for images and audio | Train a VQ image tokenizer and a speech codec; reason about frame rates and bitrates |
 | | 17 | Speaking: streaming speech output | Build a Thinker–Talker; measure time to first audio |
 | | 18 | Full-duplex conversation | Build listen-while-speaking with interruptions; compare to a half-duplex baseline |
 | | 19 | Generating images inside the model | Compare autoregressive image tokens vs. a diffusion/flow head |
@@ -368,7 +369,7 @@ A contributor adds a new bonus topic or chapter. A chapter template, contributio
 - **SC-005**: The capstone demo's time to first spoken audio is **under 1 second** on a single 24 GB GPU, for models from both tiers.
 - **SC-006**: Following the efficiency chapter raises single-GPU training throughput by **at least 3×** over the naive baseline from chapter 05, at equal or better validation loss.
 - **SC-007**: The scaling-laws exercise predicts a 10×-larger run's final loss within **5%**.
-- **SC-008**: In pilot testing, **at least 90%** of learners rate chapter explanations "clear" or "very clear". **At least 80%** complete each chapter's exercises without opening the solution more than once.
+- **SC-008**: In pilot testing (see Assumptions), **at least 90%** of learners rate chapter explanations "clear" or "very clear". **At least 80%** complete each chapter's exercises without opening the solution more than once.
 - **SC-009**: **At least 85%** of pilot learners can correctly explain, in their own words, the trade-offs between the main omni designs after chapter 20 (checked with a short quiz).
 - **SC-010**: Every chapter can be started on its own using boundary artifacts. **100%** of chapter boundaries have downloadable checkpoints or data.
 - **SC-011**: All automated tests pass on the three major desktop operating systems on every change, and every chapter has been re-verified within the last **6 months**.
@@ -388,6 +389,7 @@ A contributor adds a new bonus topic or chapter. A chapter template, contributio
 - **Data:** only openly licensed public datasets are used. Small samples are bundled for smoke runs; larger data is downloaded on demand.
 - **Delivery format (confirmed 2026-12-24):** a public code repository. Each chapter has one runnable source that is rendered into a notebook (runnable locally or in free cloud notebooks), a documentation-website page, and a summary script (FR-006, FR-037). Video lectures are out of scope for v1.
 - **Content language:** curriculum text is in English, written in plain, simple sentences.
+- **Pilot testing:** at least 10 learners per Part, recruited per release, answering a 4-question feedback form on every chapter: clarity (1–5), exercise completion, time spent, and how often they had to re-read a paragraph. SC-001, SC-008, SC-009, and SC-013 are measured on this group.
 - **Model language (confirmed 2026-12-24):** see FR-043. Which language is the worked second-language example is decided during planning, based on open speech and text data availability.
 - **Release strategy:** parts are released in order (Part 0–I first as the MVP), each part usable on its own when released.
 - **Dependencies:** the curated resource list in `docs/resources.md`, public datasets (e.g., FineWeb-family text, FineVision-style image-text, Emilia-style speech), and open evaluation suites.

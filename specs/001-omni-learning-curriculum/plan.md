@@ -76,7 +76,7 @@ CUDA for full runs (24 GB GPU baseline; 8×H100 pro).
 
 | Principle | Gate | Pre-research | Post-design | Evidence |
 |---|---|---|---|---|
-| I. Learner-First Clarity | Concept order, expected outputs, pitfalls and scale-up boxes, glossary | ✅ | ✅ | [chapter-anatomy.md](./contracts/chapter-anatomy.md) required sections; R19 voice + diagram code |
+| I. Learner-First Clarity (v1.1.0) | Concept order, expected outputs, pitfalls and scale-up boxes, glossary, automated readability, pilot chapter | ✅ | ✅ | [chapter-anatomy.md](./contracts/chapter-anatomy.md) required sections + readability rules; `tools/readability.py`; R19 voice + diagram code; ch03 pilot |
 | II. Honest From-Scratch | Plain-PyTorch core; only 3 reusable components with alternatives; labeled | ✅ | ✅ | R1, R8, R14; component registry (data-model §8); `all_from_scratch.toml`; `♻️ Reused component` callout |
 | III. Runs Small, Scales Clearly | Smoke < 10 min; full configs state hardware; 2 capstone tiers; boundary artifacts; CPU fallbacks | ✅ | ✅ | R5, R11, R18; `compute.smoke` validation; artifact manifest contract |
 | IV. Test Against a Reference | 4 test kinds; 3-OS CI; no merge on failure | ✅ | ✅ | R6, R7; anatomy `tests/` layout |
@@ -159,7 +159,8 @@ omni/                          # shared library: GENERATED from chapter export c
 ├── tokenizers/                # bpe (ch02), vq + rvq_codec (ch16)
 ├── nn/                        # attention (ch03), gpt (ch04), modern/* (ch06)
 ├── data/                      # text loader (ch05), pipeline/* (ch07), multimodal (ch13–15)
-├── train/                     # loop + schedules (ch05), precision + optim/muon (ch08), distributed (ch10), sft/lora (ch11), dpo/grpo (ch12)
+├── train/                     # loop with TrainHooks + schedules (ch05), precision + optim + hooks.py (ch08), distributed (ch10), sft/lora (ch11), dpo/grpo (ch12)
+├── bench/                     # benchmark harness (ch08)
 ├── scaling/                   # ch09
 ├── vision/                    # ch13
 ├── audio/                     # mel, encoder, asr (ch14); talker (ch17); duplex (ch18)
@@ -174,15 +175,22 @@ omni/                          # shared library: GENERATED from chapter export c
 speedrun/configs/              # smoke.toml baseline.toml pro.toml all_from_scratch.toml duplex.toml imagegen.toml spanish.toml
 artifacts/manifest.toml        # boundary artifacts
 data/cards/  data/samples/     # dataset cards; bundled smoke samples (≤ 20 MB)
-docs/                          # index, how-to-use, patterns-and-practices, glossary, troubleshooting,
-                               # hardware-and-cost, diagram-style, resources.md (exists)
+docs/                          # index, roadmap, how-to-use, style-guide, patterns-and-practices, glossary,
+                               # troubleshooting, hardware-and-cost, diagram-style, contributing-a-chapter,
+                               # targets (FR-049), resources.md (exists)
 leaderboard/entries/           # submitted report cards (JSON)
 dev/LOG.md                     # experiment log (nanochat pattern)
 templates/chapter/             # scaffold used by tools/new_chapter.py
-tools/                         # build_chapters.py, check_chapters.py, new_chapter.py, check_links.py
+tools/                         # build_chapters.py, check_chapters.py, readability.py, new_chapter.py,
+                               # check_links.py, build_leaderboard.py
 tests/                         # cross-chapter tests: tooling, CLI, schema, speedrun smoke
-.github/workflows/             # ci.yml (3 OS CPU), docs.yml, gpu-nightly.yml (optional), links.yml (monthly)
+.github/workflows/             # ci.yml (3 OS CPU), docs.yml, gpu-nightly.yml (optional), links.yml (monthly),
+                               # maintenance.yml (monthly: dependency upgrade test + chapter staleness)
 ```
+
+**Extension points** (research R3): later chapters change earlier behavior only through hooks with
+no-op defaults, e.g. `TrainHooks` in ch05's `omni/train/loop.py`, filled by ch08 (precision,
+optimizer; `hooks_from_config`) and ch10 (`distributed_hooks`, used by ch10 and the speedrun). Owned modules are never edited by later chapters.
 
 **Structure Decision**: a single-project monorepo. `chapters/` holds the learning content (each
 chapter is the single source). `omni/` is the shared library mostly generated from chapter export
@@ -197,8 +205,8 @@ cells, plus small hand-written `cli/` and `core/` packages. This combines:
 
 | Release | Content | User stories |
 |---|---|---|
-| R0 Foundation | tooling (build/check/new_chapter), `omni/core`, CLI skeleton, CI, docs site, templates, `docs/` handbooks, ch00–ch01 | US9, US1 (part) |
-| R1 Text MVP | ch02–ch05, appendices A/B/D/F | **US1 (MVP)** |
+| R0 Foundation | tooling (build/check/readability/new_chapter), `omni/core`, CLI skeleton, CI, docs site, templates, `docs/` handbooks + roadmap, pilot ch03 | US9, US1 (pilot) |
+| R1 Text MVP | ch00–ch02, ch04–ch05, appendices A/B/C/D/F | **US1 (MVP)** |
 | R2 Efficient backbone | ch06–ch10 | US2, US8 (part) |
 | R3 Assistant | ch11–ch12 | US6 (text) |
 | R4 Perception | ch13–ch15 | US3 |

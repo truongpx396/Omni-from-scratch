@@ -18,7 +18,7 @@ automatically. Field types: `str`, `int`, `float`, `bool`, `date` (YYYY-MM-DD), 
 | `part` | enum{0, I, II, III, IV, V, appendix} | matches Chapter Map in spec |
 | `order` | int | unique, ascending = reading order |
 | `objectives` | list[str] | 3–6 items, each starts with a verb ("Build…", "Measure…") |
-| `prerequisites` | list[chapter id] | each must have smaller `order` |
+| `prerequisites` | list[chapter id] | what the learner should know first (not build order); each must have smaller `order` |
 | `reading_minutes` | int | > 0 |
 | `tracks` | table track→enum{required, optional, skip} | must define all 4 tracks |
 | `compute.smoke` | {hardware: str, minutes: float} | minutes < 10 on `laptop-cpu` (FR-010) |
@@ -29,6 +29,7 @@ automatically. Field types: `str`, `int`, `float`, `bool`, `date` (YYYY-MM-DD), 
 | `references` | list[str] | ≥ 3 for concept chapters (SC-012); anchors into `docs/resources.md` |
 | `reused_components` | list[component id] | must exist in the Component registry (§8) |
 | `status` | enum (see lifecycle) | — |
+| `pilot` | bool, optional (default false) | true only for ch03, the reference chapter (FR-048) |
 | `last_verified` | date | ≤ 6 months old for `published` (SC-011) |
 
 **Relationships**: Chapter 1—n ExerciseSet, 1—n StageConfig, 1—n BonusTopic, n—n Artifact
@@ -91,6 +92,11 @@ modality-specific `vision`, `audio`, `video`, `talker`, `imagegen`.
 
 **Validation**: no module may be written by two chapters. A chapter may import only modules owned
 by chapters with smaller `order` (or by itself). Both are enforced by `tools/check_chapters.py`.
+
+**Extension points**: a later chapter changes earlier behavior only through hooks that the earlier
+module exposes with no-op defaults (research R3). Example: the `TrainHooks` passed to
+`omni/train/loop.py`. Hand-written `omni/cli/` and `omni/core/` are exempt from ownership, but not
+from the import-order rule.
 
 ---
 

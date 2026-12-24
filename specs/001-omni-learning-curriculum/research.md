@@ -36,7 +36,12 @@ verification task during implementation (license or number to confirm with a ref
   `tools/build_chapters.py` renders:
   1. `main.ipynb` (no outputs committed; expected outputs live in markdown "Expected output" cells),
   2. `README.md` (the chapter page, also used by the docs site),
-  3. `summary.py` (concatenation of cells tagged `summary`),
+  3. `summary.py` (concatenation of cells tagged `summary`). **Entry-point rule:** the last
+     `summary` cell defines `main(argv=None)`. It parses `--config PATH` plus `section.key=value`
+     overrides with `omni.core.config.load_config`, may add chapter-specific flags (e.g.,
+     `--fit`, `--simulate`), and runs the chapter's end-to-end demo or training at the configured
+     size. The renderer appends `if __name__ == "__main__": main()` to `summary.py` only, because
+     notebooks also run as `__main__`. Smoke tests run `summary.py --config configs/smoke.toml`.
   4. **library modules**: cells tagged `export=omni/<path>.py` are written, in order, into the
      shared library (nbdev-style "export cells").
 
@@ -48,6 +53,23 @@ verification task during implementation (license or number to confirm with a ref
 - **Alternatives**: hand-maintained notebook + script (LLMs-from-scratch; drift risk); nbdev
   (notebook as source; noisy JSON diffs, heavier tool); Quarto (extra toolchain); separate library
   with equivalence tests (duplication).
+- **Extension points (how later chapters extend earlier code)**: owned modules are never edited
+  by later chapters, and a module may import only from earlier chapters. So earlier code exposes
+  **hooks with no-op defaults**, and later chapters supply implementations:
+  - ch05 `omni/train/loop.py` `train(model, data, config, hooks=TrainHooks())`, where
+    `TrainHooks` has `wrap_model` (identity), `build_optimizer` (AdamW), `autocast` (null
+    context), `compile_model` (identity), `on_step` (no-op).
+  - ch08 provides `omni/train/precision.py` (`autocast`, `compile_model`) and
+    `omni/train/optim/build.py` (`build_optimizer` for muon+adamw).
+  - ch08 also owns `omni/train/hooks.py` with `hooks_from_config(config)`, which builds hooks
+    from `precision.*` and `optim.*`. Stage modules from ch11 onward call it, so they need nothing
+    from ch10 and stay single-device.
+  - ch10 provides `omni/train/distributed/launch.py` with `distributed_hooks(config, base)`. It
+    returns `base` with `wrap_model` set for ddp/fsdp/fsdp+ep. ch10's own configs and the ch24
+    speedrun (pro tier) call it on top of `hooks_from_config`.
+
+  Earlier stages (ch05–ch09) pass their hooks explicitly. The same pattern applies to the
+  inference engine (ch23 hooks for quantized linears and speculative drafts).
 - **Ownership rule**: each library module is owned by exactly one chapter (the one whose export
   cells write it). Later chapters add new modules (e.g., `omni/nn/modern/rope.py`) and never edit
   earlier chapters' modules. `tools/check_chapters.py` enforces this.
@@ -263,11 +285,13 @@ verification task during implementation (license or number to confirm with a ref
   | purple | output/eval |
 - **Rationale**: consistency lowers cognitive load (Principle I).
 
-### R20. Pilot testing for SC-008/SC-009
-- **Decision**: each chapter page ends with a 3-question feedback form (clarity 1–5, exercise
-  completion, time spent) linked to a GitHub Discussions category, plus a short comprehension
-  quiz for chapter 20. Results are summarized per release in `dev/LOG.md`.
-- **Rationale**: SC-008/009 need measurement without collecting personal data.
+### R20. Pilot testing for SC-001, SC-008, SC-009, SC-013
+- **Decision**: each chapter page ends with a 4-question feedback form (clarity 1–5, exercise
+  completion, time spent, how often you had to re-read a paragraph), linked to a GitHub
+  Discussions category. Chapter 20 adds a short comprehension quiz. Each release is piloted with
+  at least 10 learners per Part, and results are summarized in `dev/LOG.md`.
+- **Rationale**: the success criteria need measurement without collecting personal data. A
+  minimum sample size makes the percentages comparable between releases.
 
 ### R21. Leaderboard
 - **Decision**: `leaderboard/entries/*.json` validated against

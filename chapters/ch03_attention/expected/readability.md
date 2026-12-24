@@ -7,7 +7,7 @@ of `tools/readability.py` (task T032). Re-run with the official tool once it exi
 |---|---|---|---|
 | Average sentence length | ≤ 20 words | 9.1 words | pass |
 | Longest sentence | ≤ 35 words | 24 words | pass |
-| Prose cell before every code cell | all 14 code cells | 14 / 14 | pass |
+| Prose cell before every code cell | all 16 code cells | 16 / 16 | pass |
 | Abbreviations spelled out first | MHA, KV, GQA | all spelled out | pass |
 | Code cell size | ≤ 40 lines | max 34 | pass |
 | One-line docstring on every function | all | all | pass |
@@ -17,4 +17,6 @@ of `tools/readability.py` (task T032). Re-run with the official tool once it exi
 | Banned words (simply, obviously, trivially) | none | none | pass |
 | Tiny hand-checkable example first | review | 3 words × 2 numbers, worked on paper in section 2 | pass (review) |
 
-Prose: 156 sentences in 29 markdown cells.
+Prose: 163 sentences in 32 markdown cells. `exercises.py` (8.4 words/sentence, longest 16) and
+`solutions.py` (9.6, longest 20) also pass the prose and code rules. The section rules apply only
+to `main.py`.
