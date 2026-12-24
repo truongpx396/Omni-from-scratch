@@ -85,7 +85,7 @@ fail before you write `main.py`.
   - Mermaid enabled; search enabled.
 - [X] T008 [P] Create `.github/workflows/ci.yml`:
   - triggers: push and pull_request;
-  - matrix: `ubuntu-latest`, `macos-14`, `windows-latest`;
+  - matrix: `ubuntu-latest`, `macos-latest`, `windows-latest`;
   - steps: setup uv + Python 3.12 → `uv sync --group dev --group data` → `uv run ruff check .` → `uv run python tools/build_chapters.py --check` → `uv run python tools/check_chapters.py` → `uv run pytest -m "not gpu and not multigpu and not net"`.
 - [X] T009 [P] Create the remaining workflows:
   - `.github/workflows/docs.yml`: build with `zensical build` and deploy to GitHub Pages on main.
