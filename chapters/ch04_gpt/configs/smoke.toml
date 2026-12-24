@@ -1,0 +1,18 @@
+# Smoke config for Chapter 04: a tiny GPT and a tiny tokenizer, built in seconds on a laptop.
+# Schema: specs/001-omni-learning-curriculum/contracts/config-schema.md
+
+[run]
+name = "ch04-smoke"
+seed = 0
+tier = "smoke"
+
+[data]
+path = "data/samples/text/fineweb_edu_sample.txt"  # relative to the repository root
+max_bytes = 200_000
+seq_len = 64
+
+[model]
+vocab_size = 512
+d_model = 64
+n_layers = 2
+n_heads = 4

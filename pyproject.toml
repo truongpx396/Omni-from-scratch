@@ -72,5 +72,6 @@ select = ["E", "F", "W", "I", "B", "UP"]
 # Chapter sources are notebooks in percent format: imports may appear mid-file, in the cell that
 # first needs them, and names defined in one cell are used in later cells. Markdown tables in
 # comments cannot wrap, so line width for chapter code is checked by tools/readability.py instead.
-"chapters/**/*.py" = ["E402", "B023", "E501"]
-"appendix/**/*.py" = ["E402", "B023", "E501"]
+# Export and summary cells repeat their imports on purpose: each becomes a self-contained file.
+"chapters/**/*.py" = ["E402", "B023", "E501", "F811"]
+"appendix/**/*.py" = ["E402", "B023", "E501", "F811"]

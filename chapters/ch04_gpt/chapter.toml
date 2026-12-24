@@ -1,0 +1,39 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch04"
+slug = "gpt"
+title = "A GPT model from scratch"
+part = "I"
+order = 4
+objectives = [
+  "Build embeddings, layer normalization and the feed-forward block",
+  "Assemble a pre-norm GPT with tied weights",
+  "Count parameters and FLOPs with a formula, and check it",
+  "Generate text with greedy, temperature, top-k and top-p sampling",
+  "Load OpenAI's GPT-2 weights into your own model",
+]
+prerequisites = ["ch02", "ch03"]
+reading_minutes = 60
+exports = ["omni/nn/gpt.py", "omni/nn/sampling.py"]
+boundary_in = []
+boundary_out = []
+references = [
+  "docs/resources.md#1-courses-books-playbooks",
+  "docs/resources.md#2-minimal-from-scratch-codebases-read-every-line",
+  "docs/resources.md#14-core-reading-list-in-order",
+]
+reused_components = []
+status = "drafted"
+last_verified = "2026-12-24"
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "optional"
+
+[compute]
+full = "none"  # no training in this chapter
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 0.3

@@ -1,0 +1,39 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch01"
+slug = "autograd"
+title = "Tensors, autograd and the training loop"
+part = "0"
+order = 1
+objectives = [
+  "Use tensor shapes and broadcasting without surprises",
+  "Compute a derivative by hand and by nudging",
+  "Build a scalar autograd engine and check it against PyTorch",
+  "Train a small neural network with your own engine",
+  "Apply four debugging habits that catch silent bugs",
+]
+prerequisites = []
+reading_minutes = 60
+exports = ["omni/autograd/nn.py", "omni/autograd/value.py"]
+boundary_in = []
+boundary_out = []
+references = [
+  "docs/resources.md#1-courses-books-playbooks",
+  "docs/resources.md#2-minimal-from-scratch-codebases-read-every-line",
+  "docs/resources.md#14-core-reading-list-in-order",
+]
+reused_components = []
+status = "drafted"
+last_verified = "2026-12-24"
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "optional"
+
+[compute]
+full = { hardware = "laptop-cpu", hours = 0.05, memory_gb = 0.5, cost_usd = 0.0 }
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 0.2

@@ -475,15 +475,17 @@ file, then repeats the two most important checks. It goes into `summary.py`, so 
 def main(argv=None):
     """Check attention against PyTorch and the causal mask, at the sizes in a config file."""
     import argparse
-    import tomllib
+
+    from omni.core.config import load_config
+    from omni.core.seed import seed_everything
 
     parser = argparse.ArgumentParser(description="Chapter 03: attention from scratch")
     parser.add_argument("--config", default="configs/smoke.toml", help="path to a TOML config")
+    parser.add_argument("overrides", nargs="*", help="section.key=value overrides")
     args = parser.parse_args(argv)
-    with open(args.config, "rb") as f:
-        cfg = tomllib.load(f)
-    torch.manual_seed(cfg["run"]["seed"])
-    d_model, n_heads = cfg["model"]["d_model"], cfg["model"]["n_heads"]
+    cfg = load_config(args.config, args.overrides)
+    seed_everything(cfg.run.seed)
+    d_model, n_heads = cfg.model.d_model, cfg.model.n_heads
 
     ours = MultiHeadAttention(d_model, n_heads).eval()
     ref = nn.MultiheadAttention(d_model, n_heads, batch_first=True).eval()

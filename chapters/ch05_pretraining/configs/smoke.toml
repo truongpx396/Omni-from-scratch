@@ -1,0 +1,35 @@
+# Smoke config for Chapter 05: a 2-block GPT on the 5 MB sample, under 2 minutes on a laptop CPU.
+# Schema: specs/001-omni-learning-curriculum/contracts/config-schema.md
+
+[run]
+name = "ch05-smoke"
+seed = 0
+tier = "smoke"
+
+[data]
+path = "data/samples/text/fineweb_edu_sample.txt"  # relative to the repository root
+seq_len = 128
+val_fraction = 0.05
+
+[model]
+arch = "gpt_classic"
+vocab_size = 2048
+d_model = 128
+n_layers = 2
+n_heads = 4
+
+[train]
+max_steps = 1000
+batch_size = 32
+
+[optim]
+lr = 0.005
+warmup_steps = 30
+schedule = "cosine"
+
+[eval]
+every_steps = 250
+iters = 10
+
+[log]
+every_steps = 100

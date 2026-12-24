@@ -1,0 +1,39 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch02"
+slug = "tokenization"
+title = "Text data and tokenization"
+part = "I"
+order = 2
+objectives = [
+  "Explain how text becomes UTF-8 bytes",
+  "Run byte-pair encoding by hand on a tiny example",
+  "Build a fast BPE trainer and check it against the simple one",
+  "Reserve special tokens for chat, images, audio and video",
+  "Measure compression and how it depends on vocabulary and language",
+]
+prerequisites = []
+reading_minutes = 60
+exports = ["omni/tokenizers/bpe.py"]
+boundary_in = []
+boundary_out = ["ch02/tokenizer-32k"]
+references = [
+  "docs/resources.md#1-courses-books-playbooks",
+  "docs/resources.md#2-minimal-from-scratch-codebases-read-every-line",
+  "docs/resources.md#5-tokenizers-and-pretraining-data",
+]
+reused_components = []
+status = "drafted"
+last_verified = "2026-12-24"
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "optional"
+
+[compute]
+full = { hardware = "laptop-cpu", hours = 3.0, memory_gb = 12.0, cost_usd = 0.0 }
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 0.5

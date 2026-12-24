@@ -1,0 +1,14 @@
+# Full config for Chapter 02: a 32,768-token tokenizer on 1 GB of FineWeb-Edu.
+# First download the text: omni data fineweb-sample --config chapters/ch05_pretraining/configs/data.toml
+extends = "smoke.toml"
+
+[run]
+name = "ch02-full"
+tier = "custom"
+
+[data]
+path = "data/fineweb_edu/text.txt"
+max_bytes = 1_000_000_000
+
+[model]
+vocab_size = 32768

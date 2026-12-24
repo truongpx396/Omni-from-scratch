@@ -1,0 +1,13 @@
+{"config": "configs/full.toml", "hardware": "Apple Silicon laptop CPU", "torch": "2.16.0", "date": "2026-12-24"}
+{"step": 0, "loss": 0.69}
+{"step": 300, "loss": 0.0267}
+{"step": 600, "loss": 0.0222}
+{"step": 900, "loss": 0.0214}
+{"step": 1200, "loss": 0.0211}
+{"step": 1500, "loss": 0.0209}
+{"step": 1800, "loss": 0.0208}
+{"step": 2100, "loss": 0.0227}
+{"step": 2400, "loss": 0.0207}
+{"step": 2700, "loss": 0.0207}
+{"step": 3000, "loss": 0.0206}
+{"final_accuracy": 0.991}

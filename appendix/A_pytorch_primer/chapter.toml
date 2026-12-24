@@ -1,0 +1,35 @@
+# Appendix metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "appA"
+slug = "pytorch_primer"
+title = "PyTorch primer"
+part = "appendix"
+order = 100
+objectives = [
+  "Create tensors and do math on them",
+  "Get gradients with autograd",
+  "Write an nn.Module",
+  "Batch data with a DataLoader and pick a device",
+  "Save and load model weights",
+]
+prerequisites = []
+reading_minutes = 40
+exports = []
+boundary_in = []
+boundary_out = []
+references = ["docs/resources.md#1-courses-books-playbooks"]
+reused_components = []
+status = "drafted"
+last_verified = "2026-12-24"
+
+[tracks]
+laptop = "optional"
+single_gpu = "optional"
+scale_up = "optional"
+practitioner = "skip"
+
+[compute]
+full = "none"
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 0.1

@@ -32,13 +32,19 @@ EXPORT_PREFIX = "export="
 KERNEL = {"display_name": "Python 3", "language": "python", "name": "python3"}
 
 
+def chapter_id(folder: Path) -> str:
+    """ch03_attention -> ch03; appendix/A_pytorch_primer -> appA."""
+    prefix = folder.name.split("_")[0]
+    return f"app{prefix}" if folder.parent.name == "appendix" else prefix
+
+
 def find_chapters(root: Path, ids: list[str] | None = None) -> list[Path]:
     """Chapter and appendix folders that have a main.py, optionally filtered by id."""
     found = sorted(
         p.parent for p in [*root.glob("chapters/*/main.py"), *root.glob("appendix/*/main.py")]
     )
     if ids:
-        found = [d for d in found if d.name.split("_")[0] in ids or d.name in ids]
+        found = [d for d in found if chapter_id(d) in ids or d.name in ids]
     return found
 
 
@@ -181,6 +187,20 @@ def write(outputs: dict[Path, str], root: Path) -> None:
             page.write_text(text.replace("](../../docs/", "](../"), encoding="utf-8", newline="\n")
 
 
+def copy_appendix_pages(root: Path) -> int:
+    """Copy README-only appendices into docs/appendix/ for the docs site; return how many."""
+    count = 0
+    for folder in sorted((root / "appendix").glob("*")) if (root / "appendix").exists() else []:
+        readme = folder / "README.md"
+        if readme.exists() and not (folder / "main.py").exists():
+            page = root / "docs" / "appendix" / f"{folder.name}.md"
+            page.parent.mkdir(parents=True, exist_ok=True)
+            text = readme.read_text(encoding="utf-8").replace("](../../docs/", "](../")
+            page.write_text(text, encoding="utf-8", newline="\n")
+            count += 1
+    return count
+
+
 def main(argv: list[str] | None = None) -> int:
     """Command line entry point."""
     parser = argparse.ArgumentParser(description="Render chapters from their single source.")
@@ -203,7 +223,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"build_chapters: {len(outputs)} generated files are up to date")
         return 0
     write(outputs, root)
-    print(f"build_chapters: wrote {len(outputs)} files")
+    pages = copy_appendix_pages(root) if not args.ids else 0
+    print(f"build_chapters: wrote {len(outputs)} files (+{pages} appendix pages for the docs site)")
     return 0
 
 

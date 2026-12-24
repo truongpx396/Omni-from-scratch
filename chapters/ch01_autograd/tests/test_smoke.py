@@ -1,0 +1,43 @@
+"""Smoke tests: the chapter and its solutions run end to end, fast, on a CPU."""
+
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+CHAPTER_DIR = Path(__file__).resolve().parents[1]
+
+
+def run(script: Path, *args: str) -> tuple[str, float]:
+    """Run a script in a fresh interpreter; return its stdout and the seconds it took."""
+    start = time.perf_counter()
+    result = subprocess.run([sys.executable, str(script), *args], capture_output=True, text=True,
+                            timeout=600, cwd=CHAPTER_DIR)
+    assert result.returncode == 0, result.stderr
+    return result.stdout, time.perf_counter() - start
+
+
+@pytest.mark.smoke
+def test_chapter_runs_under_ten_minutes():
+    """main.py runs top to bottom on CPU in < 10 minutes and prints its key checks."""
+    out, seconds = run(CHAPTER_DIR / "main.py")
+    assert seconds < 600
+    assert "gradients match PyTorch: True" in out
+
+
+@pytest.mark.smoke
+def test_summary_runs_with_smoke_config():
+    """`summary.py --config configs/smoke.toml` trains the spiral classifier (contract)."""
+    out, seconds = run(CHAPTER_DIR / "summary.py", "--config", "configs/smoke.toml")
+    assert seconds < 600
+    accuracy = float(out.split("accuracy:")[1].split()[0])
+    assert accuracy > 0.9
+
+
+@pytest.mark.smoke
+def test_solutions_pass_their_own_checks():
+    """The worked solutions run and pass the exercise checks."""
+    out, _ = run(CHAPTER_DIR / "solutions" / "solutions.py")
+    assert "all exercise checks passed" in out

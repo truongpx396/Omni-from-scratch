@@ -1,0 +1,10 @@
+# Data recipe for Chapter 05's full run: download about 2 GB of FineWeb-Edu text.
+#   omni data fineweb-sample --config chapters/ch05_pretraining/configs/data.toml
+
+[run]
+name = "fineweb-edu-download"
+seed = 0
+
+[data]
+path = "data/fineweb_edu/text.txt"  # where the text is written (git ignores data/fineweb_edu/)
+max_bytes = 2_000_000_000

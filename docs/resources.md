@@ -58,7 +58,7 @@ Items marked 🆕 came partly from web search: check the repo, license, and whet
 
 ---
 
-## 3. Fully open model recipes (weights + data + code + logs)
+## 3. Fully open model recipes (weights, data, code, logs)
 
 | Project | What's open |
 |---|---|
@@ -90,7 +90,7 @@ Items marked 🆕 came partly from web search: check the repo, license, and whet
 
 ---
 
-## 5. Tokenizers & pretraining data
+## 5. Tokenizers and pretraining data
 
 **Tokenizers:** [minbpe](https://github.com/karpathy/minbpe), [tiktoken](https://github.com/openai/tiktoken), [HF tokenizers](https://github.com/huggingface/tokenizers), [SentencePiece](https://github.com/google/sentencepiece).
 
@@ -103,7 +103,7 @@ Items marked 🆕 came partly from web search: check the repo, license, and whet
 
 ---
 
-## 6. Fine-tuning & post-training (SFT / DPO / RL)
+## 6. Fine-tuning and post-training (SFT, DPO, RL)
 
 | Tool | Best for |
 |---|---|
@@ -152,7 +152,7 @@ Items marked 🆕 came partly from web search: check the repo, license, and whet
 
 ---
 
-## 8. Omni (any-to-any) models — study these architectures
+## 8. Omni (any-to-any) models: study these architectures
 
 | Model | Architecture takeaway | Open? |
 |---|---|---|
@@ -171,7 +171,7 @@ Items marked 🆕 came partly from web search: check the repo, license, and whet
 | [AnyGPT](https://github.com/OpenMOSS/AnyGPT), [NExT-GPT](https://github.com/NExT-GPT/NExT-GPT) | Earlier any-to-any baselines (discrete tokens vs. LLM + diffusion decoders). | Code |
 | Others to scan | HyperCLOVA X 8B Omni, Dynin-Omni, Ex-Omni-2D (2608.10720), OpenOmni | — |
 
-## 9. Unified understanding + generation (image/video output)
+## 9. Unified understanding and generation (image and video output)
 
 | Model | Approach |
 |---|---|
@@ -209,7 +209,7 @@ Note: no large open omni pretraining corpus (interleaved image + audio + video +
 - Vision/video: [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval), [VLMEvalKit](https://github.com/open-compass/VLMEvalKit), Video-MME, MMMU
 - Speech/omni: VoiceBench, VoiceAssistant-Eval ([2509.22651](https://arxiv.org/abs/2509.22651)), WavBench 🆕 ([2602.12135](https://arxiv.org/abs/2602.12135)), URO-Bench, OmniBench, Full-Duplex-Bench, Omni2Web 🆕 ([2609.23417](https://arxiv.org/abs/2609.23417))
 
-## 12. Serving / inference
+## 12. Serving and inference
 
 - ⭐ [vLLM-Omni](https://github.com/vllm-project/vllm-omni) 🆕 ([2602.02204](https://arxiv.org/abs/2602.02204)): disaggregated serving for any-to-any models (Qwen-Omni, MiniCPM-o 4.5, Step-Audio2…)
 - [vLLM](https://github.com/vllm-project/vllm), [SGLang](https://github.com/sgl-project/sglang), [llama.cpp](https://github.com/ggml-org/llama.cpp) (on-device, has multimodal support)

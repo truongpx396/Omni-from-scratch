@@ -1,0 +1,15 @@
+# Smoke config for Appendix A: a tiny network that learns to add, in a few seconds.
+
+[run]
+name = "appA-smoke"
+seed = 0
+tier = "smoke"
+
+[model]
+d_model = 8   # hidden width
+
+[train]
+max_steps = 20  # passes over the 256 examples
+
+[optim]
+lr = 0.01

@@ -1,36 +1,138 @@
 # Glossary
 
-Every term the curriculum uses, in plain words. Chapters add terms here when they introduce them.
+Every term the curriculum uses, in plain words. The chapter in brackets is where it first appears.
 
-**Batch.** A group of examples processed together in one step. Bigger batches use more memory.
+**AdamW.** The standard optimizer for transformers. It adapts the step size for each weight and
+adds weight decay. [05]
+
+**Attention.** A layer that lets each token gather information from other tokens, weighted by how
+well they match. [03]
+
+**Autograd.** Automatic differentiation: the machinery that computes every gradient in one backward
+pass. [01]
+
+**Batch.** A group of examples processed together in one step. Bigger batches use more memory. [01]
 
 **Boundary artifact.** A checkpoint or dataset you can download at the start of a chapter. It lets
 you start that chapter without doing the earlier ones.
 
-**Checkpoint.** A saved copy of a model's weights and training state. You can resume training from
-it or use it later.
+**Broadcasting.** Combining tensors of different shapes by repeating the smaller one, such as a
+column plus a row giving a table. [01]
 
-**Embedding.** A list of numbers that stands for a token. The model learns these numbers.
+**Byte-pair encoding (BPE).** A tokenizer that starts from bytes and repeatedly merges the most
+frequent neighboring pair into a new token. [02]
+
+**Causal mask.** A grid that stops each token from looking at the tokens after it. [03]
+
+**Chain rule.** The rule for gradients of nested formulas: multiply the rates of change along the
+way. [01]
+
+**Checkpoint.** A saved copy of a model's weights and training state. You can resume training from
+it or use it later. [05]
+
+**Chunk.** A piece of text, such as a word with its leading space, that merges never cross. [02]
+
+**Code point.** The number that identifies a character, such as 233 for é. [02]
+
+**Config.** A small settings file that a run reads. Any value can be changed from the command
+line. [00]
+
+**Cosine decay.** A learning-rate schedule that glides from the peak down to a floor along half a
+cosine wave. [05]
+
+**Cross-entropy loss.** The negative log of the probability the model gave to the true answer,
+averaged over examples. [01]
+
+**Derivative.** How much a result moves when one input is nudged a little. [01]
+
+**Embedding table.** A grid with one learned vector per token, or per position. [04]
 
 **Epoch.** One full pass over the training data. Large models often train for less than one epoch.
+
+**Evaluation.** Measuring the loss on held-out text the model never trains on. [05]
+
+**Feed-forward block.** The part of a transformer block that widens each vector, applies a smooth
+curve, and narrows it back. [04]
+
+**Floating-point operations (FLOPs).** Single multiplies or adds. Training costs about six per
+parameter per token. [04]
 
 **Full run.** The real-size version of a chapter's training. It needs the hardware listed in the
 chapter.
 
-**Gradient.** For each weight, how much the loss would change if that weight changed a little. Training
-moves each weight against its gradient.
+**Gaussian error linear unit (GELU).** The smooth curve used in transformer feed-forward blocks. [04]
+
+**Gradient.** For each weight, how much the loss would change if that weight changed a little.
+Training moves each weight against its gradient. [01]
+
+**Gradient accumulation.** Adding up gradients from several small batches before one update, to get
+a big batch's effect with less memory. [05]
+
+**Gradient clipping.** Shrinking all gradients when their total size is too large, so one bad batch
+cannot wreck training. [05]
+
+**Heap.** A structure that always hands back its largest (or smallest) item quickly. [02]
+
+**Hook.** A small function that does nothing by default, which a later chapter can fill in to
+change training without editing it. [05]
+
+**Layer normalization.** Resetting each vector to mean 0 and spread 1, then rescaling it with
+learned weights. [04]
 
 **Learning rate.** How big a step the optimizer takes on each update. Too big and training explodes.
-Too small and it crawls.
+Too small and it crawls. [01]
 
 **Logits.** The raw scores a model outputs, one per possible next token. Softmax turns them into
-probabilities.
+probabilities. [04]
 
 **Loss.** One number that says how wrong the model is. Training tries to make it smaller.
 
+**Memory map.** Reading a file as if it were an array, without loading it all into memory. [05]
+
+**Multi-head attention (MHA).** Several attention heads running side by side, each looking for
+different patterns. [03]
+
+**Multi-layer perceptron (MLP).** Layers of neurons in a row. [01]
+
+**Neuron.** A weighted sum of inputs plus a bias, usually passed through a curve such as tanh. [01]
+
 **Optimizer.** The rule that updates the weights from the gradients. AdamW is the usual choice.
 
+**Pretraining.** Teaching a model to predict the next token on lots of ordinary text. [05]
+
+**Query, key and value.** The three vectors each token makes in attention: what it looks for, what
+it offers as a label, and what it hands over. [03]
+
+**Residual connection.** Adding a layer's output to its input, so the original signal always has a
+direct path. [04]
+
+**Sampling.** Picking the next token at random, following the model's probabilities. Greedy,
+temperature, top-k and top-p are different ways to do it. [04]
+
 **Smoke run.** A tiny version of a chapter's run that finishes in under 10 minutes on a laptop. It
-proves the code works, not that the model is good.
+proves the code works, not that the model is good. [00]
+
+**Softmax.** Turning a list of scores into probabilities that are all positive and add up to 1. [03]
+
+**Special token.** A token that is a signal, not text, such as end-of-text or the place of an
+image. [02]
+
+**Tensor.** A grid of numbers with a shape. [01]
 
 **Token.** A small piece of text, such as a word or part of a word. Models read and write tokens.
+[02]
+
+**Track.** A path through the chapters that fits your hardware: laptop, single-GPU, scale-up, or
+practitioner. [00]
+
+**Unicode Transformation Format, 8-bit (UTF-8).** The common way to store text as bytes. [02]
+
+**Warmup.** Starting with a small learning rate and growing it over the first steps. [05]
+
+**Warmup-stable-decay (WSD).** A schedule that warms up, stays at the peak, then drops in the last
+part of training. [05]
+
+**Weight decay.** Gently pulling weights toward zero during training, which helps the model
+generalize. [05]
+
+**Weight tying.** Using the token embedding table as the output layer too. [04]

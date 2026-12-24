@@ -127,3 +127,13 @@ def test_readability_problems_are_reported(repo):
 def test_unfilled_template_markers(repo):
     edit(chapter_toml(repo), '"Add two numbers by hand"', '"TODO(fill): Add numbers"')
     assert any("[m] unfilled template content in chapter.toml" in p for p in problems(repo))
+
+
+def test_docs_and_readme_only_appendices_are_checked(repo):
+    (repo / "docs" / "bad.md").write_text("# Bad\n\nYou simply do it.\n", encoding="utf-8")
+    appendix = repo / "appendix" / "B_math"
+    appendix.mkdir(parents=True)
+    (appendix / "README.md").write_text("# Math\n\nIt is obviously true.\n", encoding="utf-8")
+    found = problems(repo)
+    assert any("docs/bad.md" in p and "simply" in p for p in found)
+    assert any("appendix/B_math/README.md" in p and "obviously" in p for p in found)

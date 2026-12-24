@@ -1,7 +1,7 @@
 # Smoke config for Chapter 03. Schema: specs/001-omni-learning-curriculum/contracts/config-schema.md
 # Chapter 03 has no training. main() in summary.py reads run.seed and the [model] sizes below.
 # The teaching cells in main.py use their own small sizes on purpose, so you can check them by hand.
-# main() reads this file with tomllib for now; it switches to omni.core.config once that exists.
+# Override any value from the command line, e.g.: python summary.py model.d_model=64
 
 [run]
 name = "ch03-smoke"

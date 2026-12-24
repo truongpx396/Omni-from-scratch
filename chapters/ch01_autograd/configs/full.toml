@@ -1,0 +1,20 @@
+# Full config for Chapter 01: a bigger spiral classifier. Runs on a laptop CPU in under a minute.
+extends = "smoke.toml"
+
+[run]
+name = "ch01-full"
+tier = "custom"
+
+[model]
+d_model = 64
+n_layers = 3
+
+[train]
+batch_size = 10000
+max_steps = 3000
+
+[optim]
+lr = 0.005
+
+[log]
+every_steps = 300

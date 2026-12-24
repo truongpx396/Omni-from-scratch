@@ -7,6 +7,8 @@ Usage::
     save_resolved(cfg, run_dir)   # writes run_dir/config.resolved.toml
 
 Rules:
+- Relative file paths in a config (data.path, data.tokenizer, ...) are relative to the repository
+  root. Use `cfg.resolve(cfg.data.path)` to get the real path.
 - Unknown sections or keys are errors, with a "did you mean ..." hint.
 - `extends = "other.toml"` inherits from one other file. Only one level is allowed.
 - Overrides look like `section.key=value`. Values are parsed as TOML, so `1e-3`, `true`, and
@@ -54,6 +56,9 @@ class DataConfig:
     seq_len: int = 1024
     pack: bool = False
     path: str | None = None  # a local file or folder, for small chapter datasets
+    max_bytes: int | None = None  # use only the first N bytes of `path` (smoke runs)
+    tokenizer: str | None = None  # a tokenizer.json file; trained on the fly when missing
+    val_fraction: float = 0.01  # share of tokens held out for validation
 
 
 @dataclass
@@ -173,6 +178,7 @@ class EvalConfig:
     """Evaluation during and after training."""
 
     every_steps: int = 500
+    iters: int = 20  # batches averaged for one validation loss
     tasks: list = field(default_factory=list)
 
 
@@ -203,6 +209,21 @@ class Config:
     eval: EvalConfig = field(default_factory=EvalConfig)
     log: LogConfig = field(default_factory=LogConfig)
     source: str | None = field(default=None, repr=False)  # the file it was loaded from
+
+    def resolve(self, path: str | Path) -> Path:
+        """Resolve a path from a config. Relative paths are relative to the repository root.
+
+        The root is the nearest folder above the config file that holds pyproject.toml, so the
+        same config works from any working directory.
+        """
+        path = Path(path)
+        if path.is_absolute():
+            return path
+        start = Path(self.source).resolve().parent if self.source else Path.cwd()
+        for folder in (start, *start.parents):
+            if (folder / "pyproject.toml").exists():
+                return folder / path
+        return Path.cwd() / path
 
     def to_dict(self) -> dict:
         """Plain nested dict, without `source` and without unset (None) values."""
