@@ -105,7 +105,7 @@ chapter depends on.
 
 ### Tests for foundational components (write first)
 
-- [ ] T011 [P] Write `tests/core/test_config.py`:
+- [X] T011 [P] Write `tests/core/test_config.py`:
   - unknown key → error with "did you mean";
   - `extends` resolves one level only (two levels → error);
   - CLI override `section.key=value` is type-checked;
@@ -114,14 +114,14 @@ chapter depends on.
   - `reused:*` values must exist in `omni/components.toml`, and any `reused:*` in an `all_from_scratch` config is an error;
   - `precision.dtype = "fp8"` requires `run.tier` in {pro, custom};
   - `run.seed` is required.
-- [ ] T012 [P] Write `tests/core/test_checkpoint.py`: safetensors save/load round trip; `config.resolved.toml` written next to each checkpoint; resuming a 20-step CPU run from step 10 gives identical loss at step 20 compared to an uninterrupted run
-- [ ] T013 [P] Write `tests/core/test_artifacts.py` (uses a `file://` fixture manifest in `tests/fixtures/artifacts/`): SHA-256 verification; mismatch → exit code 1 with retry/mirror hint; partial download resumes; mirror fallback; refuses non-safetensors weight files
-- [ ] T014 [P] Write `tests/core/test_report.py`:
+- [X] T012 [P] Write `tests/core/test_checkpoint.py`: safetensors save/load round trip; `config.resolved.toml` written next to each checkpoint; resuming a 20-step CPU run from step 10 gives identical loss at step 20 compared to an uninterrupted run
+- [X] T013 [P] Write `tests/core/test_artifacts.py` (uses a `file://` fixture manifest in `tests/fixtures/artifacts/`): SHA-256 verification; mismatch → exit code 1 with retry/mirror hint; partial download resumes; mirror fallback; refuses non-safetensors weight files
+- [X] T014 [P] Write `tests/core/test_report.py`:
   - report cards validate against `omni/core/schemas/report-card.schema.json`;
   - "`tier = baseline` requires `wall_clock_hours ≤ 24` or `cost_usd ≤ 50`" and "`tier = pro` requires `≤ 8` or `≤ 300`" are enforced;
   - missing `config_sha`/`git_commit` is rejected.
-- [ ] T015 [P] Write `tests/tools/test_build_chapters.py` against the fixture chapter `tests/fixtures/chapters/ch99_demo/`. It checks that the renderer generates `main.ipynb` (no outputs), `README.md`, `summary.py` (only `summary`-tagged cells, runnable), and library modules from `export=` cells (with the GENERATED header), and that `--check` exits 3 when any generated file is edited by hand
-- [ ] T016 [P] Write `tests/tools/test_check_chapters.py`, verifying the checker reports each violation with a message naming the missing part:
+- [X] T015 [P] Write `tests/tools/test_build_chapters.py` against the fixture chapter `tests/fixtures/chapters/ch99_demo/`. It checks that the renderer generates `main.ipynb` (no outputs), `README.md`, `summary.py` (only `summary`-tagged cells, runnable), and library modules from `export=` cells (with the GENERATED header), and that `--check` exits 3 when any generated file is edited by hand
+- [X] T016 [P] Write `tests/tools/test_check_chapters.py`, verifying the checker reports each violation with a message naming the missing part:
   - missing anatomy file;
   - module exported by two chapters ("no module may be written by two chapters");
   - import of a module owned by a later chapter;
@@ -130,15 +130,15 @@ chapter depends on.
   - a `reused_components` id not in {vision_encoder, audio_encoder, speech_codec};
   - exercises lacking "≥ 1 warmup and ≥ 1 core";
   - `boundary_in` id not in `artifacts/manifest.toml`.
-- [ ] T017 [P] Write `tests/tools/test_readability.py` using fixture markdown in `tests/fixtures/readability/`, verifying the checker:
+- [X] T017 [P] Write `tests/tools/test_readability.py` using fixture markdown in `tests/fixtures/readability/`, verifying the checker:
   - computes average sentence length (must be "≤ 20 words") and flags any sentence "longer than 35 words", ignoring code spans, fenced code, tables, math blocks, and quoted output;
   - flags a code cell not directly preceded by a markdown cell;
   - flags an all-caps abbreviation (2+ letters, optionally plural) not first written as `Long Name (ABBR)`, honoring exactly the allow-list GPU, CPU, AI, ML, API, RAM, GB, MB, OK, TODO from contracts/chapter-anatomy.md;
   - applies prose rules to `main.py`, `exercises/exercises.py`, `solutions/solutions.py`, README-only appendices, and `docs/*.md`, applies code-cell rules only to percent-format files, and skips `tests/` and `tools/`;
-  - flags a nested helper function without a docstring;
+  - flags a nested helper function without a docstring (dunder methods such as `__init__` are exempt), and a code line longer than 100 characters;
   - flags a missing "In one sentence" (≤ 30 words) or analogy (≤ 3 sentences), a "Recap" with other than exactly 5 bullets, a code cell over 40 lines, a function without a one-line docstring, and the banned words "simply", "obviously", "trivially";
   - prints per-chapter metrics (avg/max sentence length, violations with cell numbers).
-- [ ] T018 [P] Write `tests/cli/test_cli.py`:
+- [X] T018 [P] Write `tests/cli/test_cli.py`:
   - `omni --help` lists every subcommand from contracts/cli.md;
   - exit codes 0/1/2/3/4 behave as specified;
   - the startup banner prints hardware, config path, seed, and estimate;
@@ -146,44 +146,44 @@ chapter depends on.
 
 ### Core library (hand-written, not generated)
 
-- [ ] T019 Implement `omni/core/config.py`:
+- [X] T019 Implement `omni/core/config.py`:
   - dataclasses for sections `run`, `data`, `model`, `vision`, `audio`, `video`, `talker`, `imagegen`, `train`, `optim`, `precision`, `parallel`, `eval`, `log`, per contracts/config-schema.md;
   - `load_config(path, overrides)` using `tomllib`; one-level `extends`; typed `section.key=value` overrides;
   - all validation rules from T011;
   - `save_resolved(config, dir)`; `config_sha()` = SHA-256 of the canonical resolved TOML.
-- [ ] T020 [P] Implement `omni/core/seed.py` (seed python/numpy/torch, deterministic flags with documented caveats) and `omni/core/device.py`:
+- [X] T020 [P] Implement `omni/core/seed.py` (seed python/numpy/torch, deterministic flags with documented caveats) and `omni/core/device.py`:
   - `auto` → cuda/mps/cpu;
   - capability flags `bf16`, `fp8` (H100+), `compile_supported` (False on Windows → eager fallback with warning), `flash_sdpa`.
-- [ ] T021 [P] Implement `omni/core/logging.py`: JSONL logger to `runs/<run_id>/log.jsonl` plus a concise console line every `log.every_steps`; optional wandb backend that is imported lazily only when `log.backend = "wandb"`
-- [ ] T022 [P] Implement `omni/core/checkpoint.py`: save/load model + optimizer + scheduler + step + RNG states as safetensors + `state.pt`-free JSON metadata; `--resume PATH`; writes `config.resolved.toml`
-- [ ] T023 [P] Implement `omni/core/artifacts.py` and an empty `artifacts/manifest.toml` with a commented example per contracts/artifact-manifest.md:
+- [X] T021 [P] Implement `omni/core/logging.py`: JSONL logger to `runs/<run_id>/log.jsonl` plus a concise console line every `log.every_steps`; optional wandb backend that is imported lazily only when `log.backend = "wandb"`
+- [X] T022 [P] Implement `omni/core/checkpoint.py`: save/load model + optimizer + scheduler + step + RNG states as safetensors + `state.pt`-free JSON metadata; `--resume PATH`; writes `config.resolved.toml`
+- [X] T023 [P] Implement `omni/core/artifacts.py` and an empty `artifacts/manifest.toml` with a commented example per contracts/artifact-manifest.md:
   - parse the manifest; `fetch(id, dest=None, mirror=None)` into `~/.cache/omni/<id>/`;
   - resumable download, SHA-256 verify, mirror fallback;
   - "Weights are stored as `safetensors` only".
-- [ ] T024 [P] Implement `omni/core/estimate.py`:
+- [X] T024 [P] Implement `omni/core/estimate.py`:
   - parameter count and FLOPs per token (6·N training, 2·N inference, plus attention term);
   - hardware table (laptop-cpu, rtx4090-24gb, a10g-24gb, l4-24gb, a100-80gb, h100-80gb) with peak bf16 TFLOPs, memory, hourly price;
   - `estimate(config, hardware) → {minutes, memory_gb, cost_usd}`.
-- [ ] T025 Implement `omni/core/report.py` + copy `contracts/report-card.schema.json` to `omni/core/schemas/report-card.schema.json`:
+- [X] T025 Implement `omni/core/report.py` + copy `contracts/report-card.schema.json` to `omni/core/schemas/report-card.schema.json`:
   - `build_report(run_dir)` and `validate_report(path)` using jsonschema;
   - enforce the tier limits quoted in T014.
-- [ ] T026 Implement `omni/cli/main.py`:
+- [X] T026 Implement `omni/cli/main.py`:
   - subcommand registry (doctor, fetch, data, tok-train, train, eval, bench, chat, serve, quantize, plan, speedrun, submit); unimplemented ones print "available from Chapter NN";
   - exit codes 0 ok / 1 runtime / 2 usage-config / 3 failed check / 4 resource;
   - startup banner (hardware, config path, seed, estimate);
   - a CUDA/MPS OOM handler that prints the ordered memory-saving checklist: smaller batch → grad accumulation → gradient checkpointing → lower precision → smaller model.
-- [ ] T027 [P] Implement `omni/cli/doctor.py`: report Python, PyTorch, accelerator, free RAM and disk, and the recommended track (laptop / single_gpu / scale_up) from `curriculum/tracks.toml`
-- [ ] T028 [P] Implement `omni/cli/fetch.py` (wraps `omni.core.artifacts.fetch`, flags `--dest`, `--mirror`)
-- [ ] T029 Implement the stage registry `omni/train/stages/__init__.py` (discovers `omni/train/stages/<stage>.py` modules exposing `run(config)`) and `omni/cli/train.py`, which dispatches `omni train <stage> --config … overrides --resume`. Unknown stage → exit 2, listing available stages and the chapter that adds each
+- [X] T027 [P] Implement `omni/cli/doctor.py`: report Python, PyTorch, accelerator, free RAM and disk, and the recommended track (laptop / single_gpu / scale_up) from `curriculum/tracks.toml`
+- [X] T028 [P] Implement `omni/cli/fetch.py` (wraps `omni.core.artifacts.fetch`, flags `--dest`, `--mirror`)
+- [X] T029 Implement the stage registry `omni/train/stages/__init__.py` (discovers `omni/train/stages/<stage>.py` modules exposing `run(config)`) and `omni/cli/train.py`, which dispatches `omni train <stage> --config … overrides --resume`. Unknown stage → exit 2, listing available stages and the chapter that adds each
 
 ### Chapter tooling
 
-- [ ] T030 Implement `tools/build_chapters.py` per research R3:
+- [X] T030 Implement `tools/build_chapters.py` per research R3:
   - parse `chapters/*/main.py` and `chapters/*/exercises/exercises.py` with jupytext (percent format);
   - write `main.ipynb` and `exercises/exercises.ipynb` (no outputs), `README.md` (markdown + code blocks), and `summary.py` (only cells tagged `summary`, with a header naming the source, then the appended line `if __name__ == "__main__": main()`);
   - append cells tagged `export=omni/<path>.py` in order to that module, with the header "GENERATED from chapters/<chapter>/main.py: edit the chapter source";
   - support `--check` (in-memory regenerate, diff, exit 3, print the diff) and an optional list of chapter ids.
-- [ ] T031 Implement `tools/check_chapters.py`, which validates:
+- [X] T031 Implement `tools/check_chapters.py`, which validates:
   - (a) anatomy per contracts/chapter-anatomy.md, allowing omissions when `compute.full = "none"`;
   - (b) `chapter.toml`:
     - "`id` `chNN` or appendix `appX`; unique; matches folder prefix";
@@ -204,26 +204,26 @@ chapter depends on.
   - (k) chapters with `status = verified` or `published` have no `pending` rows in `docs/targets.md`;
   - (l) `--staleness-only` mode reports only `last_verified` freshness (used by maintenance.yml);
   - each failure names the chapter and the missing part; exit 3 on failure.
-- [ ] T032 Implement `tools/readability.py` (pure Python, no extra dependency) with the rules tested in T017, exposing `check(path) -> list[Violation]` for a chapter, appendix, or `docs/*.md` file (scope per contracts/chapter-anatomy.md), and a `--report` mode that prints metrics. Start from the provisional prototype used for the pilot (`chapters/ch03_attention/expected/readability.md` lists its rules). Call it from `tools/check_chapters.py` as check (i); any violation exits 3 (FR-045, SC-013)
-- [ ] T033 [P] Create the chapter scaffold in `templates/chapter/`: all anatomy files, derived from the drafted pilot `chapters/ch03_attention/`: `main.py` pre-filled with the 12 required section headings from contracts/chapter-anatomy.md, the pilot's prose-before-code cell pattern, a `summary` cell with the `main(argv=None)` entry point, the 4-question feedback link, sample tagged cells, a Mermaid diagram using the shared palette, and placeholder pitfalls/scale-up tables. Implement `tools/new_chapter.py <id> <slug>`, which copies it to `chapters/<id>_<slug>/` and fills `chapter.toml`
-- [ ] T034 [P] Implement `tools/check_links.py`: HEAD/GET each URL in `docs/resources.md`, report failures, and update the `checked` dates
-- [ ] T035 Create the fixture chapter `tests/fixtures/chapters/ch99_demo/` (minimal valid chapter, used by T015/T016) and make T011–T018 pass
+- [X] T032 Implement `tools/readability.py` (pure Python, no extra dependency) with the rules tested in T017, exposing `check(path) -> list[Violation]` for a chapter, appendix, or `docs/*.md` file (scope per contracts/chapter-anatomy.md), and a `--report` mode that prints metrics. Start from the provisional prototype used for the pilot (`chapters/ch03_attention/expected/readability.md` lists its rules). Call it from `tools/check_chapters.py` as check (i); any violation exits 3 (FR-045, SC-013)
+- [X] T033 [P] Create the chapter scaffold in `templates/chapter/`: all anatomy files, derived from the drafted pilot `chapters/ch03_attention/`: `main.py` pre-filled with the 12 required section headings from contracts/chapter-anatomy.md, the pilot's prose-before-code cell pattern, a `summary` cell with the `main(argv=None)` entry point, the 4-question feedback link, sample tagged cells, a Mermaid diagram using the shared palette, and placeholder pitfalls/scale-up tables. Implement `tools/new_chapter.py <id> <slug>`, which copies it to `chapters/<id>_<slug>/` and fills `chapter.toml`
+- [X] T034 [P] Implement `tools/check_links.py`: HEAD/GET each URL in `docs/resources.md`, report failures, and update the `checked` dates
+- [X] T035 Create the fixture chapter `tests/fixtures/chapters/ch99_demo/` (minimal valid chapter, used by T015/T016) and make T011–T018 pass
 
 ### Registries and handbooks
 
-- [ ] T036 [P] Create `curriculum/tracks.toml` with the 4 tracks (fields `id`, `title`, `audience`, `hardware`, `capstone_tier`, `expected_hours`):
+- [X] T036 [P] Create `curriculum/tracks.toml` with the 4 tracks (fields `id`, `title`, `audience`, `hardware`, `capstone_tier`, `expected_hours`):
   - laptop → capstone `smoke`;
   - single_gpu → `baseline`;
   - scale_up → `pro`;
   - practitioner → `none`.
-- [ ] T037 [P] Create `omni/components.toml` with exactly three entries (`vision_encoder` = SigLIP2-base, `audio_encoder` = Whisper-base-class encoder, `speech_codec` = Mimi), each with `name`, `version`, `source_url`, `license` (set to `"TO-VERIFY"`; resolved in T185), and `from_scratch_alternative` (`ch13/vit-tiny`, `ch14/audio-enc`, `ch16/rvq-codec`)
-- [ ] T038 [P] Create `data/cards/_template.md` (TOML front matter: `id`, `modality`, `source_url`, `license`, `noncommercial`, `size`, `languages`, `alternative`, `smoke_sample`, `processing`) and `data/samples/README.md` stating "≤ 20 MB total"
-- [ ] T039 [P] Write `docs/index.md` and `docs/how-to-use.md`: personas, the 4 tracks with chapter lists (derived from `chapter.toml`), the chapter anatomy walkthrough, how to read Expected output blocks, how to get help (Discussions, troubleshooting)
-- [ ] T040 [P] Write `docs/diagram-style.md`: Mermaid `classDef` palette with green = raw data, teal = stored/tokenized data, blue = processing step, yellow = model/training step, orange = RL/reward, red = loss, grey = checkpoint, purple = output/eval; a copy-paste snippet; one example diagram
-- [ ] T041 [P] Write `docs/patterns-and-practices.md` with the 9 FR-034 practices, each with "why", "how", and a code pointer placeholder: start tiny and overfit one batch; test each component against a reference; change one thing at a time; log everything; compare to known-good curves; budget compute before training; simple first, then optimize measured bottlenecks; small explicit configs; version data and checkpoints
-- [ ] T042 [P] Write `docs/glossary.md` (initial terms: token, embedding, logits, loss, gradient, optimizer, learning rate, batch, epoch, checkpoint, smoke run, full run, boundary artifact), `docs/troubleshooting.md` (divergence checklist: lr, precision, normalization, data; the OOM ordered switches; MPS/Windows differences), and a `docs/hardware-and-cost.md` skeleton
-- [ ] T043 [P] Write the one-page learner roadmap `docs/roadmap.md` (FR-047): a Mermaid "zero → pro" map of Parts 0–V and appendices using the shared palette; for each chapter, one plain-words line on what it gives you, plus study hours and hardware (laptop / 24 GB GPU / multi-GPU); the 4 tracks as highlighted paths; link it first from `README.md` and `docs/index.md`. It must pass `tools/readability.py`
-- [ ] T044 [P] Create the target registry `docs/targets.md` (FR-049): one row per "documented" value in spec acceptance scenarios, with columns story, scenario, metric, owner chapter, value (`pending`), source run, date. The 16 rows are: US1-S3 ch05 validation-loss target; US2-IT ch08 technique table ranges; US2-S2 ch08 throughput factor; US2-S3 ch09 prediction tolerance; US3-S1 ch13 VQA score; US3-S2 ch14 WER range; US4-S1 ch16 reconstruction quality + bitrate; US4-S2 ch17 first-audio latency; US4-S3 ch18 interruption response time; US5-IT ch24 time + cost (per tier); US6-S2 ch12 GSM8K-mini margin; US6-S3 ch21 text-regression tolerance; US7-S2 ch23 memory factor + quality tolerance; US8-IT ch10 scaling efficiency; US8-S1 ch10 distributed throughput factor; US8-S3 appendix G fine-tune time
+- [X] T037 [P] Create `omni/components.toml` with exactly three entries (`vision_encoder` = SigLIP2-base, `audio_encoder` = Whisper-base-class encoder, `speech_codec` = Mimi), each with `name`, `version`, `source_url`, `license` (set to `"TO-VERIFY"`; resolved in T185), and `from_scratch_alternative` (`ch13/vit-tiny`, `ch14/audio-enc`, `ch16/rvq-codec`)
+- [X] T038 [P] Create `data/cards/_template.md` (TOML front matter: `id`, `modality`, `source_url`, `license`, `noncommercial`, `size`, `languages`, `alternative`, `smoke_sample`, `processing`) and `data/samples/README.md` stating "≤ 20 MB total"
+- [X] T039 [P] Write `docs/index.md` and `docs/how-to-use.md`: personas, the 4 tracks with chapter lists (derived from `chapter.toml`), the chapter anatomy walkthrough, how to read Expected output blocks, how to get help (Discussions, troubleshooting)
+- [X] T040 [P] Write `docs/diagram-style.md`: Mermaid `classDef` palette with green = raw data, teal = stored/tokenized data, blue = processing step, yellow = model/training step, orange = RL/reward, red = loss, grey = checkpoint, purple = output/eval; a copy-paste snippet; one example diagram
+- [X] T041 [P] Write `docs/patterns-and-practices.md` with the 9 FR-034 practices, each with "why", "how", and a code pointer placeholder: start tiny and overfit one batch; test each component against a reference; change one thing at a time; log everything; compare to known-good curves; budget compute before training; simple first, then optimize measured bottlenecks; small explicit configs; version data and checkpoints
+- [X] T042 [P] Write `docs/glossary.md` (initial terms: token, embedding, logits, loss, gradient, optimizer, learning rate, batch, epoch, checkpoint, smoke run, full run, boundary artifact), `docs/troubleshooting.md` (divergence checklist: lr, precision, normalization, data; the OOM ordered switches; MPS/Windows differences), and a `docs/hardware-and-cost.md` skeleton
+- [X] T043 [P] Write the one-page learner roadmap `docs/roadmap.md` (FR-047): a Mermaid "zero → pro" map of Parts 0–V and appendices using the shared palette; for each chapter, one plain-words line on what it gives you, plus study hours and hardware (laptop / 24 GB GPU / multi-GPU); the 4 tracks as highlighted paths; link it first from `README.md` and `docs/index.md`. It must pass `tools/readability.py`
+- [X] T044 [P] Create the target registry `docs/targets.md` (FR-049): one row per "documented" value in spec acceptance scenarios, with columns story, scenario, metric, owner chapter, value (`pending`), source run, date. The 16 rows are: US1-S3 ch05 validation-loss target; US2-IT ch08 technique table ranges; US2-S2 ch08 throughput factor; US2-S3 ch09 prediction tolerance; US3-S1 ch13 VQA score; US3-S2 ch14 WER range; US4-S1 ch16 reconstruction quality + bitrate; US4-S2 ch17 first-audio latency; US4-S3 ch18 interruption response time; US5-IT ch24 time + cost (per tier); US6-S2 ch12 GSM8K-mini margin; US6-S3 ch21 text-regression tolerance; US7-S2 ch23 memory factor + quality tolerance; US8-IT ch10 scaling efficiency; US8-S1 ch10 distributed throughput factor; US8-S3 appendix G fine-tune time
 
 **Checkpoint**: `uv run pytest tests/` passes; CI green on 3 OSes; `python tools/new_chapter.py ch00 setup` produces a chapter that fails `check_chapters` only on unfilled content.
 

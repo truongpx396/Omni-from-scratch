@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "omni-from-scratch/report-card.schema.json",
+  "title": "Omni Speedrun Report Card",
+  "type": "object",
+  "required": ["schema_version", "run_id", "tier", "from_scratch_mode", "git_commit", "config_sha", "seed", "hardware", "wall_clock_hours", "scores", "latency", "stages"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "run_id": { "type": "string" },
+    "tier": { "enum": ["smoke", "baseline", "pro", "custom"] },
+    "from_scratch_mode": { "enum": ["default", "all_from_scratch"] },
+    "addons": { "type": "array", "items": { "enum": ["duplex", "imagegen", "second_language"] } },
+    "git_commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+    "config_sha": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "seed": { "type": "integer" },
+    "hardware": {
+      "type": "object",
+      "required": ["gpu", "gpu_count"],
+      "properties": {
+        "gpu": { "type": "string" },
+        "gpu_count": { "type": "integer", "minimum": 0 },
+        "gpu_memory_gb": { "type": "number" },
+        "cpu": { "type": "string" },
+        "ram_gb": { "type": "number" }
+      }
+    },
+    "wall_clock_hours": { "type": "number", "minimum": 0 },
+    "cost_usd": { "type": ["number", "null"], "minimum": 0 },
+    "pricing_source": { "type": "string" },
+    "params": {
+      "type": "object",
+      "properties": {
+        "thinker_total_m": { "type": "number" },
+        "thinker_active_m": { "type": "number" },
+        "talker_m": { "type": "number" }
+      }
+    },
+    "scores": {
+      "type": "object",
+      "required": ["text", "vision", "speech_in", "speech_out", "omni"],
+      "properties": {
+        "text": { "type": "object", "description": "e.g. core_mini, gsm8k_mini, humaneval_mini (0-1)" },
+        "vision": { "type": "object", "description": "e.g. vqa_mini, caption_cider_mini" },
+        "speech_in": { "type": "object", "properties": { "wer": { "type": "number", "minimum": 0 } } },
+        "speech_out": { "type": "object", "properties": { "asr_wer": { "type": "number", "minimum": 0 }, "quality_proxy": { "type": "number" } } },
+        "omni": { "type": "object", "description": "e.g. avqa_mini (0-1)" },
+        "imagegen": { "type": "object", "description": "optional add-on metrics" }
+      }
+    },
+    "latency": {
+      "type": "object",
+      "required": ["first_audio_ms"],
+      "properties": {
+        "first_token_ms": { "type": "number" },
+        "first_audio_ms": { "type": "number" },
+        "measured_on": { "type": "string" }
+      }
+    },
+    "memory": {
+      "type": "object",
+      "properties": { "peak_train_gb": { "type": "number" }, "infer_gb": { "type": "number" } }
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "hours"],
+        "properties": {
+          "id": { "enum": ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "imagegen", "duplex"] },
+          "hours": { "type": "number" },
+          "tokens": { "type": "number" },
+          "final_loss": { "type": "number" }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "tier": { "const": "baseline" } } },
+      "then": { "anyOf": [ { "properties": { "wall_clock_hours": { "maximum": 24 } } }, { "properties": { "cost_usd": { "maximum": 50 } } } ] }
+    },
+    {
+      "if": { "properties": { "tier": { "const": "pro" } } },
+      "then": { "anyOf": [ { "properties": { "wall_clock_hours": { "maximum": 8 } } }, { "properties": { "cost_usd": { "maximum": 300 } } } ] }
+    }
+  ]
+}

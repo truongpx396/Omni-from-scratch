@@ -1,0 +1,37 @@
+# Fixture chapter for the tooling tests: the smallest chapter that passes every check.
+id = "ch99"
+slug = "demo"
+title = "Adding numbers"
+part = "V"
+order = 99
+objectives = [
+  "Add two numbers by hand",
+  "Write a function that adds them",
+  "Check the function against Python",
+]
+prerequisites = ["ch03"]
+reading_minutes = 5
+exports = ["omni/demo/adder.py"]
+boundary_in = []
+boundary_out = []
+references = [
+  "docs/resources.md#1-courses",
+  "docs/resources.md#2-codebases",
+  "docs/resources.md#3-papers",
+]
+reused_components = []
+status = "drafted"
+last_verified = "2026-12-24"
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "skip"
+
+[compute]
+full = "none"
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 0.1

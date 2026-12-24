@@ -1,0 +1,36 @@
+# Test manifest template. The tests fill each {{name}} placeholder with file:// URLs and checksums.
+
+[[artifact]]
+id = "demo/tiny"
+kind = "checkpoint"
+produced_by = "ch99"
+license = "Apache-2.0"
+urls = ["{primary}"]
+files = [
+  {{ name = "model.safetensors", sha256 = "{weights_sha}", bytes = {weights_bytes} }},
+  {{ name = "tokenizer.json", sha256 = "{tok_sha}", bytes = {tok_bytes} }},
+]
+
+[[artifact]]
+id = "demo/broken-mirrorless"
+kind = "checkpoint"
+produced_by = "ch99"
+license = "Apache-2.0"
+urls = ["{primary}"]
+files = [{{ name = "model.safetensors", sha256 = "{weights_sha}", bytes = {weights_bytes} }}]
+
+[[artifact]]
+id = "demo/fallback"
+kind = "checkpoint"
+produced_by = "ch99"
+license = "Apache-2.0"
+urls = ["{missing}", "{backup}"]
+files = [{{ name = "model.safetensors", sha256 = "{weights_sha}", bytes = {weights_bytes} }}]
+
+[[artifact]]
+id = "demo/pickle"
+kind = "checkpoint"
+produced_by = "ch99"
+license = "Apache-2.0"
+urls = ["{primary}"]
+files = [{{ name = "model.bin", sha256 = "{weights_sha}", bytes = {weights_bytes} }}]

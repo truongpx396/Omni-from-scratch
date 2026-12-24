@@ -1,0 +1,129 @@
+"""Save and resume training: model, optimizer, scheduler, step, and random-number states.
+
+A checkpoint is a folder:
+
+| File | Contents |
+|---|---|
+| `model.safetensors` | model weights (tied weights handled) |
+| `state.safetensors` | optimizer tensors and random-number-generator tensors |
+| `state.json` | step, optimizer settings, scheduler state, Python/NumPy RNG states, extras |
+| `config.resolved.toml` | the exact config that produced it (when given) |
+
+No pickle files are written, so loading a checkpoint never runs arbitrary code.
+"""
+
+import json
+import random
+from pathlib import Path
+
+import numpy as np
+import torch
+from safetensors.torch import load_file, load_model, save_file, save_model
+
+from omni.core.config import Config, save_resolved
+
+FORMAT_VERSION = 1
+
+
+def save_checkpoint(
+    directory: str | Path,
+    model: torch.nn.Module,
+    optimizer=None,
+    scheduler=None,
+    step: int = 0,
+    config: Config | None = None,
+    extra: dict | None = None,
+) -> Path:
+    """Write a resumable checkpoint folder and return its path."""
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    save_model(model, str(directory / "model.safetensors"))
+
+    tensors: dict[str, torch.Tensor] = {"rng.torch_cpu": torch.get_rng_state()}
+    if torch.cuda.is_available():
+        for i, state in enumerate(torch.cuda.get_rng_state_all()):
+            tensors[f"rng.cuda.{i}"] = state
+    meta = {
+        "format": FORMAT_VERSION,
+        "step": step,
+        "extra": extra or {},
+        "rng": {"python": _py_state(), "numpy": _np_state()},
+    }
+    if optimizer is not None:
+        meta["optimizer"] = _split_optimizer(optimizer.state_dict(), tensors)
+    if scheduler is not None:
+        meta["scheduler"] = scheduler.state_dict()
+    save_file({k: v.contiguous() for k, v in tensors.items()}, str(directory / "state.safetensors"))
+    (directory / "state.json").write_text(json.dumps(meta), encoding="utf-8")
+    if config is not None:
+        save_resolved(config, directory)
+    return directory
+
+
+def load_checkpoint(
+    directory: str | Path,
+    model: torch.nn.Module,
+    optimizer=None,
+    scheduler=None,
+    restore_rng: bool = True,
+    device: str = "cpu",
+) -> dict:
+    """Load a checkpoint into existing objects. Returns {'step': ..., 'extra': ...}."""
+    directory = Path(directory)
+    load_model(model, str(directory / "model.safetensors"), strict=True, device=device)
+    meta = json.loads((directory / "state.json").read_text(encoding="utf-8"))
+    tensors = load_file(str(directory / "state.safetensors"), device="cpu")
+    if optimizer is not None and "optimizer" in meta:
+        optimizer.load_state_dict(_join_optimizer(meta["optimizer"], tensors))
+    if scheduler is not None and "scheduler" in meta:
+        scheduler.load_state_dict(meta["scheduler"])
+    if restore_rng:
+        torch.set_rng_state(tensors["rng.torch_cpu"])
+        cuda_states = [tensors[k] for k in sorted(tensors) if k.startswith("rng.cuda.")]
+        if cuda_states and torch.cuda.is_available():
+            torch.cuda.set_rng_state_all(cuda_states)
+        _set_py_state(meta["rng"]["python"])
+        _set_np_state(meta["rng"]["numpy"])
+    return {"step": meta["step"], "extra": meta["extra"]}
+
+
+def _split_optimizer(state_dict: dict, tensors: dict) -> dict:
+    """Move optimizer tensors into `tensors`; return the JSON-friendly rest."""
+    rest = {"param_groups": state_dict["param_groups"], "state": {}}
+    for idx, param_state in state_dict["state"].items():
+        rest["state"][str(idx)] = {}
+        for key, value in param_state.items():
+            if torch.is_tensor(value):
+                tensors[f"optim.{idx}.{key}"] = value.detach().cpu()
+            else:
+                rest["state"][str(idx)][key] = value
+    return rest
+
+
+def _join_optimizer(rest: dict, tensors: dict) -> dict:
+    """Rebuild a torch optimizer state_dict from the JSON part and the saved tensors."""
+    state: dict[int, dict] = {int(i): dict(values) for i, values in rest["state"].items()}
+    for name, value in tensors.items():
+        if name.startswith("optim."):
+            _, idx, key = name.split(".", 2)
+            state.setdefault(int(idx), {})[key] = value
+    return {"state": state, "param_groups": rest["param_groups"]}
+
+
+def _py_state() -> list:
+    version, internal, gauss = random.getstate()
+    return [version, list(internal), gauss]
+
+
+def _set_py_state(state: list) -> None:
+    random.setstate((state[0], tuple(state[1]), state[2]))
+
+
+def _np_state() -> list:
+    name, keys, pos, has_gauss, cached = np.random.get_state()
+    return [name, keys.tolist(), int(pos), int(has_gauss), float(cached)]
+
+
+def _set_np_state(state: list) -> None:
+    name, keys, pos, has_gauss, cached = state
+    np.random.set_state((name, np.array(keys, dtype=np.uint32), pos, has_gauss, cached))

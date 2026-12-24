@@ -13,6 +13,20 @@ repo_url = "https://github.com/truongpx396/Omni-from-scratch"
 edit_uri = "edit/main/docs/"
 docs_dir = "docs"
 nav = [
+  { "Home" = "index.md" },
+  { "Learner roadmap" = "roadmap.md" },
+  { "How to use this curriculum" = "how-to-use.md" },
+  { "Handbooks" = [
+    { "Patterns and practices" = "patterns-and-practices.md" },
+    { "Troubleshooting" = "troubleshooting.md" },
+    { "Glossary" = "glossary.md" },
+    { "Hardware and cost" = "hardware-and-cost.md" },
+    { "Diagram style" = "diagram-style.md" },
+    { "Targets" = "targets.md" },
+  ] },
+  { "Chapters" = [
+    { "03: Attention from scratch" = "chapters/ch03_attention.md" },
+  ] },
   { "Resources" = "resources.md" },
 ]
 

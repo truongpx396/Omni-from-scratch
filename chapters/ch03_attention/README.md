@@ -1,17 +1,4 @@
 <!-- GENERATED from main.py: edit main.py, not this file -->
-jupyter:
-  jupytext:
-    main_language: python
-    text_representation:
-      extension: .md
-      format_name: markdown
-      format_version: '1.3'
-      jupytext_version: 1.19.8
-  kernelspec:
-    display_name: Python 3
-    name: python3
----
-
 # Chapter 03: Attention from scratch
 
 **In one sentence:** attention lets every word in a sentence look at the other words and
@@ -19,7 +6,6 @@ pull in the information it needs.
 
 **Everyday analogy:** think of a library. You walk in with a question, and every book has a
 label on its spine. You read mostly from the books whose labels match your question best.
-
 
 ## What you will build
 
@@ -43,7 +29,6 @@ flowchart LR
 By the end, you will have a **multi-head attention** layer. It is the heart of every modern
 language model. You will also prove that it matches PyTorch's own version.
 
-
 ## At a glance
 
 | | |
@@ -54,12 +39,11 @@ language model. You will also prove that it matches PyTorch's own version.
 | **Compute** | under 1 minute on a laptop CPU. No GPU needed. |
 | **Tracks** | required for Laptop, Single-GPU and Scale-up; optional for Practitioner |
 
-
 ## Setup
 
 We only need PyTorch. These imports also go into the shared library file.
 
-```python tags=["summary", "export=omni/nn/attention.py"]
+```python
 import math
 
 import torch
@@ -88,7 +72,6 @@ need a way for each word to borrow information from its neighbors.
 
 That way is **attention**. Each word asks a question. Every word offers an answer. Each word
 then takes a weighted mix of the answers.
-
 
 ## 2. A tiny example you can check by hand
 
@@ -149,7 +132,6 @@ output:
 Row 1 matches your paper result. Notice that "sat" pays most attention to itself (0.5761).
 Its vector [1, 1] overlaps with both other words, and fully with itself.
 
-
 ## 3. Queries, keys and values
 
 In the tiny example, each word used the same vector for three different jobs. Real attention
@@ -194,7 +176,6 @@ print(head(torch.randn(1, 5, 8)).shape)  # 1 sentence, 5 words, 4 numbers per wo
 torch.Size([1, 5, 4])
 ```
 
-
 ## 4. Why we divide by √d
 
 A dot product adds up one product per number in the vector. Longer vectors give bigger
@@ -222,7 +203,6 @@ d= 1024   spread before:  31.69   after dividing by sqrt(d): 0.99
 
 Before scaling, the spread is roughly √d: 2, 8 and 32. After scaling, it stays near 1.
 
-
 ## 5. No peeking: the causal mask
 
 A language model predicts the next word. While it learns, it sees whole sentences. So we must
@@ -232,7 +212,7 @@ A **causal mask** is a grid of yes/no values. Word i may look at word j only if 
 before i. The grid is a lower triangle. We set every "no" score to minus infinity. Softmax
 turns minus infinity into a weight of exactly 0.
 
-```python tags=["summary", "export=omni/nn/attention.py"]
+```python
 def causal_mask(n_tokens, device=None):
     """Return a bool grid where True means 'token i may look at token j' (j <= i)."""
     return torch.ones(n_tokens, n_tokens, dtype=torch.bool, device=device).tril()
@@ -275,7 +255,6 @@ print("last output changed:      ", not torch.allclose(before[0, 4], after[0, 4]
 first 4 outputs unchanged: True
 last output changed:       True
 ```
-
 
 ## 6. Many heads: looking for several things at once
 
@@ -322,7 +301,7 @@ each vector into equal slices, one slice per head. The shape changes from
 This cell becomes part of the shared library, in `omni/nn/attention.py`. Later chapters
 import it from there.
 
-```python tags=["summary", "export=omni/nn/attention.py"]
+```python
 def attention(q, k, v, mask=None, dropout_p=0.0):
     """Scaled dot-product attention on tensors shaped (..., tokens, d_head)."""
     scores = q @ k.transpose(-2, -1) / math.sqrt(q.size(-1))
@@ -391,7 +370,6 @@ largest difference, looped vs batched: 1.8e-07
 
 The difference is tiny rounding noise. Same math, different speed.
 
-
 ## 7. Test against a reference
 
 Never trust your own code just because it runs. Compare it with a trusted version. PyTorch
@@ -423,7 +401,6 @@ max difference vs PyTorch: 1.2e-07
 
 The chapter tests in `tests/test_reference.py` run this check and several more. Run them
 with `uv run pytest chapters/ch03_attention/tests`.
-
 
 ## 8. The efficient version, measured
 
@@ -488,14 +465,13 @@ for n_tokens in [1_024, 8_192, 32_768, 131_072]:
 Doubling the length makes the grid four times bigger. This is why long inputs need fused
 kernels that never store the whole grid.
 
-
 ## 9. The whole chapter in one command
 
 Everything above can run as one script. The function below reads its sizes from a config
 file, then repeats the two most important checks. It goes into `summary.py`, so you can run
 `python summary.py --config configs/smoke.toml` from a terminal.
 
-```python tags=["summary"]
+```python
 def main(argv=None):
     """Check attention against PyTorch and the causal mask, at the sizes in a config file."""
     import argparse
@@ -537,7 +513,6 @@ max difference vs PyTorch: 1.2e-07
 first 9 outputs unchanged: True
 ```
 
-
 ## Good practices and common pitfalls
 
 | Symptom | Likely cause | Fix |
@@ -549,7 +524,6 @@ first 9 outputs unchanged: True
 | `view` raises an error after `transpose` | Tensor is no longer contiguous in memory | Call `.contiguous()` before `.view` |
 | Your mask works, PyTorch's does not | True/False meanings are opposite | PyTorch's `nn.MultiheadAttention` blocks where the mask is True |
 
-
 ## Scale-up path
 
 - **At 10× longer inputs:** the score grid is 100× bigger. Use the fused kernel (Chapter 08).
@@ -560,7 +534,6 @@ first 9 outputs unchanged: True
 - **At very long inputs:** split the sentence across several GPUs. This is **context
   parallelism** (Chapter 10).
 
-
 ## Recap
 
 - Attention lets each word build its meaning from the words around it.
@@ -568,7 +541,6 @@ first 9 outputs unchanged: True
 - Dividing scores by √d keeps softmax from becoming too sharp.
 - A causal mask stops each word from seeing the words that come after it.
 - Multi-head attention runs several heads at once with one reshape, and matches PyTorch.
-
 
 ## Exercises
 

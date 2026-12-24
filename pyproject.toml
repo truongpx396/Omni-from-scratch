@@ -57,7 +57,13 @@ extend-exclude = ["*.ipynb", "chapters/*/summary.py", "specs", ".specify"]
 
 [tool.ruff.format]
 # Teaching code in chapters is hand-aligned for readability; the formatter leaves it alone.
-exclude = ["chapters/**", "appendix/**"]
+# Library modules generated from chapters must match their source exactly, so they are skipped too.
+exclude = [
+    "chapters/**", "appendix/**", "templates/**",
+    "omni/autograd/**", "omni/tokenizers/**", "omni/nn/**", "omni/data/**", "omni/train/**",
+    "omni/scaling/**", "omni/vision/**", "omni/audio/**", "omni/video/**", "omni/imagegen/**",
+    "omni/omni_model/**", "omni/eval/**", "omni/infer/**", "omni/speedrun/**", "omni/bench/**",
+]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]

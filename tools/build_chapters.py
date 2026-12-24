@@ -1,0 +1,211 @@
+"""Render every chapter from its single source (research R3, contracts/chapter-anatomy.md).
+
+For each `chapters/*/main.py` and `appendix/*/main.py` (Jupytext percent format) this writes:
+
+| Output | What |
+|---|---|
+| `main.ipynb` | the notebook, without outputs |
+| `README.md` | the chapter page (markdown + code blocks), also copied to `docs/chapters/` |
+| `summary.py` | cells tagged `summary`, then `if __name__ == "__main__": main()` |
+| `omni/<path>.py` | cells tagged `export=omni/<path>.py`, in order (the library) |
+| `exercises/exercises.ipynb` | the exercises notebook |
+
+Usage:
+    python tools/build_chapters.py              # write everything
+    python tools/build_chapters.py ch03         # only chapter 03
+    python tools/build_chapters.py --check      # fail (exit 3) if any generated file is stale
+
+Never edit generated files: edit `main.py` and run this tool.
+"""
+
+import argparse
+import difflib
+import sys
+from pathlib import Path
+
+import jupytext
+import nbformat
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+README_HEADER = "<!-- GENERATED from main.py: edit main.py, not this file -->\n"
+EXPORT_PREFIX = "export="
+KERNEL = {"display_name": "Python 3", "language": "python", "name": "python3"}
+
+
+def find_chapters(root: Path, ids: list[str] | None = None) -> list[Path]:
+    """Chapter and appendix folders that have a main.py, optionally filtered by id."""
+    found = sorted(
+        p.parent for p in [*root.glob("chapters/*/main.py"), *root.glob("appendix/*/main.py")]
+    )
+    if ids:
+        found = [d for d in found if d.name.split("_")[0] in ids or d.name in ids]
+    return found
+
+
+def read_cells(source: Path) -> list[dict]:
+    """Read a percent-format file into simple cell dicts: kind, source, tags."""
+    nb = jupytext.read(source, fmt="py:percent")
+    cells = []
+    for cell in nb.cells:
+        tags = list(cell.get("metadata", {}).get("tags", []))
+        cells.append({"kind": cell.cell_type, "source": cell.source, "tags": tags})
+    return cells
+
+
+def notebook_json(cells: list[dict]) -> str:
+    """A deterministic notebook: fixed cell ids, minimal metadata, no outputs."""
+    nb = nbformat.v4.new_notebook()
+    nb.metadata = {"kernelspec": KERNEL, "language_info": {"name": "python"}}
+    for i, cell in enumerate(cells):
+        meta = {"tags": cell["tags"]} if cell["tags"] else {}
+        if cell["kind"] == "markdown":
+            nb.cells.append(
+                nbformat.v4.new_markdown_cell(cell["source"], id=f"cell-{i}", metadata=meta)
+            )
+        else:
+            nb.cells.append(
+                nbformat.v4.new_code_cell(cell["source"], id=f"cell-{i}", metadata=meta)
+            )
+    return nbformat.writes(nb) + "\n"
+
+
+def readme_markdown(cells: list[dict]) -> str:
+    """The chapter page: markdown cells as-is, code cells as fenced Python blocks."""
+    parts = []
+    for cell in cells:
+        if cell["kind"] == "markdown":
+            parts.append(cell["source"])
+        elif cell["source"].strip():
+            parts.append(f"```python\n{cell['source']}\n```")
+    return README_HEADER + "\n\n".join(parts).rstrip() + "\n"
+
+
+def summary_py(cells: list[dict], rel: str) -> str | None:
+    """Cells tagged `summary`, plus the entry-point guard. None if there are no such cells."""
+    chosen = [
+        c["source"].strip("\n") for c in cells if c["kind"] == "code" and "summary" in c["tags"]
+    ]
+    if not chosen:
+        return None
+    header = (
+        f'"""GENERATED from {rel}/main.py (cells tagged `summary`): edit main.py, '
+        'not this file.\n\nRun: python summary.py --config configs/smoke.toml\n"""\n\n'
+    )
+    body = "\n\n\n".join(chosen)
+    guard = '\n\n\nif __name__ == "__main__":\n    main()\n' if "def main(" in body else "\n"
+    return header + body + guard
+
+
+def exports(cells: list[dict], rel: str) -> dict[str, str]:
+    """{module path: source} for cells tagged `export=omni/<path>.py`."""
+    modules: dict[str, list[str]] = {}
+    for cell in cells:
+        for tag in cell["tags"]:
+            if tag.startswith(EXPORT_PREFIX):
+                modules.setdefault(tag[len(EXPORT_PREFIX) :], []).append(cell["source"].strip("\n"))
+    header = (
+        f"# GENERATED from {rel}/main.py: edit the chapter source, not this file.\n"
+        f'"""Library code from {rel} (see its README for the explanation)."""\n\n'
+    )
+    return {path: header + "\n\n\n".join(parts) + "\n" for path, parts in modules.items()}
+
+
+def render(chapter: Path, root: Path) -> dict[Path, str]:
+    """Every generated file for one chapter: {absolute path: content}."""
+    rel = chapter.relative_to(root).as_posix()
+    cells = read_cells(chapter / "main.py")
+    out = {
+        chapter / "main.ipynb": notebook_json(cells),
+        chapter / "README.md": readme_markdown(cells),
+    }
+    summary = summary_py(cells, rel)
+    if summary is not None:
+        out[chapter / "summary.py"] = summary
+    for module, text in exports(cells, rel).items():
+        out[root / module] = text
+    exercises = chapter / "exercises" / "exercises.py"
+    if exercises.exists():
+        out[exercises.with_suffix(".ipynb")] = notebook_json(read_cells(exercises))
+    return out
+
+
+def render_all(root: Path, ids: list[str] | None = None) -> dict[Path, str]:
+    """Render chapters; refuse if two chapters export the same module."""
+    outputs: dict[Path, str] = {}
+    owners: dict[Path, str] = {}
+    for chapter in find_chapters(root, ids):
+        for path, text in render(chapter, root).items():
+            if path in owners and path.suffix == ".py" and "omni" in path.parts:
+                raise SystemExit(
+                    f"error: {path.relative_to(root)} is exported by both "
+                    f"{owners[path]} and {chapter.name}"
+                )
+            owners[path] = chapter.name
+            outputs[path] = text
+    return outputs
+
+
+def check(outputs: dict[Path, str], root: Path) -> list[str]:
+    """Return a short diff for every generated file that is missing or out of date."""
+    problems = []
+    for path, expected in sorted(outputs.items()):
+        rel = path.relative_to(root).as_posix()
+        if not path.exists():
+            problems.append(f"missing generated file: {rel}")
+            continue
+        actual = path.read_text(encoding="utf-8")
+        if actual != expected:
+            diff = list(
+                difflib.unified_diff(
+                    actual.splitlines(),
+                    expected.splitlines(),
+                    f"{rel} (on disk)",
+                    f"{rel} (from source)",
+                    lineterm="",
+                )
+            )
+            shown = "\n".join(diff[:40]) + ("\n..." if len(diff) > 40 else "")
+            problems.append(f"out of date: {rel}\n{shown}")
+    return problems
+
+
+def write(outputs: dict[Path, str], root: Path) -> None:
+    """Write outputs, and copy chapter pages into docs/chapters/ for the docs site."""
+    for path, text in outputs.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="\n")
+        if path.name == "README.md":
+            page = root / "docs" / "chapters" / f"{path.parent.name}.md"
+            page.parent.mkdir(parents=True, exist_ok=True)
+            # The README lives two folders deep; the docs copy lives in docs/chapters/.
+            page.write_text(text.replace("](../../docs/", "](../"), encoding="utf-8", newline="\n")
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Command line entry point."""
+    parser = argparse.ArgumentParser(description="Render chapters from their single source.")
+    parser.add_argument("ids", nargs="*", help="chapter ids such as ch03 (default: all)")
+    parser.add_argument("--check", action="store_true", help="only check; exit 3 if stale")
+    parser.add_argument("--root", type=Path, default=REPO_ROOT, help="repository root")
+    args = parser.parse_args(argv)
+    root = args.root.resolve()
+    outputs = render_all(root, args.ids or None)
+    if args.check:
+        problems = check(outputs, root)
+        for p in problems:
+            print(p)
+        if problems:
+            print(
+                f"\n{len(problems)} generated file(s) are stale. "
+                "Run: python tools/build_chapters.py"
+            )
+            return 3
+        print(f"build_chapters: {len(outputs)} generated files are up to date")
+        return 0
+    write(outputs, root)
+    print(f"build_chapters: wrote {len(outputs)} files")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

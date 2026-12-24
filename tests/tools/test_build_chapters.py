@@ -1,0 +1,81 @@
+"""Tests for tools/build_chapters.py (task T015)."""
+
+import json
+import subprocess
+import sys
+
+import build_chapters
+
+
+def chapter(repo):
+    """Path of the fixture chapter inside the temporary repo."""
+    return repo / "chapters" / "ch99_demo"
+
+
+def test_notebook_has_no_outputs_and_fixed_ids(repo):
+    nb = json.loads((chapter(repo) / "main.ipynb").read_text(encoding="utf-8"))
+    code = [c for c in nb["cells"] if c["cell_type"] == "code"]
+    assert code and all(c["outputs"] == [] and c["execution_count"] is None for c in code)
+    assert [c["id"] for c in nb["cells"]] == [f"cell-{i}" for i in range(len(nb["cells"]))]
+
+
+def test_readme_is_marked_generated(repo):
+    text = (chapter(repo) / "README.md").read_text(encoding="utf-8")
+    assert text.startswith("<!-- GENERATED from main.py")
+    assert "# Chapter 99: Adding numbers" in text
+    assert "```python\ndef add(a, b):" in text
+
+
+def test_summary_has_only_summary_cells_and_runs(repo):
+    text = (chapter(repo) / "summary.py").read_text(encoding="utf-8")
+    assert "def add(a, b)" in text and "def main(argv=None)" in text
+    assert 'print(f"2 + 3 = {add(2, 3)}")\n\n' not in text.split("def main")[0]  # untagged cell
+    assert text.rstrip().endswith("main()")
+    result = subprocess.run(
+        [sys.executable, "summary.py", "--config", "configs/smoke.toml"],
+        cwd=chapter(repo),
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "2 + 3 = 5"
+
+
+def test_export_cells_become_a_library_module(repo):
+    module = repo / "omni" / "demo" / "adder.py"
+    text = module.read_text(encoding="utf-8")
+    assert text.startswith("# GENERATED from chapters/ch99_demo/main.py")
+    assert "def add(a, b):" in text
+    assert "def main" not in text  # only cells tagged export=omni/demo/adder.py
+
+
+def test_exercises_notebook_is_rendered(repo):
+    assert (chapter(repo) / "exercises" / "exercises.ipynb").exists()
+
+
+def test_chapter_pages_are_copied_for_the_docs_site(repo):
+    assert (repo / "docs" / "chapters" / "ch99_demo.md").exists()
+
+
+def test_check_passes_when_in_sync(repo):
+    assert build_chapters.main(["--check", "--root", str(repo)]) == 0
+
+
+def test_check_fails_after_hand_edit(repo, capsys):
+    readme = chapter(repo) / "README.md"
+    readme.write_text(readme.read_text(encoding="utf-8") + "\nhand edit\n", encoding="utf-8")
+    assert build_chapters.main(["--check", "--root", str(repo)]) == 3
+    assert "out of date: chapters/ch99_demo/README.md" in capsys.readouterr().out
+
+
+def test_check_fails_when_a_generated_file_is_missing(repo, capsys):
+    (repo / "omni" / "demo" / "adder.py").unlink()
+    assert build_chapters.main(["--check", "--root", str(repo)]) == 3
+    assert "missing generated file: omni/demo/adder.py" in capsys.readouterr().out
+
+
+def test_rendering_is_deterministic(repo):
+    first = build_chapters.render_all(repo)
+    second = build_chapters.render_all(repo)
+    assert first == second
