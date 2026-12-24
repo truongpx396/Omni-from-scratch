@@ -47,7 +47,7 @@ is acceptable for smoke).
 ## V3. Start any chapter standalone (SC-010)
 
 ```bash
-omni fetch ch12/sft-tiny   # boundary_in of ch13
+omni fetch ch06/modern-base   # boundary_in of ch13
 uv run python chapters/ch13_vision/summary.py --config chapters/ch13_vision/configs/smoke.toml
 ```
 
