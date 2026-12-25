@@ -454,8 +454,8 @@ def train_talker(cfg, codec=None, resume=None, hooks=None, device="cpu"):
 from omni.audio.talker import train_talker
 
 cfg = load_config("configs/smoke.toml", ["run.out_dir=../../runs"])
-if SMOKE:
-    cfg.train.max_steps = cfg.eval.every_steps = 20
+if SMOKE:  # a quick run saves apart from the real one
+    cfg.train.max_steps, cfg.eval.every_steps, cfg.run.name = 20, 20, "ch17-quick"
 start = time.perf_counter()
 model, tok, codec, data, result = train_talker(cfg, codec=codec)
 print(f"loss {result['first_loss']:.2f} -> {result['final_loss']:.3f} "

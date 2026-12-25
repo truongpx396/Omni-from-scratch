@@ -1,0 +1,46 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch23"
+slug = "inference_serving"
+title = "Inference, quantization and serving"
+part = "V"
+order = 23
+objectives = [
+  "Batch requests with left padding and a padding mask, and check the result is exact",
+  "Stream text and speech as ordered events, and measure time to first token and audio",
+  "Speed up greedy decoding with a draft model without changing its output",
+  "Quantize weights to int8 and group-wise int4 from scratch, and measure the cost",
+  "Serve a model locally with barge-in, and keep the server safe by default",
+]
+prerequisites = ["ch06", "ch17", "ch22"]
+reading_minutes = 90
+exports = [
+  "omni/infer/batching.py",
+  "omni/infer/engine.py",
+  "omni/infer/quant.py",
+  "omni/infer/server.py",
+  "omni/infer/speculative.py",
+  "omni/infer/streaming.py",
+]
+boundary_in = ["ch17/thinker-talker"]
+boundary_out = []
+references = [
+  "docs/resources.md#12-serving-and-inference",
+  "docs/resources.md#8-omni-any-to-any-models-study-these-architectures",
+  "docs/resources.md#11-evaluation",
+]
+reused_components = []
+status = "drafted"
+last_verified = "2026-12-25"
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "required"
+
+[compute]
+full = "none"  # no training; serving the full Thinker-Talker needs one 24 GB GPU for SC-005's latency
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 2.0

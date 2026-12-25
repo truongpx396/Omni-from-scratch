@@ -7,6 +7,30 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Part V chapters 22–23:** 22 (evaluation done right) and 23 (inference, quantization and
+  serving), with tests, exercises, solutions, configs, expected outputs and bonus notes.
+  - ch22: a harness that loads any checkpoint, finds its kind and runs only the tasks that fit:
+    `core-mini` (multiple choice by likelihood), `humaneval-mini` (code run in an isolated,
+    time-limited process), `vqa-mini` with CIDEr-lite, `wer-librispeech-mini`,
+    `tts-intelligibility` (with the recognizer's own floor on clean speech), `avqa-mini`, plus the
+    chat tasks of chapters 11–12; latency and memory; a contamination check; `eval.json`,
+    `report.md` and schema-checked `report.json`.
+  - ch23: batched decoding with left padding and a padding mask (identical to one prompt at a time,
+    10x throughput at batch 16 on a laptop), a batcher, streamed text-then-audio events,
+    speculative decoding with an early-exit draft (identical output), int8 and group-wise int4
+    weight-only quantization, and a FastAPI server with a demo page, barge-in and local-only
+    binding.
+- Commands: `omni eval`, `omni serve` (`--quant`, a `--duplex` flag that explains it is not
+  served yet), `omni quantize`.
+- Data cards `core-mini` and `humaneval-mini`, and 40 multiple-choice items.
+- `fastapi` and `httpx` in the dev group, so CI runs the server tests.
+
+### Fixed
+
+- Quick (smoke-mode) notebook runs of chapters 13–18 saved over the shared `runs/*-smoke`
+  checkpoints with 20- to 60-step models, so later chapters evaluated half-trained models. They now
+  save under `*-quick` names.
+
 - **Part II chapters 11–12 (release R3):** 11 (instruction tuning and LoRA) and 12 (preferences
   and reinforcement learning). Each has tests, exercises, solutions, configs, expected outputs and
   bonus notes, and every smoke run learns on a laptop:

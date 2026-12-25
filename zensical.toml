@@ -44,6 +44,8 @@ nav = [
     { "16: Discrete tokenizers for images and audio" = "chapters/ch16_tokenizers_vq_codec.md" },
     { "17: Speaking: streaming speech output" = "chapters/ch17_speech_out.md" },
     { "18: Full-duplex conversation" = "chapters/ch18_duplex.md" },
+    { "22: Evaluation done right" = "chapters/ch22_eval.md" },
+    { "23: Inference, quantization and serving" = "chapters/ch23_inference_serving.md" },
   ] },
   { "Appendices" = [
     { "A: PyTorch primer" = "chapters/A_pytorch_primer.md" },

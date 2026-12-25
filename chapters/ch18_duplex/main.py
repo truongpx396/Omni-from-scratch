@@ -581,8 +581,8 @@ def duplex_scores(model, data, seeds):
 from omni.audio.duplex import duplex_scores, train_duplex
 
 cfg = load_config("configs/smoke.toml", ["run.out_dir=../../runs"])
-if SMOKE:
-    cfg.train.max_steps = cfg.eval.every_steps = 10
+if SMOKE:  # a quick run saves apart from the real one
+    cfg.train.max_steps, cfg.eval.every_steps, cfg.run.name = 10, 10, "ch18-quick"
 start = time.perf_counter()
 model, data, result = train_duplex(cfg, codec)
 print(f"loss {result['first_loss']:.2f} -> {result['final_loss']:.3f} "

@@ -1,0 +1,6 @@
+Full evaluation pending. Owner: maintainers (task T141). Needs one 24 GB GPU, about 1 hour.
+1. Publish ch17/thinker-talker first (task T124) and ch14's speech recognizer.
+2. omni eval --ckpt artifact:ch17/thinker-talker --asr <ch14 recognizer> --out chapters/ch22_eval/expected/thinker-talker
+3. omni eval --config chapters/ch22_eval/configs/speech_full.toml --ckpt artifact:ch14/speech-in
+When done: save the reports in expected/, record the scores in expected/outputs.md, and log the run
+in dev/LOG.md.

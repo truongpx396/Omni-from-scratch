@@ -1,0 +1,10 @@
+# Smoke config for Chapter 23: serve Chapter 11's fine-tuned model locally, int8 weights.
+# The server reads its settings from the command line; this file records the chapter's choices.
+#   omni serve --ckpt runs/ch11-sft-smoke/checkpoints/last --quant int8
+
+[run]
+name = "ch23-serve"
+seed = 0
+
+[train]
+init_from = "runs/ch11-sft-smoke/checkpoints/last"  # the checkpoint the chapter serves

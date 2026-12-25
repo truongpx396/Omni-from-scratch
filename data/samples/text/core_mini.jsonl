@@ -1,0 +1,40 @@
+{"context": "The sun rises in the", "choices": ["north", "east", "west", "south"], "answer": 1}
+{"context": "Water freezes at zero degrees", "choices": ["Celsius", "kilograms", "hours", "meters"], "answer": 0}
+{"context": "A week has seven", "choices": ["days", "years", "months", "minutes"], "answer": 0}
+{"context": "Plants make their food through", "choices": ["digestion", "photosynthesis", "friction", "erosion"], "answer": 1}
+{"context": "The largest ocean on Earth is the", "choices": ["Indian Ocean", "Pacific Ocean", "Atlantic Ocean", "Arctic Ocean"], "answer": 1}
+{"context": "To see small cells, scientists use a", "choices": ["compass", "telescope", "thermometer", "microscope"], "answer": 3}
+{"context": "The heart pumps", "choices": ["food", "blood", "light", "air"], "answer": 1}
+{"context": "A triangle has three", "choices": ["seasons", "wheels", "colors", "sides"], "answer": 3}
+{"context": "Students go to school to", "choices": ["sleep", "learn", "swim", "fly"], "answer": 1}
+{"context": "The capital of France is", "choices": ["Paris", "Rome", "Berlin", "Madrid"], "answer": 0}
+{"context": "Bees make", "choices": ["honey", "glass", "silk", "milk"], "answer": 0}
+{"context": "When it rains, people often carry an", "choices": ["umbrella", "anchor", "engine", "oven"], "answer": 0}
+{"context": "The Earth travels around the", "choices": ["Moon", "ocean", "clouds", "Sun"], "answer": 3}
+{"context": "A doctor works in a", "choices": ["volcano", "forest", "desert", "hospital"], "answer": 3}
+{"context": "Ice is the solid form of", "choices": ["air", "iron", "sand", "water"], "answer": 3}
+{"context": "The opposite of hot is", "choices": ["fast", "loud", "cold", "tall"], "answer": 2}
+{"context": "Fish breathe with their", "choices": ["wings", "roots", "horns", "gills"], "answer": 3}
+{"context": "We measure time with a", "choices": ["scale", "spoon", "clock", "ruler"], "answer": 2}
+{"context": "The Moon shines because it reflects light from the", "choices": ["stars", "Earth", "sea", "Sun"], "answer": 3}
+{"context": "A library is a place full of", "choices": ["animals", "cars", "books", "rivers"], "answer": 2}
+{"context": "Most of the air we breathe is", "choices": ["gold", "nitrogen", "carbon", "helium"], "answer": 1}
+{"context": "Children learn to read and", "choices": ["fly", "write", "melt", "hibernate"], "answer": 1}
+{"context": "Volcanoes can erupt and release", "choices": ["wool", "lava", "snow", "paper"], "answer": 1}
+{"context": "A farmer grows", "choices": ["bridges", "crops", "computers", "planets"], "answer": 1}
+{"context": "Sound travels as a", "choices": ["rock", "coin", "wave", "seed"], "answer": 2}
+{"context": "Teachers help students", "choices": ["evaporate", "rust", "understand", "vanish"], "answer": 2}
+{"context": "The human body has two", "choices": ["hearts", "brains", "lungs", "stomachs"], "answer": 2}
+{"context": "Electric current flows through a", "choices": ["leaf", "pillow", "wire", "cloud"], "answer": 2}
+{"context": "Many birds fly south in the", "choices": ["ocean", "night", "rain", "winter"], "answer": 3}
+{"context": "A map shows the location of", "choices": ["sounds", "places", "feelings", "smells"], "answer": 1}
+{"context": "Exercise is good for your", "choices": ["health", "phone", "house", "car"], "answer": 0}
+{"context": "Gravity pulls objects toward the", "choices": ["ground", "right", "sky", "left"], "answer": 0}
+{"context": "The history of a country is studied by", "choices": ["chefs", "plumbers", "historians", "pilots"], "answer": 2}
+{"context": "Seeds grow into", "choices": ["clouds", "metals", "rocks", "plants"], "answer": 3}
+{"context": "Mathematics uses numbers and", "choices": ["recipes", "songs", "equations", "paintings"], "answer": 2}
+{"context": "Clean water is important for", "choices": ["flying", "singing", "drinking", "painting"], "answer": 2}
+{"context": "A thermometer measures", "choices": ["speed", "distance", "temperature", "weight"], "answer": 2}
+{"context": "Dinosaurs lived millions of years", "choices": ["later", "tomorrow", "ago", "inside"], "answer": 2}
+{"context": "The brain is part of the nervous", "choices": ["river", "system", "kitchen", "garden"], "answer": 1}
+{"context": "Recycling helps protect the", "choices": ["weekend", "keyboard", "alphabet", "environment"], "answer": 3}

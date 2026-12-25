@@ -1,0 +1,13 @@
+# Full config for Chapter 22: speech-in WER on a LibriSpeech test-clean subset (see
+# data/cards/librispeech.md), for Chapter 14's full speech-in model.
+#   omni eval --config chapters/ch22_eval/configs/speech_full.toml --ckpt artifact:ch14/speech-in
+
+[run]
+name = "ch22-eval-speech"
+seed = 0
+
+[data]
+path = "data/librispeech/test_clean_mini.jsonl"  # 200 utterances: {"audio", "text"} records
+
+[eval]
+tasks = ["wer-librispeech-mini"]

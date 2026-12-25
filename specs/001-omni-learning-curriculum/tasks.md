@@ -600,42 +600,48 @@ chapter depends on.
 
 ### Chapter 22: Evaluation done right
 
-- [ ] T137 [P] [US7] Write `chapters/ch22_eval/tests/test_reference.py`:
+- [X] T137 [P] [US7] Write `chapters/ch22_eval/tests/test_reference.py`:
+  - *Note:* the AV-QA and TTS scorers wrap the chapters' own scorers; tests use fake and tiny random models. The speech-out task also reports `asr_wer_reference`, the recognizer's WER on the clean built-in voice.
   - multiple-choice accuracy scorer;
   - HumanEval-mini execution in a sandboxed subprocess with timeout;
   - VQA-mini normalized-answer scoring; caption CIDEr-lite on fixtures;
   - WER task wiring; TTS-intelligibility (ASR-WER of generated speech);
   - AV-QA scorer; the contamination n-gram checker;
   - report merge → schema-valid `report.json`.
-- [ ] T138 [P] [US7] Write `chapters/ch22_eval/tests/test_smoke.py` (`omni eval` on a random tiny checkpoint with `--tasks core-mini,vqa-mini` on CPU < 5 min)
-- [ ] T139 [US7] Write `chapters/ch22_eval/main.py`:
+- [X] T138 [P] [US7] Write `chapters/ch22_eval/tests/test_smoke.py` (`omni eval` on a random tiny checkpoint with `--tasks core-mini,vqa-mini` on CPU < 5 min)
+- [X] T139 [US7] Write `chapters/ch22_eval/main.py`:
+  - *Note:* task modules declare `MODEL_KINDS` and `GROUP` (Chapter 11's `ifeval_mini` already used `KINDS` for its instruction kinds). Caption CIDEr-lite lives in `vqa_mini.py`. Quantized checkpoints are loaded through Chapter 23's `omni.infer.quant.load_quantized`, found by name so Chapter 22 does not import a later chapter.
   - what to measure and why; the harness (export `omni/eval/harness.py`); tasks (`omni/eval/tasks/core_mini.py`, `humaneval_mini.py`, `vqa_mini.py`, `wer_librispeech_mini.py`, `tts_intelligibility.py`, `avqa_mini.py`);
   - latency and memory measurement (`omni/eval/latency.py`); contamination checks (`omni/eval/contamination.py`); the report card (`omni/eval/report.py`, using `omni/core/report.py`);
   - reading results honestly (ranges, seeds, variance).
-- [ ] T140 [US7] Implement `omni/cli/eval.py` (`omni eval --config --ckpt --tasks`), writing `report.json` + a markdown table. Add eval dataset cards in `data/cards/` for each task's source
+- [X] T140 [US7] Implement `omni/cli/eval.py` (`omni eval --config --ckpt --tasks`), writing `report.json` + a markdown table. Add eval dataset cards in `data/cards/` for each task's source
+  - *Note:* cards added for the two new sources (`core-mini`, `humaneval-mini`); the other tasks reuse existing cards (shapes, tone speech, AV shapes, LibriSpeech, GSM8K).
 - [ ] T141 [US7] Write `chapters/ch22_eval/chapter.toml`, configs, exercises (warmup: add a task; core: a bootstrap confidence interval; stretch: an LLM-as-judge with known biases) + solutions, and bonus `bonus/01_lm_eval_harness_comparison/`, `bonus/02_lmms_eval_comparison/` (labeled comparisons). Evaluate the `ch17/thinker-talker` artifact and save the report in `expected/`
+  - *Done, except the full evaluation:* `chapters/ch22_eval/expected/PENDING` (needs the `ch17/thinker-talker` artifact). `expected/outputs.md` records the smoke checkpoints' scores. The chapter does not train, so it has no `configs/full.toml` (`compute.full = "none"`); `configs/speech_full.toml` points the speech task at LibriSpeech.
 
 ### Chapter 23: Inference, quantization and serving
 
-- [ ] T142 [P] [US7] Write `chapters/ch23_inference_serving/tests/test_equivalence.py`:
+- [X] T142 [P] [US7] Write `chapters/ch23_inference_serving/tests/test_equivalence.py`:
   - batched decode == sequential decode;
   - speculative decoding with greedy acceptance gives output identical to target-only greedy;
   - int8 weight-only dequant error ≤ 1e-2 relative and model logits close;
   - int4 group-wise (g = 128) error bounds;
   - the streaming pipeline preserves text/audio ordering.
-- [ ] T143 [P] [US7] Write `chapters/ch23_inference_serving/tests/test_server.py` per contracts/serving-api.md, using FastAPI TestClient:
+- [X] T143 [P] [US7] Write `chapters/ch23_inference_serving/tests/test_server.py` per contracts/serving-api.md, using FastAPI TestClient:
+  - *Deviation:* the server's models read text: `/v1/chat` returns 400 for image or audio parts, and microphone audio drives the voice detector and barge-in but is not transcribed (the client is told to type).
   - `GET /health` fields; `POST /v1/chat` text+image+audio request/response shape;
   - WebSocket `/v1/realtime` message types in both directions;
   - `turn.done` includes `latency_ms.first_token` and `first_audio`;
   - an `interrupt` stops `audio.delta` within 200 ms (simulated clock);
   - default bind `127.0.0.1`; no endpoint accepts voice uploads (FR-040).
-- [ ] T144 [US7] Write `chapters/ch23_inference_serving/main.py`:
+- [X] T144 [US7] Write `chapters/ch23_inference_serving/main.py`:
   - the latency path end to end; inference engine with KV cache and batching (export `omni/infer/engine.py`, `omni/infer/batching.py`);
   - streaming text + audio (`omni/infer/streaming.py`); speculative decoding (`omni/infer/speculative.py`); int8 and int4 quantization from scratch (`omni/infer/quant.py`);
   - the server (`omni/infer/server.py`); running on a laptop (CPU/MPS); the responsible-use callout.
-- [ ] T145 [US7] Create the static demo page `omni/infer/static/index.html` (vanilla JS: mic capture PCM16 16 kHz 80 ms chunks, image upload, chat log, streamed audio playback, interrupt button, latency display) speaking the `/v1/realtime` protocol
-- [ ] T146 [US7] Implement `omni/cli/serve.py` (`--ckpt --port --host --quant {none,int8,int4} --duplex`; warn when host is not localhost) and `omni/cli/quantize.py` (`--ckpt --mode int8|int4`)
-- [ ] T147 [US7] Write `chapters/ch23_inference_serving/chapter.toml` (`boundary_in = ["ch17/thinker-talker"]`), configs, exercises (warmup: measure tokens/s vs. batch size; core: a KV-cache eviction policy; stretch: a draft model trained by distillation) + solutions, and bonus `bonus/01_vllm_omni_comparison/` (practitioner path), `bonus/02_on_device_laptop/`. Save the quantization memory/quality table in `expected/outputs.md`
+- [X] T145 [US7] Create the static demo page `omni/infer/static/index.html` (vanilla JS: mic capture PCM16 16 kHz 80 ms chunks, image upload, chat log, streamed audio playback, interrupt button, latency display) speaking the `/v1/realtime` protocol
+- [X] T146 [US7] Implement `omni/cli/serve.py` (`--ckpt --port --host --quant {none,int8,int4} --duplex`; warn when host is not localhost) and `omni/cli/quantize.py` (`--ckpt --mode int8|int4`)
+  - *Deviation:* `--duplex` is accepted and explains that full-duplex serving is not part of this server yet (Chapter 18's notebook runs the duplex model).
+- [X] T147 [US7] Write `chapters/ch23_inference_serving/chapter.toml` (`boundary_in = ["ch17/thinker-talker"]`), configs, exercises (warmup: measure tokens/s vs. batch size; core: a KV-cache eviction policy; stretch: a draft model trained by distillation) + solutions, and bonus `bonus/01_vllm_omni_comparison/` (practitioner path), `bonus/02_on_device_laptop/`. Save the quantization memory/quality table in `expected/outputs.md`
 
 **Checkpoint**: US7 is complete.
 

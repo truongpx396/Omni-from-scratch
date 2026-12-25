@@ -872,8 +872,8 @@ from omni.core.config import load_config
 from omni.vision.vlm import answer, build_vlm, train_vlm, vqa_accuracy
 
 cfg = load_config("configs/smoke.toml", ["run.out_dir=../../runs"])
-if SMOKE:
-    cfg.train.max_steps = cfg.eval.every_steps = 60
+if SMOKE:  # a quick run saves apart from the real one
+    cfg.train.max_steps, cfg.eval.every_steps, cfg.run.name = 60, 60, "ch13-quick"
 held_out = load_records(SAMPLES / "annotations.jsonl")
 torch.manual_seed(0)
 print(f"before training: {vqa_accuracy(build_vlm(cfg, tok), tok, held_out, 64):.0%}")

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>omni serve: local demo</title>
+<style>
+  :root { color-scheme: light dark; --accent: #1565c0; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.4rem; margin-bottom: 0.2rem; }
+  .note { color: #777; font-size: 0.9rem; margin-top: 0; }
+  #log { border: 1px solid #8884; border-radius: 8px; padding: 0.8rem; min-height: 14rem;
+         max-height: 50vh; overflow-y: auto; }
+  .user { color: var(--accent); font-weight: 600; }
+  .model { white-space: pre-wrap; }
+  .meta { color: #888; font-size: 0.85rem; }
+  form, .controls { display: flex; gap: 0.5rem; margin-top: 0.8rem; flex-wrap: wrap; }
+  input[type=text] { flex: 1; min-width: 12rem; padding: 0.5rem; font-size: 1rem; }
+  button { padding: 0.5rem 0.9rem; font-size: 1rem; cursor: pointer; }
+  button.on { background: #c62828; color: white; }
+  #status { margin-top: 0.6rem; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<h1>omni serve</h1>
+<p class="note">Runs on your computer only. Voices are built-in and synthetic; this page cannot
+upload a voice to imitate.</p>
+
+<div id="log" aria-live="polite"></div>
+
+<form id="ask">
+  <input id="text" type="text" placeholder="Type a message and press Enter" autocomplete="off">
+  <button type="submit">Send</button>
+</form>
+<div class="controls">
+  <label><input id="speak" type="checkbox" checked> Speak answers</label>
+  <button id="mic" type="button">🎤 Microphone</button>
+  <button id="stop" type="button">⏹ Interrupt</button>
+  <label>Image <input id="image" type="file" accept="image/*"></label>
+</div>
+<div id="status">Connecting…</div>
+
+<script>
+const log = document.getElementById("log");
+const statusLine = document.getElementById("status");
+let ws, audioCtx, playAt = 0, sampleRate = 16000, current = null, micStream = null, micNode = null;
+
+function line(cls, text) {
+  const div = document.createElement("div");
+  div.className = cls;
+  div.textContent = text;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+  return div;
+}
+
+function connect() {
+  ws = new WebSocket(`ws://${location.host}/v1/realtime`);
+  ws.binaryType = "arraybuffer";
+  ws.onopen = () => {
+    statusLine.textContent = "Connected.";
+    ws.send(JSON.stringify({type: "session.start", speak: document.getElementById("speak").checked,
+                            voice: "tone"}));
+  };
+  ws.onclose = () => { statusLine.textContent = "Disconnected. Reload to reconnect."; };
+  ws.onmessage = (event) => {
+    if (event.data instanceof ArrayBuffer) { play(event.data); return; }
+    const msg = JSON.parse(event.data);
+    if (msg.type === "text.delta") {
+      if (!current) current = line("model", "");
+      current.textContent += msg.text;
+    } else if (msg.type === "turn.done") {
+      const ms = msg.latency_ms || {};
+      const fmt = (v) => (v == null ? "–" : `${Math.round(v)} ms`);
+      line("meta", `first token ${fmt(ms.first_token)} · first audio ${fmt(ms.first_audio)}` +
+                   (msg.interrupted ? " · interrupted" : ""));
+      current = null;
+    } else if (msg.type === "vad") {
+      statusLine.textContent = msg.state === "speech_start" ? "Hearing you…" : "Listening.";
+    } else if (msg.type === "error") {
+      line("meta", `⚠ ${msg.message}`);
+    }
+  };
+}
+
+function play(buffer) {
+  // 16-bit PCM mono at the codec's rate, queued back to back.
+  if (!audioCtx) audioCtx = new AudioContext();
+  const pcm = new Int16Array(buffer);
+  const clip = audioCtx.createBuffer(1, pcm.length, sampleRate);
+  const data = clip.getChannelData(0);
+  for (let i = 0; i < pcm.length; i++) data[i] = pcm[i] / 32767;
+  const source = audioCtx.createBufferSource();
+  source.buffer = clip;
+  source.connect(audioCtx.destination);
+  playAt = Math.max(playAt, audioCtx.currentTime);
+  source.start(playAt);
+  playAt += clip.duration;
+}
+
+function stopPlayback() {
+  ws.send(JSON.stringify({type: "interrupt"}));
+  if (audioCtx) { audioCtx.close(); audioCtx = null; playAt = 0; }
+}
+
+document.getElementById("ask").onsubmit = (event) => {
+  event.preventDefault();
+  const box = document.getElementById("text");
+  if (!box.value.trim()) return;
+  if (audioCtx) stopPlayback();
+  line("user", box.value);
+  ws.send(JSON.stringify({type: "session.start", speak: document.getElementById("speak").checked,
+                          voice: "tone"}));
+  ws.send(JSON.stringify({type: "input.text", text: box.value}));
+  ws.send(JSON.stringify({type: "input.end"}));
+  box.value = "";
+};
+
+document.getElementById("stop").onclick = stopPlayback;
+
+document.getElementById("image").onchange = (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const data = reader.result.split(",")[1];
+    ws.send(JSON.stringify({type: "input.image", data}));
+    line("user", `[image: ${file.name}]`);
+  };
+  reader.readAsDataURL(file);
+};
+
+document.getElementById("mic").onclick = async (event) => {
+  const button = event.currentTarget;
+  if (micStream) {  // turn the microphone off
+    micStream.getTracks().forEach((t) => t.stop());
+    micNode.disconnect();
+    micStream = micNode = null;
+    button.classList.remove("on");
+    return;
+  }
+  // Capture at 16 kHz and send 80 ms chunks (1,280 samples) of 16-bit PCM.
+  const ctx = new AudioContext({sampleRate: 16000});
+  micStream = await navigator.mediaDevices.getUserMedia({audio: true});
+  const source = ctx.createMediaStreamSource(micStream);
+  micNode = ctx.createScriptProcessor(2048, 1, 1);
+  let pending = new Float32Array(0);
+  micNode.onaudioprocess = (e) => {
+    const input = e.inputBuffer.getChannelData(0);
+    const joined = new Float32Array(pending.length + input.length);
+    joined.set(pending);
+    joined.set(input, pending.length);
+    let offset = 0;
+    while (joined.length - offset >= 1280) {
+      const chunk = new Int16Array(1280);
+      for (let i = 0; i < 1280; i++) {
+        chunk[i] = Math.max(-1, Math.min(1, joined[offset + i])) * 32767;
+      }
+      ws.send(chunk.buffer);
+      offset += 1280;
+    }
+    pending = joined.slice(offset);
+  };
+  source.connect(micNode);
+  micNode.connect(ctx.destination);
+  button.classList.add("on");
+};
+
+connect();
+</script>
+</body>
+</html>

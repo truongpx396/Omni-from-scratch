@@ -648,8 +648,8 @@ from omni.data.multimodal.video_text import load_clips
 from omni.video.avlm import av_accuracy, train_av
 
 cfg = load_config("configs/smoke.toml", ["run.out_dir=../../runs"])
-if SMOKE:
-    cfg.train.max_steps = cfg.eval.every_steps = 30
+if SMOKE:  # a quick run saves apart from the real one
+    cfg.train.max_steps, cfg.eval.every_steps, cfg.run.name = 30, 30, "ch15-quick"
 start = time.perf_counter()
 model, tok, data, result = train_av(cfg)
 print(f"loss {result['first_loss']:.2f} -> {result['final_loss']:.2f} "
