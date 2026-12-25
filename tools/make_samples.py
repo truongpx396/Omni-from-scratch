@@ -3,6 +3,8 @@
     uv run --with soundfile python tools/make_samples.py audio   # 30 LibriSpeech clips (download)
     uv run python tools/make_samples.py images                   # 50 synthetic shape scenes
     uv run python tools/make_samples.py video                    # 5 synthetic audio-video clips
+    uv run python tools/make_samples.py spoken                   # 20 spoken instruction pairs
+    uv run python tools/make_samples.py duplex                   # 5 overlapping dialogues
 
 Every sample comes from a dataset with a card in data/cards/. The whole data/samples/ folder must
 stay under 20 MB (tools/check_chapters.py checks it). Outputs are deterministic.
@@ -120,13 +122,21 @@ def make_video(count: int = 5) -> None:
 def main(argv=None) -> int:
     """Run one generator."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("kind", choices=["audio", "images", "video"])
+    parser.add_argument("kind", choices=["audio", "images", "video", "spoken", "duplex"])
     args = parser.parse_args(argv)
     sys.path.insert(0, str(ROOT))
     if args.kind == "audio":
         make_audio()
     elif args.kind == "images":
         make_images()
+    elif args.kind == "duplex":
+        from omni.data.multimodal.synth_duplex import write_dialogues
+
+        print(f"wrote {len(write_dialogues(SAMPLES / 'audio' / 'duplex', 5))} dialogues")
+    elif args.kind == "spoken":
+        from omni.data.multimodal.synth_speech import write_pairs
+
+        print(f"wrote {len(write_pairs(SAMPLES / 'audio' / 'spoken_instruct', 20))} pairs")
     else:
         make_video()
     return 0

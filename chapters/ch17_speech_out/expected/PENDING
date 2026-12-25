@@ -1,0 +1,7 @@
+Full run pending. Owner: maintainers (task T124). Needs one 24 GB GPU, about 8 hours.
+1. Choose an openly licensed text-to-speech system with built-in voices (task T186) and record it in
+   data/cards/spoken-instruct-en.md; synthesize spoken answers with synth_speech.write_pairs.
+2. Publish ch14/speech-in first (task T110): the Thinker starts from it.
+3. omni train talker --config chapters/ch17_speech_out/configs/full.toml --resume auto
+When done: record the first-audio latency on the reference GPU in expected/outputs.md, save
+reference_log.jsonl, publish ch17/thinker-talker, and log the run in dev/LOG.md.

@@ -1,0 +1,30 @@
+# Full run: an image tokenizer on real photos (Visual Genome images, captions-open card), 128 px,
+# 1,024 codes. One 24 GB GPU, about 4 hours; publishes ch16/vq-image:
+#   omni train vq --config chapters/ch16_tokenizers_vq_codec/configs/vq_image_full.toml --resume auto
+# The training function draws synthetic scenes; real photos need an image-folder data source
+# (see expected/PENDING).
+extends = "vq_smoke.toml"
+
+[run]
+name = "ch16-vq-image-full"
+tier = "custom"
+
+[vision]
+image_size = 128
+
+[codec]
+codebook_size = 1024
+dim = 64
+width = 128
+
+[train]
+max_steps = 50000
+batch_size = 64
+save_every = 1000
+
+[optim]
+lr = 0.0003
+warmup_steps = 1000
+
+[eval]
+every_steps = 2500

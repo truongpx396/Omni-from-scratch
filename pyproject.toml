@@ -28,8 +28,9 @@ dev = [
     "pytest>=8",
     "ruff>=0.6",
     "jupytext>=1.16",
-    "transformers>=4.45",  # numerical reference models in tests only; never imported by omni/
+    "transformers>=4.45",  # reference models in tests; omni/ uses it only for the reused Mimi codec
 ]
+reused = ["transformers>=4.45"]  # the reused Mimi codec only (Chapter 16), loaded through its reference code
 practitioner = ["transformers>=4.45", "peft>=0.12", "trl>=0.11"]  # appendix G only
 
 [build-system]

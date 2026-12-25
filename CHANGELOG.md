@@ -7,6 +7,29 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Part IV chapters 16–18 (release R5):** 16 (discrete tokenizers: VQ, FSQ, RVQ and a speech
+  codec from scratch), 17 (a Thinker–Talker that streams speech) and 18 (half-duplex turn-taking
+  with barge-in, and a full-duplex model). Each has tests, exercises, solutions, configs, expected
+  outputs and bonus notes, and every smoke run learns on a laptop:
+  - an image tokenizer reconstructs scenes from 256 codes;
+  - the Talker speaks 95% of unseen answers frame-exact, with first audio after a few milliseconds;
+  - the duplex model answers 95% of unseen turns correctly and stops a median 240 ms after a
+    cut-in.
+- Library modules:
+  - `omni/tokenizers/` (`vq`, `fsq`, `rvq`, `codec_scratch`, `reused_mimi`);
+  - `omni/audio/` (`losses`, `delay_pattern`, `talker`, `streaming`, `latency`, `vad`,
+    `turn_taking`, `duplex`);
+  - `omni/data/multimodal/` (`synth_speech`, `synth_duplex`);
+  - stages `vq`, `codec`, `talker` and `duplex`.
+- `omni chat --speak` for Thinker–Talker checkpoints: speaks each answer to a WAV file (and the
+  speakers when `sounddevice` is installed) and prints `first_audio_ms`.
+- Bundled samples (all synthetic, built-in voice, CC0), with dataset cards:
+  - 20 spoken instruction pairs;
+  - 5 two-track dialogues.
+- A `[codec]` config section, and `talker.n_heads` and `talker.cond_len`.
+- A `reused` dependency group: the reused Mimi codec loads through `transformers`, the only place
+  where the library uses it (Mimi license CC-BY-4.0, pinned revision).
+
 - **Part III chapters 13–15 (release R4):** 13 (vision: images as tokens), 14 (audio: hearing
   speech) and 15 (video: time and sync), each with tests, exercises, solutions, configs, expected
   outputs and bonus notes. Every smoke run shows real learning on a laptop:

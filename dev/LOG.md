@@ -13,6 +13,27 @@ Use this format:
 - **Decision:** what you will do next, and why.
 ```
 
+## 2026-12-25: release R5 chapters 16–18 on a laptop CPU (Part IV smoke runs)
+
+- **Question:** can each Part IV chapter show real learning on a laptop?
+- **Change:** first runs of chapters 16–18, Apple Silicon laptop CPU shared with other jobs,
+  PyTorch 2.16.0; all voices are the built-in tone voice.
+- **Result:**
+  - ch16: the image VQ-VAE reconstructs unseen scenes with error 0.0038 after 7 s; residual
+    quantization in latent space: error 0.658 → 0.049 from 1 to 8 codebooks. The from-scratch speech
+    codec first did not learn at all: batches padded with silence made the log-spectrum term swing;
+    fixed-length crops and a 1e-3 floor fixed it (spectral loss 0.85 vs. 4.52 for silence). Extra
+    codebooks add nothing after a minute of training: the decoder is the limit.
+  - ch17: the Talker (delay pattern, 4 codebooks) first reached a low loss but generated poorly,
+    because the text conditioning was padded to the batch's longest answer in training only (the
+    same trap as ch14); a fixed `talker.cond_len` fixed it. 95% of unseen answers are then spoken
+    frame-exact after 600 steps (19 s); first audio after about 6 ms on a CPU.
+  - ch18: barge-in in simulation stops playback 60 ms after the user speaks. The duplex model
+    answers 95% of unseen turns with the right word, exactly on its learned 0.3 s pause, and stops
+    after a cut-in in a median 240 ms (3 frames).
+- **Decision:** release R5 is ready, except the GPU full runs (T118, T124, T128), marked PENDING
+  with owners and listed as pending artifacts.
+
 ## 2026-12-25: release R4 chapters 13–15 on a laptop CPU (quickstart V3 + V6, smoke parts)
 
 - **Question:** can each Part III chapter show real learning on a laptop, and do the reused encoders

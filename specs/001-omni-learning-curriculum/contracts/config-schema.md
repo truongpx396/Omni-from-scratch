@@ -92,6 +92,15 @@ dtype = "bf16"               # fp32 | bf16 | fp8 (pro tier, H100 only)
 compile = true
 attention = "sdpa"           # naive | sdpa
 
+[codec]                      # discrete tokenizers (Chapter 16)
+codebook_size = 1024
+n_codebooks = 8              # residual codebooks per frame; 1 for an image tokenizer
+dim = 64
+width = 32
+strides = [4, 4, 8, 10]      # 16 kHz / 1280 = 12.5 frames per second
+sample_rate = 16000
+crop_seconds = 1.28
+
 [parallel]
 strategy = "single"          # single | ddp | fsdp | fsdp+ep
 world_size = 1

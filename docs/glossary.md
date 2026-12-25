@@ -14,6 +14,12 @@ well they match. [03]
 **Autograd.** Automatic differentiation: the machinery that computes every gradient in one backward
 pass. [01]
 
+**Backchannel.** A short sound such as "mm-hm" that a listener makes while the other person talks,
+to show they follow. [18]
+
+**Barge-in.** The user speaking while the assistant talks; a good assistant stops at once and
+listens. [18]
+
 **Batch.** A group of examples processed together in one step. Bigger batches use more memory. [01]
 
 **bf16 (brain floating point).** A 16-bit number format with the range of normal 32-bit numbers but
@@ -21,6 +27,9 @@ fewer digits. GPUs do its math several times faster. [08]
 
 **Binding.** Tying the right attribute to the right object, such as the color to its shape. Small
 vision models often get the parts right and the pairing wrong. [13]
+
+**Bitrate.** Bits per second a codec keeps: codebooks per frame × log2(codebook size) × frames per
+second. [16]
 
 **Boundary artifact.** A checkpoint or dataset you can download at the start of a chapter. It lets
 you start that chapter without doing the earlier ones.
@@ -43,6 +52,15 @@ it or use it later. [05]
 
 **Code point.** The number that identifies a character, such as 233 for é. [02]
 
+**Codebook.** The learned list of vectors a quantizer snaps to; a vector's code is the index of its
+nearest entry. [16]
+
+**Codec (neural).** An autoencoder with a quantizer that turns sound into a few codes per frame and
+back. [16]
+
+**Commitment loss.** A loss that pulls an encoder's outputs toward their codebook entries, so they
+do not drift away. [16]
+
 **Compute-optimal training.** Splitting a compute budget between model size and data so the loss is
 lowest. The usual rule is about 20 tokens per parameter. [09]
 
@@ -59,8 +77,14 @@ cosine wave. [05]
 **Cross-entropy loss.** The negative log of the probability the model gave to the true answer,
 averaged over examples. [01]
 
+**Dead code.** A codebook entry that no input picks; quantizers restart such entries on real inputs.
+[16]
+
 **Decontamination.** Removing training documents that share long word sequences with a test set, so
 test scores stay honest. [07]
+
+**Delay pattern.** Shifting codebook k of every frame right by k steps, so a model writes all
+codebooks at each step while finer ones still see coarser ones. [17]
 
 **Derivative.** How much a result moves when one input is nudged a little. [01]
 
@@ -76,11 +100,16 @@ a packed row. [07]
 **Feed-forward block.** The part of a transformer block that widens each vector, applies a smooth
 curve, and narrows it back. [04]
 
+**Finite scalar quantization (FSQ).** Rounding each of a few dimensions to one of a few levels; a
+quantizer without a codebook. [16]
+
 **Floating-point operations (FLOPs).** Single multiplies or adds. Training costs about six per
 parameter per token. [04]
 
 **Frame stacking.** Joining neighboring audio vectors into one wider vector, so a model reads fewer
 sound tokens per second. The time version of pixel shuffle. [14]
+
+**Full duplex.** Listening and speaking at the same time, like a phone call. [18]
 
 **Full run.** The real-size version of a chapter's training. It needs the hardware listed in the
 chapter.
@@ -105,10 +134,18 @@ cannot wreck training. [05]
 **Grouped-query attention (GQA).** Attention where several query heads share one key head and one
 value head. It shrinks the cache used while writing. [06]
 
+**Half duplex.** Taking turns: only one side speaks at a time, like a walkie-talkie. [18]
+
+**Hangover.** In voice detection, the number of quiet frames to wait before deciding that speech has
+ended. [18]
+
 **Heap.** A structure that always hands back its largest (or smallest) item quickly. [02]
 
 **Hook.** A small function that does nothing by default, which a later chapter can fill in to
 change training without editing it. [05]
+
+**Inner monologue.** A text stream a speech model writes alongside its audio, naming the words it
+says, which helps it plan. [18]
 
 **Interleaving.** Ordering sound and picture tokens by time, in chunks, so a model reads them in the
 order they happened. [15]
@@ -164,6 +201,9 @@ different patterns. [03]
 
 **Multi-layer perceptron (MLP).** Layers of neurons in a row. [01]
 
+**Multi-scale spectral loss.** A loss comparing spectrograms at several window sizes, on plain and
+log magnitudes; used to train codecs. [16]
+
 **Multimodal rotary positions (M-RoPE).** Rotary positions with three numbers per token, time, row
 and column, so frames and sounds from the same moment share a time. [15]
 
@@ -208,6 +248,9 @@ attention scores from growing too large. [06]
 **Residual connection.** Adding a layer's output to its input, so the original signal always has a
 direct path. [04]
 
+**Residual vector quantization (RVQ).** Several quantizers in a row, each quantizing what the ones
+before it missed. [16]
+
 **Reused component.** A small, openly licensed pretrained part (vision encoder, audio encoder or
 speech codec) that the curriculum may use, with a from-scratch alternative. [13]
 
@@ -238,12 +281,24 @@ speech model does not rely on any single one. [14]
 **Special token.** A token that is a signal, not text, such as end-of-text or the place of an
 image. [02]
 
+**Straight-through estimator.** Passing the gradient across a step that has none, such as rounding
+or picking the nearest entry, as if it were the identity. [16]
+
 **Sweep.** A series of runs where one setting changes and everything else stays fixed. [09]
 
 **SwiGLU.** A feed-forward block where one projection, passed through a smooth curve, gates another.
 [06]
 
+**Talker.** A small model that turns a language model's hidden states into codec frames: the
+speaking half of a Thinker–Talker model. [17]
+
 **Tensor.** A grid of numbers with a shape. [01]
+
+**Thinker.** The language model that reads the input and writes the answer, in a Thinker–Talker
+model. [17]
+
+**Time to first audio.** How long after a question the first sound of the answer plays; the latency
+a listener feels. [17]
 
 **Token.** A small piece of text, such as a word or part of a word. Models read and write tokens.
 [02]
@@ -256,11 +311,19 @@ practitioner. [00]
 
 **Unicode Transformation Format, 8-bit (UTF-8).** The common way to store text as bytes. [02]
 
+**Variational autoencoder (VAE).** An autoencoder whose middle is a spread of likely points rather
+than one point. The vector-quantized kind below keeps the name but uses codes. [16]
+
+**Vector-quantized variational autoencoder (VQ-VAE).** An autoencoder with a vector quantizer in the
+middle, so its input becomes a grid of codes. [16]
+
 **Vision Transformer (ViT).** A transformer that reads image patches, with no causal mask and
 usually a classification token. [13]
 
 **Vision-language model (VLM).** A model that reads images and text and writes text: an encoder, a
 projector and a language model. [13]
+
+**Voice activity detection (VAD).** Deciding, frame by frame, whether someone is speaking. [18]
 
 **Warmup.** Starting with a small learning rate and growing it over the first steps. [05]
 

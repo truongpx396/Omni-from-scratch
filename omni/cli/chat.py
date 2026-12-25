@@ -9,7 +9,9 @@ as every training stage writes them. The config says what the model is:
 - a speech-in model (`audio.encoder` set, Chapter 14): `--audio PATH` (16 kHz WAV) and an
   instruction; without a prompt it asks for a transcript.
 
-Chapter 17 adds `--speak`.
+- a Thinker–Talker model (`talker.codec` set, Chapter 17): with `--speak`, the Thinker writes the
+  answer and the Talker speaks it. Each spoken answer is saved as a WAV file (and played when
+  `sounddevice` is installed), and `first_audio_ms` is printed per turn.
 """
 
 import sys
@@ -30,10 +32,14 @@ def add_arguments(parser) -> None:
     parser.add_argument("--seed", type=int, default=None, help="make sampling repeatable")
     parser.add_argument("--image", help="an image to ask about (vision-language checkpoints)")
     parser.add_argument("--audio", help="a 16 kHz WAV recording (speech-in checkpoints)")
+    parser.add_argument("--speak", action="store_true", help="speak answers (Thinker-Talker)")
+    parser.add_argument("--out-dir", default="runs/chat", help="where spoken answers are saved")
 
 
 def model_kind(cfg) -> str:
-    """'video', 'image', 'audio' or 'text', from which encoders the config names."""
+    """'speech-out', 'video', 'image', 'audio' or 'text', from the config's sections."""
+    if cfg.talker.codec:
+        return "speech-out"
     if cfg.vision.encoder and cfg.audio.encoder:
         return "video"
     return "image" if cfg.vision.encoder else "audio" if cfg.audio.encoder else "text"
@@ -52,6 +58,11 @@ def load_model(ckpt: Path):
     kind = model_kind(cfg)
     if kind == "video":
         raise ConfigError("audio-visual checkpoints are scored with Chapter 15's tools, not chat")
+    if kind == "speech-out":
+        model, codec = load_thinker_talker(cfg, tok)
+        load_checkpoint(ckpt, model, restore_rng=False)
+        model.codec = codec  # attached after loading: the codec's weights live in its own folder
+        return model.eval(), tok, cfg
     if kind == "image":
         from omni.vision.vlm import build_vlm
 
@@ -67,6 +78,45 @@ def load_model(ckpt: Path):
         model = build_model(cfg)
     load_checkpoint(ckpt, model, restore_rng=False)
     return model.eval(), tok, cfg
+
+
+def load_thinker_talker(cfg, tok):
+    """(an empty ThinkerTalker shaped like the checkpoint's config, its codec) (Chapter 17)."""
+    from omni.audio.talker import Talker, ThinkerTalker, codebook_size, load_codec
+    from omni.nn.modern.model import ModernConfig, ModernGPT
+
+    codec = load_codec(cfg.talker.codec, cfg)
+    cfg.model.vocab_size = tok.vocab_size
+    t = cfg.talker
+    talker = Talker(
+        cfg.model.d_model, t.n_codebooks, codebook_size(codec), t.d_model, t.n_layers, t.n_heads
+    )
+    model = ThinkerTalker(
+        ModernGPT(ModernConfig.from_config(cfg)), talker, tok.special["<|pad|>"], t.cond_len
+    )
+    return model, codec
+
+
+def speak_answer(model, tok, text: str, out: Path) -> dict:
+    """Stream the Talker's speech for text into a WAV file; play it if possible; return timings."""
+    import numpy as np
+
+    from omni.audio.latency import LatencyMeter
+    from omni.audio.streaming import stream_audio
+    from omni.data.multimodal.synth_speech import write_wav
+
+    report = LatencyMeter().measure(stream_audio(model, model.codec, tok.encode(text) or [0]))
+    audio = np.concatenate([c.numpy() for c in report["chunks"]] or [np.zeros(1)])
+    out.parent.mkdir(parents=True, exist_ok=True)
+    write_wav(out, audio, model.codec.sample_rate)
+    try:
+        import sounddevice
+
+        sounddevice.play(audio, model.codec.sample_rate, blocking=True)
+    except Exception:  # no sound library or no speakers: the WAV file is enough
+        pass
+    print(f"[first_audio_ms={report['first_audio_ms']:.0f}] spoken answer saved to {out}")
+    return report
 
 
 def load_media(args, cfg):
@@ -137,6 +187,13 @@ def run(args) -> int:
 
         ckpt = fetch(args.ckpt.removeprefix("artifact:"))
     model, tok, cfg = load_model(ckpt)
+    if args.speak != (model_kind(cfg) == "speech-out"):
+        raise ConfigError(
+            "--speak needs a Thinker-Talker checkpoint (Chapter 17), and such a "
+            "checkpoint needs --speak"
+        )
+    if args.speak:
+        return speak_loop(model, tok, args)
     media = load_media(args, cfg)
     if media:  # describe or transcribe first (or answer --prompt), then take questions
         answer_media(model, tok, media, args.prompt, args)
@@ -159,3 +216,25 @@ def run(args) -> int:
         else:
             answer(model, tok, prompt, args)
     return 0
+
+
+def speak_loop(model, tok, args) -> int:
+    """Answer with the Thinker, then speak the answer with the Talker; one turn or a session."""
+    prompts = [args.prompt] if args.prompt is not None else None
+    turn = 0
+    while True:
+        if prompts is not None:
+            if not prompts:
+                return 0
+            prompt = prompts.pop()
+        else:
+            try:
+                prompt = input("> ")
+            except EOFError:
+                return 0
+            if not prompt.strip():
+                return 0
+        print(prompt, end="", flush=True)
+        text = answer(model.thinker, tok, prompt, args)
+        turn += 1
+        speak_answer(model, tok, text.strip() or prompt, Path(args.out_dir) / f"answer_{turn}.wav")

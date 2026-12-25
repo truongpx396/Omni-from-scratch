@@ -71,3 +71,47 @@ status = "pending"
 publish_task = "T114"
 urls = []
 files = []
+
+[[artifact]]
+id = "ch16/vq-image"
+kind = "checkpoint"
+produced_by = "ch16"
+description = "Image tokenizer (VQ-VAE) trained on real photos; the start of Chapter 19"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T118"
+urls = []
+files = []
+
+[[artifact]]
+id = "ch16/rvq-codec"
+kind = "codec"
+produced_by = "ch16"
+description = "Speech codec trained from scratch on LibriSpeech; replaces the reused Mimi codec"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T118"
+urls = []
+files = []
+
+[[artifact]]
+id = "ch17/thinker-talker"
+kind = "checkpoint"
+produced_by = "ch17"
+description = "Chapter 14's speech-in model with a Talker that speaks its answers through Mimi"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T124"
+urls = []
+files = []
+
+[[artifact]]
+id = "ch18/duplex"
+kind = "checkpoint"
+produced_by = "ch18"
+description = "Full-duplex model that listens and speaks at the same time, and yields when interrupted"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T128"
+urls = []
+files = []
