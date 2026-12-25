@@ -1,0 +1,48 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch16"
+slug = "tokenizers_vq_codec"
+title = "Discrete tokenizers for images and audio"
+part = "IV"
+order = 16
+objectives = [
+  "Quantize vectors with a codebook, the straight-through trick and moving averages",
+  "Train a small image tokenizer and measure codebook use",
+  "Compare finite scalar quantization and residual quantization",
+  "Train a neural speech codec from scratch with a multi-scale spectral loss",
+  "Trade frame rate, bitrate and sequence length for a speech language model",
+]
+prerequisites = ["ch13", "ch14"]
+reading_minutes = 90
+exports = [
+  "omni/audio/losses.py",
+  "omni/tokenizers/codec_scratch.py",
+  "omni/tokenizers/fsq.py",
+  "omni/tokenizers/reused_mimi.py",
+  "omni/tokenizers/rvq.py",
+  "omni/tokenizers/vq.py",
+  "omni/train/stages/codec.py",
+  "omni/train/stages/vq.py",
+]
+boundary_in = []
+boundary_out = ["ch16/vq-image", "ch16/rvq-codec"]
+references = [
+  "docs/resources.md#7-modality-components",
+  "docs/resources.md#9-unified-understanding-and-generation-image-and-video-output",
+  "docs/resources.md#8-omni-any-to-any-models-study-these-architectures",
+]
+reused_components = ["speech_codec"]
+status = "drafted"
+last_verified = "2026-12-25"
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "optional"
+
+[compute]
+full = { hardware = "rtx4090-24gb", hours = 12.0, memory_gb = 16.0, cost_usd = 4.8 }
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 2.0

@@ -1,0 +1,35 @@
+# Smoke config for Chapter 16's speech codec: trained from scratch on synthetic tone speech, on a
+# laptop CPU in about a minute:
+#   omni train codec --config chapters/ch16_tokenizers_vq_codec/configs/smoke.toml
+#   python summary.py --config configs/smoke.toml
+
+[run]
+name = "ch16-codec-smoke"
+seed = 0
+tier = "smoke"
+
+[data]
+path = "synthetic:tones"
+
+[codec]
+codebook_size = 256
+n_codebooks = 8
+dim = 64
+width = 32
+strides = [4, 4, 8, 10]
+crop_seconds = 1.28
+
+[train]
+max_steps = 500
+batch_size = 16
+
+[optim]
+lr = 0.001
+warmup_steps = 20
+
+[eval]
+every_steps = 250
+iters = 2
+
+[log]
+every_steps = 100

@@ -1,7 +1,7 @@
 # Registry of the ONLY pretrained components the default capstone may reuse (spec FR-042).
 # Every entry needs a from-scratch alternative taught in the curriculum.
-# Licenses are verified in task T185; until then they read "TO-VERIFY". The vision and audio
-# encoders were checked on 2026-12-25 (Chapters 13 and 14 pin the revisions above).
+# Licenses are verified in task T185. All three were read from their model cards on 2026-12-25;
+# Chapters 13, 14 and 16 pin the revisions below.
 
 [vision_encoder]
 name = "SigLIP2-base"
@@ -19,7 +19,7 @@ from_scratch_alternative = "ch14/audio-enc"
 
 [speech_codec]
 name = "Mimi"
-version = "TO-VERIFY"
+version = "89091b3e466e"  # Hugging Face revision; license read from its model card on 2026-12-25
 source_url = "https://huggingface.co/kyutai/mimi"
-license = "TO-VERIFY"
+license = "CC-BY-4.0"
 from_scratch_alternative = "ch16/rvq-codec"

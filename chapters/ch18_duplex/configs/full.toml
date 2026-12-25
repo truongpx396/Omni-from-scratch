@@ -1,0 +1,33 @@
+# Full run: a full-duplex model on two-channel dialogue (synthetic overlaps mixed into real spoken
+# dialogue), speaking through the reused Mimi codec, starting from Chapter 17's Thinker-Talker.
+# One 24 GB GPU, about 12 hours; publishes ch18/duplex:
+#   omni train duplex --config chapters/ch18_duplex/configs/full.toml --resume auto
+extends = "smoke.toml"
+
+[run]
+name = "ch18-full"
+tier = "custom"
+
+[talker]
+codec = "reused:speech_codec"
+n_codebooks = 8
+d_model = 512
+n_layers = 12
+n_heads = 8
+
+[train]
+max_steps = 40000
+batch_size = 16
+init_from = "artifact:ch17/thinker-talker"
+save_every = 500
+
+[optim]
+lr = 0.0003
+warmup_steps = 1000
+
+[eval]
+every_steps = 2000
+iters = 10
+
+[log]
+every_steps = 100

@@ -126,6 +126,21 @@ class TalkerConfig:
     pattern: str = "delay"  # delay | depth
     d_model: int = 512
     n_layers: int = 8
+    n_heads: int = 8
+    cond_len: int = 16  # Thinker hidden states the Talker reads, padded to this many tokens
+
+
+@dataclass
+class CodecConfig:
+    """Discrete tokenizers (Chapter 16): vector-quantized images and a neural speech codec."""
+
+    codebook_size: int = 1024
+    n_codebooks: int = 8  # residual codebooks per frame (1 for an image tokenizer)
+    dim: int = 64  # width of the vectors being quantized
+    width: int = 32  # channels of the first convolution
+    strides: list = field(default_factory=lambda: [4, 4, 8, 10])  # 16 kHz / 1280 = 12.5 Hz
+    sample_rate: int = 16000
+    crop_seconds: float = 1.28  # training clips are cut to this length
 
 
 @dataclass
@@ -224,6 +239,7 @@ class Config:
     audio: AudioConfig = field(default_factory=AudioConfig)
     video: VideoConfig = field(default_factory=VideoConfig)
     talker: TalkerConfig = field(default_factory=TalkerConfig)
+    codec: CodecConfig = field(default_factory=CodecConfig)
     imagegen: ImagegenConfig = field(default_factory=ImagegenConfig)
     train: TrainConfig = field(default_factory=TrainConfig)
     optim: OptimConfig = field(default_factory=OptimConfig)

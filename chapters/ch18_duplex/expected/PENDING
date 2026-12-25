@@ -1,0 +1,7 @@
+Full run pending. Owner: maintainers (task T128). Needs one 24 GB GPU, about 12 hours.
+1. Build two-channel dialogue data: synth_duplex overlaps mixed into openly licensed spoken
+   dialogue (both speakers on their own tracks); record the sources as dataset cards.
+2. Publish ch17/thinker-talker first (task T124): the run starts from it.
+3. omni train duplex --config chapters/ch18_duplex/configs/full.toml --resume auto
+When done: record reply accuracy, answer timing and stop timing in expected/outputs.md, save
+reference_log.jsonl, publish ch18/duplex, and log the run in dev/LOG.md.

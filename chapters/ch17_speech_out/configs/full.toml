@@ -1,0 +1,42 @@
+# Full run: a Talker for Chapter 14's speech-in model (the Thinker, frozen), speaking through the
+# reused Mimi codec. Spoken answers come from an openly licensed text-to-speech system with built-in
+# voices (data/cards/spoken-instruct-en.md). One 24 GB GPU, about 8 hours; publishes
+# ch17/thinker-talker:
+#   omni train talker --config chapters/ch17_speech_out/configs/full.toml --resume auto
+extends = "smoke.toml"
+
+[run]
+name = "ch17-full"
+tier = "custom"
+
+[model]
+vocab_size = 32768  # replaced by the tokenizer saved with train.init_from
+d_model = 640
+n_layers = 10
+n_heads = 10
+n_kv_heads = 5
+
+[talker]
+codec = "reused:speech_codec"
+n_codebooks = 8
+d_model = 512
+n_layers = 8
+n_heads = 8
+cond_len = 64
+
+[train]
+max_steps = 30000
+batch_size = 32
+init_from = "artifact:ch14/speech-in"
+save_every = 500
+
+[optim]
+lr = 0.0005
+warmup_steps = 1000
+
+[eval]
+every_steps = 2000
+iters = 20
+
+[log]
+every_steps = 100

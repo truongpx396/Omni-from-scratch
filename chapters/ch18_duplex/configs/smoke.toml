@@ -1,0 +1,30 @@
+# Smoke config for Chapter 18: a tiny full-duplex model trained on generated dialogues, on a laptop
+# CPU in about 2 minutes. Train Chapter 16's codec first (its smoke run):
+#   python summary.py --config configs/smoke.toml
+
+[run]
+name = "ch18-smoke"
+seed = 0
+tier = "smoke"
+
+[talker]  # the duplex model's speaking side
+codec = "scratch:runs/ch16-codec-smoke/checkpoints/last"  # relative to the repository root
+n_codebooks = 2
+d_model = 128
+n_layers = 3
+n_heads = 4
+
+[train]
+max_steps = 600
+batch_size = 16
+
+[optim]
+lr = 0.003
+warmup_steps = 30
+
+[eval]
+every_steps = 300
+iters = 2
+
+[log]
+every_steps = 100

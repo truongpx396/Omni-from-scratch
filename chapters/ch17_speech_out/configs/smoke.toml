@@ -1,0 +1,38 @@
+# Smoke config for Chapter 17: a Talker that speaks a frozen Thinker's answers in Chapter 16's codec
+# frames, on a laptop CPU in about a minute. Train Chapter 16's codec first (its smoke run):
+#   python summary.py --config configs/smoke.toml
+
+[run]
+name = "ch17-smoke"
+seed = 0
+tier = "smoke"
+
+[model]  # the Thinker (frozen here)
+arch = "gpt_modern"
+vocab_size = 300
+d_model = 64
+n_layers = 2
+n_heads = 4
+
+[talker]
+codec = "scratch:runs/ch16-codec-smoke/checkpoints/last"  # relative to the repository root
+n_codebooks = 4
+d_model = 128
+n_layers = 2
+n_heads = 4
+cond_len = 8
+
+[train]
+max_steps = 600
+batch_size = 32
+
+[optim]
+lr = 0.003
+warmup_steps = 30
+
+[eval]
+every_steps = 300
+iters = 2
+
+[log]
+every_steps = 100

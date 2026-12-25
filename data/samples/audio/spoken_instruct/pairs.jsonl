@@ -1,0 +1,20 @@
+{"instruction": "repeat yes left", "answer": "yes left", "voice": "builtin-tone", "instruction_audio": "00_instruction.wav", "answer_audio": "00_answer.wav"}
+{"instruction": "repeat on left", "answer": "on left", "voice": "builtin-tone", "instruction_audio": "01_instruction.wav", "answer_audio": "01_answer.wav"}
+{"instruction": "repeat go down", "answer": "go down", "voice": "builtin-tone", "instruction_audio": "02_instruction.wav", "answer_audio": "02_answer.wav"}
+{"instruction": "repeat up no", "answer": "up no", "voice": "builtin-tone", "instruction_audio": "03_instruction.wav", "answer_audio": "03_answer.wav"}
+{"instruction": "repeat stop go", "answer": "stop go", "voice": "builtin-tone", "instruction_audio": "04_instruction.wav", "answer_audio": "04_answer.wav"}
+{"instruction": "repeat no no", "answer": "no no", "voice": "builtin-tone", "instruction_audio": "05_instruction.wav", "answer_audio": "05_answer.wav"}
+{"instruction": "repeat right off stop", "answer": "right off stop", "voice": "builtin-tone", "instruction_audio": "06_instruction.wav", "answer_audio": "06_answer.wav"}
+{"instruction": "opposite of on", "answer": "off", "voice": "builtin-tone", "instruction_audio": "07_instruction.wav", "answer_audio": "07_answer.wav"}
+{"instruction": "opposite of down", "answer": "up", "voice": "builtin-tone", "instruction_audio": "08_instruction.wav", "answer_audio": "08_answer.wav"}
+{"instruction": "repeat off stop", "answer": "off stop", "voice": "builtin-tone", "instruction_audio": "09_instruction.wav", "answer_audio": "09_answer.wav"}
+{"instruction": "opposite of stop", "answer": "go", "voice": "builtin-tone", "instruction_audio": "10_instruction.wav", "answer_audio": "10_answer.wav"}
+{"instruction": "repeat on", "answer": "on", "voice": "builtin-tone", "instruction_audio": "11_instruction.wav", "answer_audio": "11_answer.wav"}
+{"instruction": "repeat yes go off", "answer": "yes go off", "voice": "builtin-tone", "instruction_audio": "12_instruction.wav", "answer_audio": "12_answer.wav"}
+{"instruction": "repeat down right", "answer": "down right", "voice": "builtin-tone", "instruction_audio": "13_instruction.wav", "answer_audio": "13_answer.wav"}
+{"instruction": "repeat down", "answer": "down", "voice": "builtin-tone", "instruction_audio": "14_instruction.wav", "answer_audio": "14_answer.wav"}
+{"instruction": "repeat down", "answer": "down", "voice": "builtin-tone", "instruction_audio": "15_instruction.wav", "answer_audio": "15_answer.wav"}
+{"instruction": "repeat stop", "answer": "stop", "voice": "builtin-tone", "instruction_audio": "16_instruction.wav", "answer_audio": "16_answer.wav"}
+{"instruction": "opposite of no", "answer": "yes", "voice": "builtin-tone", "instruction_audio": "17_instruction.wav", "answer_audio": "17_answer.wav"}
+{"instruction": "repeat off no left", "answer": "off no left", "voice": "builtin-tone", "instruction_audio": "18_instruction.wav", "answer_audio": "18_answer.wav"}
+{"instruction": "repeat no stop right", "answer": "no stop right", "voice": "builtin-tone", "instruction_audio": "19_instruction.wav", "answer_audio": "19_answer.wav"}

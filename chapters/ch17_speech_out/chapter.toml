@@ -1,0 +1,46 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch17"
+slug = "speech_out"
+title = "Speaking: streaming speech output"
+part = "IV"
+order = 17
+objectives = [
+  "Split speaking into a Thinker that answers and a Talker that speaks",
+  "Lay out multi-codebook frames with the delay pattern and undo it exactly",
+  "Train a Talker on Thinker hidden states with a built-in synthetic voice",
+  "Stream speech frame by frame and measure the time to first audio",
+  "Speak answers from the terminal, and use speech generation responsibly",
+]
+prerequisites = ["ch14", "ch16"]
+reading_minutes = 75
+exports = [
+  "omni/audio/delay_pattern.py",
+  "omni/audio/latency.py",
+  "omni/audio/streaming.py",
+  "omni/audio/talker.py",
+  "omni/data/multimodal/synth_speech.py",
+  "omni/train/stages/talker.py",
+]
+boundary_in = ["ch14/speech-in"]
+boundary_out = ["ch17/thinker-talker"]
+references = [
+  "docs/resources.md#7-modality-components",
+  "docs/resources.md#8-omni-any-to-any-models-study-these-architectures",
+  "docs/resources.md#12-serving-and-inference",
+]
+reused_components = ["speech_codec"]
+status = "drafted"
+last_verified = "2026-12-25"
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "optional"
+
+[compute]
+full = { hardware = "rtx4090-24gb", hours = 8.0, memory_gb = 20.0, cost_usd = 3.2 }
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 2.0

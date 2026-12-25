@@ -1,0 +1,9 @@
+Full runs pending. Owner: maintainers (task T118). Needs one 24 GB GPU, about 12 hours in total.
+1. Speech codec: LibriSpeech train-clean-100 as data/librispeech/train-clean-100/transcripts.jsonl
+   (format of data/samples/audio), then
+   omni train codec --config chapters/ch16_tokenizers_vq_codec/configs/full.toml --resume auto
+2. Image tokenizer: add an image-folder source to omni.tokenizers.vq (it draws synthetic scenes
+   today), then
+   omni train vq --config chapters/ch16_tokenizers_vq_codec/configs/vq_image_full.toml --resume auto
+When done: record reconstruction metrics in expected/outputs.md, save reference_log.jsonl, publish
+ch16/vq-image and ch16/rvq-codec, and log the runs in dev/LOG.md.
