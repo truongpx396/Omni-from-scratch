@@ -93,6 +93,7 @@ def make_images(count: int = 50) -> None:
 def make_video(count: int = 5) -> None:
     """Synthetic audio-video clips 0..count-1: frames (.npz), sound (.wav), annotations.jsonl."""
     import numpy as np
+
     from omni.data.multimodal.video_text import make_clip
 
     out = SAMPLES / "video"
