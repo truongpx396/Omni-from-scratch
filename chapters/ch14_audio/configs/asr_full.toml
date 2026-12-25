@@ -1,0 +1,33 @@
+# Full run: a from-scratch speech recognizer (encoder + CTC) on LibriSpeech train-clean-100.
+# One 24 GB GPU, about 4 hours; publishes ch14/audio-enc:
+#   omni train asr --config chapters/ch14_audio/configs/asr_full.toml --resume auto
+# Data: data/librispeech/train-clean-100/transcripts.jsonl in the format of data/samples/audio.
+extends = "smoke.toml"
+
+[run]
+name = "ch14-asr-full"
+tier = "custom"
+
+[data]
+path = "data/librispeech/train-clean-100/transcripts.jsonl"
+
+[audio]
+width = 384
+layers = 12
+heads = 6
+
+[train]
+max_steps = 40000
+batch_size = 32
+save_every = 500
+
+[optim]
+lr = 0.001
+warmup_steps = 1000
+
+[eval]
+every_steps = 2000
+iters = 20
+
+[log]
+every_steps = 100

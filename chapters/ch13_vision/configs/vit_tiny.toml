@@ -1,0 +1,39 @@
+# The from-scratch alternative to the reused encoder: a Vision Transformer trained with captions
+# and questions on Visual Genome, together with a small language model. One 24 GB GPU, about 6 h:
+#   python chapters/ch13_vision/summary.py --config chapters/ch13_vision/configs/vit_tiny.toml
+# Publishes ch13/vit-tiny; use it with vision.encoder = "scratch:ch13/vit-tiny".
+extends = "smoke.toml"
+
+[run]
+name = "ch13-vit-tiny"
+tier = "custom"
+
+[data]
+path = "data/visual_genome/vqa.jsonl"
+
+[model]
+vocab_size = 8192
+d_model = 384
+n_layers = 6
+n_heads = 6
+n_kv_heads = 3
+
+[vision]
+image_size = 224
+patch_size = 16
+width = 192
+layers = 6
+heads = 3
+
+[train]
+max_steps = 30000
+batch_size = 64
+save_every = 500
+
+[optim]
+lr = 0.001
+warmup_steps = 500
+
+[eval]
+every_steps = 2000
+iters = 20

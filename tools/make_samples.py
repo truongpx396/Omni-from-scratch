@@ -1,0 +1,135 @@
+"""Recreate the bundled multimodal samples in data/samples/ (maintainers only).
+
+    uv run --with soundfile python tools/make_samples.py audio   # 30 LibriSpeech clips (download)
+    uv run python tools/make_samples.py images                   # 50 synthetic shape scenes
+    uv run python tools/make_samples.py video                    # 5 synthetic audio-video clips
+
+Every sample comes from a dataset with a card in data/cards/. The whole data/samples/ folder must
+stay under 20 MB (tools/check_chapters.py checks it). Outputs are deterministic.
+"""
+
+import argparse
+import io
+import json
+import sys
+import wave
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SAMPLES = ROOT / "data" / "samples"
+LIBRISPEECH = (
+    "hf-internal-testing/librispeech_asr_dummy",
+    "clean/validation-00000-of-00001.parquet",
+)
+
+
+def write_wav(path: Path, samples, rate: int = 16000) -> None:
+    """Write mono 16-bit PCM from floats in [-1, 1] (a sequence or NumPy array)."""
+    import numpy as np
+
+    pcm = (np.clip(np.asarray(samples, dtype=np.float32), -1, 1) * 32767).astype("<i2")
+    with wave.open(str(path), "wb") as f:
+        f.setnchannels(1)
+        f.setsampwidth(2)
+        f.setframerate(rate)
+        f.writeframes(pcm.tobytes())
+
+
+def make_audio(count: int = 30) -> None:
+    """The `count` shortest LibriSpeech dev-clean clips, as 16 kHz WAV plus transcripts.jsonl."""
+    import pyarrow.parquet as pq
+    import soundfile
+    from huggingface_hub import hf_hub_download
+
+    table = pq.read_table(hf_hub_download(*LIBRISPEECH, repo_type="dataset")).to_pylist()
+    clips = []
+    for row in table:
+        audio, rate = soundfile.read(io.BytesIO(row["audio"]["bytes"]), dtype="float32")
+        assert rate == 16000, rate
+        clips.append((len(audio) / rate, row, audio))
+    clips.sort(key=lambda c: (c[0], c[1]["id"]))
+    out = SAMPLES / "audio"
+    out.mkdir(parents=True, exist_ok=True)
+    lines = []
+    for seconds, row, audio in clips[:count]:
+        name = f"{row['id']}.wav"
+        write_wav(out / name, audio)
+        lines.append(
+            {
+                "audio": name,
+                "text": row["text"].lower(),
+                "seconds": round(seconds, 2),
+                "speaker": row["speaker_id"],
+                "source": "librispeech dev-clean",
+            }
+        )
+    (out / "transcripts.jsonl").write_text("".join(json.dumps(r) + "\n" for r in lines), "utf-8")
+    print(f"wrote {len(lines)} clips, {sum(r['seconds'] for r in lines):.0f} s of speech")
+
+
+def make_images(count: int = 50) -> None:
+    """Synthetic shape scenes 0..count-1 as 64 x 64 PNG files, plus annotations.jsonl."""
+    from omni.data.multimodal.image_text import make_scene, write_png
+
+    out = SAMPLES / "images"
+    out.mkdir(parents=True, exist_ok=True)
+    lines = []
+    for seed in range(count):
+        scene = make_scene(seed)
+        write_png(out / f"{seed:03d}.png", scene["image"])
+        lines.append(
+            {
+                "image": f"{seed:03d}.png",
+                "caption": scene["caption"],
+                "qa": scene["qa"],
+                "seed": seed,
+                "source": "shapes-synthetic",
+            }
+        )
+    (out / "annotations.jsonl").write_text("".join(json.dumps(r) + "\n" for r in lines), "utf-8")
+    print(f"wrote {count} images")
+
+
+def make_video(count: int = 5) -> None:
+    """Synthetic audio-video clips 0..count-1: frames (.npz), sound (.wav), annotations.jsonl."""
+    import numpy as np
+    from omni.data.multimodal.video_text import make_clip
+
+    out = SAMPLES / "video"
+    out.mkdir(parents=True, exist_ok=True)
+    lines = []
+    for seed in range(count):
+        clip = make_clip(seed)
+        np.savez_compressed(out / f"clip_{seed}.npz", frames=clip["frames"], fps=clip["fps"])
+        write_wav(out / f"clip_{seed}.wav", clip["audio"], clip["sample_rate"])
+        lines.append(
+            {
+                "video": f"clip_{seed}.npz",
+                "audio": f"clip_{seed}.wav",
+                "qa": clip["qa"],
+                "events": clip["events"],
+                "seed": seed,
+                "source": "av-shapes-synthetic",
+            }
+        )
+    (out / "annotations.jsonl").write_text("".join(json.dumps(r) + "\n" for r in lines), "utf-8")
+    print(f"wrote {count} clips")
+
+
+def main(argv=None) -> int:
+    """Run one generator."""
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("kind", choices=["audio", "images", "video"])
+    args = parser.parse_args(argv)
+    sys.path.insert(0, str(ROOT))
+    if args.kind == "audio":
+        make_audio()
+    elif args.kind == "images":
+        make_images()
+    else:
+        make_video()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

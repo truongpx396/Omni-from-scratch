@@ -1,0 +1,8 @@
+Full runs pending. Owner: maintainers (task T110). Needs one 24 GB GPU, about 8 hours in total.
+1. Download LibriSpeech train-clean-100 (librispeech card), convert to 16 kHz WAV files plus
+   data/librispeech/train-clean-100/transcripts.jsonl in the format of data/samples/audio.
+2. Publish ch06/modern-base first (task T083): the speech-in model starts from it.
+3. omni train asr           --config chapters/ch14_audio/configs/asr_full.toml --resume auto
+   omni train speech-in-sft --config chapters/ch14_audio/configs/full.toml     --resume auto
+When done: record word error rate on dev-clean and test-clean in expected/outputs.md, save
+reference_log.jsonl, publish ch14/audio-enc and ch14/speech-in, and log the runs in dev/LOG.md.

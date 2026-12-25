@@ -1,0 +1,50 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch13"
+slug = "vision"
+title = "Vision: images as tokens"
+part = "III"
+order = 13
+objectives = [
+  "Turn images into patches and patches into vectors with a Vision Transformer",
+  "Compress visual tokens and project them into a language model's space",
+  "Expand image placeholders and train on answers only",
+  "Train a tiny vision-language model and measure its question accuracy",
+  "Reuse a pretrained encoder honestly, and align it in two training stages",
+]
+prerequisites = ["ch05", "ch06"]
+reading_minutes = 90
+exports = [
+  "omni/data/multimodal/collate.py",
+  "omni/data/multimodal/image_text.py",
+  "omni/train/stages/align.py",
+  "omni/train/stages/vlm_sft.py",
+  "omni/vision/compress.py",
+  "omni/vision/patch.py",
+  "omni/vision/projector.py",
+  "omni/vision/reused_siglip.py",
+  "omni/vision/vit.py",
+  "omni/vision/vlm.py",
+]
+boundary_in = ["ch06/modern-base"]
+boundary_out = ["ch13/vit-tiny", "ch13/vlm-tiny"]
+references = [
+  "docs/resources.md#7-modality-components",
+  "docs/resources.md#10-multimodal-datasets",
+  "docs/resources.md#8-omni-any-to-any-models-study-these-architectures",
+]
+reused_components = ["vision_encoder"]
+status = "drafted"
+last_verified = "2026-12-25"
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "required"
+
+[compute]
+full = { hardware = "rtx4090-24gb", hours = 6.0, memory_gb = 20.0, cost_usd = 2.4 }
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 2.0

@@ -5,6 +5,9 @@ Every term the curriculum uses, in plain words. The chapter in brackets is where
 **AdamW.** The standard optimizer for transformers. It adapts the step size for each weight and
 adds weight decay. [05]
 
+**Alignment stage.** Training only the projector of a multimodal model, with the encoder and the
+language model frozen, so image or sound features learn to look like words. [13]
+
 **Attention.** A layer that lets each token gather information from other tokens, weighted by how
 well they match. [03]
 
@@ -15,6 +18,9 @@ pass. [01]
 
 **bf16 (brain floating point).** A 16-bit number format with the range of normal 32-bit numbers but
 fewer digits. GPUs do its math several times faster. [08]
+
+**Binding.** Tying the right attribute to the right object, such as the color to its shape. Small
+vision models often get the parts right and the pairing wrong. [13]
 
 **Boundary artifact.** A checkpoint or dataset you can download at the start of a chapter. It lets
 you start that chapter without doing the earlier ones.
@@ -43,6 +49,10 @@ lowest. The usual rule is about 20 tokens per parameter. [09]
 **Config.** A small settings file that a run reads. Any value can be changed from the command
 line. [00]
 
+**Connectionist Temporal Classification (CTC).** A loss for sequence labels without alignments: a
+model predicts a label or a blank per frame, and every spelling that reads as the target counts.
+[14]
+
 **Cosine decay.** A learning-rate schedule that glides from the peak down to a floor along half a
 cosine wave. [05]
 
@@ -68,6 +78,9 @@ curve, and narrows it back. [04]
 
 **Floating-point operations (FLOPs).** Single multiplies or adds. Training costs about six per
 parameter per token. [04]
+
+**Frame stacking.** Joining neighboring audio vectors into one wider vector, so a model reads fewer
+sound tokens per second. The time version of pixel shuffle. [14]
 
 **Full run.** The real-size version of a chapter's training. It needs the hardware listed in the
 chapter.
@@ -97,6 +110,9 @@ value head. It shrinks the cache used while writing. [06]
 **Hook.** A small function that does nothing by default, which a later chapter can fill in to
 change training without editing it. [05]
 
+**Interleaving.** Ordering sound and picture tokens by time, in chunks, so a model reads them in the
+order they happened. [15]
+
 **Jaccard similarity.** The share of items two sets have in common: shared items divided by all
 distinct items. [07]
 
@@ -118,10 +134,16 @@ to a few experts. [06]
 **Locality-sensitive hashing (LSH).** Hashing that puts similar items in the same bucket, so only
 items in a shared bucket need comparing. [07]
 
+**Log-mel spectrogram.** Sound as a picture: loudness per mel band (rows) over time (columns), on a
+log scale. The usual input of speech models. [14]
+
 **Logits.** The raw scores a model outputs, one per possible next token. Softmax turns them into
 probabilities. [04]
 
 **Loss.** One number that says how wrong the model is. Training tries to make it smaller.
+
+**Mel scale.** A pitch scale that follows hearing: even below about 1,000 Hz, logarithmic above.
+[14]
 
 **Memory map.** Reading a file as if it were an array, without loading it all into memory. [05]
 
@@ -142,6 +164,9 @@ different patterns. [03]
 
 **Multi-layer perceptron (MLP).** Layers of neurons in a row. [01]
 
+**Multimodal rotary positions (M-RoPE).** Rotary positions with three numbers per token, time, row
+and column, so frames and sounds from the same moment share a time. [15]
+
 **Muon.** An optimizer for weight matrices. It makes the momentum update orthogonal, so every
 direction gets an equal push. [08]
 
@@ -151,6 +176,15 @@ direction gets an equal push. [08]
 
 **Packing.** Joining documents end to end and cutting the stream into full rows, so no compute is
 wasted on padding. [07]
+
+**Patch.** A small square of an image, such as 16 × 16 pixels, flattened into one row of numbers. A
+Vision Transformer reads patches like words. [13]
+
+**Pixel shuffle.** Merging each 2 × 2 block of neighboring patch vectors into one wider vector, so
+an image costs four times fewer tokens. [13]
+
+**Placeholder token.** A special token, such as `<|image|>`, that marks where media vectors go in a
+prompt. It is expanded to one slot per media token. [13]
 
 **Power law.** A curve where each 10x of the input multiplies the output by the same factor. A
 straight line on a log-log plot. [09]
@@ -163,14 +197,19 @@ one. [08]
 **Profiler.** A tool that records every operation in a few steps, with its time, so you can see what
 is slow. [08]
 
-**Query-key normalization (QK-norm).** Normalizing queries and keys before attention, which keeps
-attention scores from growing too large. [06]
+**Projector.** A small network that maps an encoder's vectors into a language model's space. [13]
 
 **Query, key and value.** The three vectors each token makes in attention: what it looks for, what
 it offers as a label, and what it hands over. [03]
 
+**Query-key normalization (QK-norm).** Normalizing queries and keys before attention, which keeps
+attention scores from growing too large. [06]
+
 **Residual connection.** Adding a layer's output to its input, so the original signal always has a
 direct path. [04]
+
+**Reused component.** A small, openly licensed pretrained part (vision encoder, audio encoder or
+speech codec) that the curriculum may use, with a from-scratch alternative. [13]
 
 **RMSNorm.** A simpler layer normalization: divide each vector by its root mean square, then scale.
 [06]
@@ -185,10 +224,16 @@ temperature, top-k and top-p are different ways to do it. [04]
 
 **Shard.** One of many fixed-size files that together hold a large dataset. [07]
 
+**Short-time Fourier transform (STFT).** The frequency content of short overlapping slices of a
+sound, one slice every few milliseconds. [14]
+
 **Smoke run.** A tiny version of a chapter's run that finishes in under 10 minutes on a laptop. It
 proves the code works, not that the model is good. [00]
 
 **Softmax.** Turning a list of scores into probabilities that are all positive and add up to 1. [03]
+
+**SpecAugment.** Hiding random time and frequency stripes of a spectrogram during training, so a
+speech model does not rely on any single one. [14]
 
 **Special token.** A token that is a signal, not text, such as end-of-text or the place of an
 image. [02]
@@ -211,6 +256,12 @@ practitioner. [00]
 
 **Unicode Transformation Format, 8-bit (UTF-8).** The common way to store text as bytes. [02]
 
+**Vision Transformer (ViT).** A transformer that reads image patches, with no causal mask and
+usually a classification token. [13]
+
+**Vision-language model (VLM).** A model that reads images and text and writes text: an encoder, a
+projector and a language model. [13]
+
 **Warmup.** Starting with a small learning rate and growing it over the first steps. [05]
 
 **Warmup-stable-decay (WSD).** A schedule that warms up, stays at the peak, then drops in the last
@@ -220,3 +271,6 @@ part of training. [05]
 generalize. [05]
 
 **Weight tying.** Using the token embedding table as the output layer too. [04]
+
+**Word error rate (WER).** The fewest word substitutions, deletions and insertions that turn a
+transcript into the reference, divided by the reference's word count. [14]

@@ -1,0 +1,43 @@
+# Smoke config for Chapter 14: speech recognition trained from scratch on synthetic tone speech, on
+# a laptop CPU in about a minute:
+#   python summary.py --config configs/smoke.toml
+# The [model] section is used by the speech-in language model (omni train speech-in-sft).
+
+[run]
+name = "ch14-smoke"
+seed = 0
+tier = "smoke"
+
+[data]
+path = "synthetic:tones"  # fresh utterances every step; 128 fixed ones are held out
+
+[model]
+arch = "gpt_modern"
+vocab_size = 300
+d_model = 128
+n_layers = 2
+n_heads = 4
+n_kv_heads = 2
+
+[audio]
+encoder = "scratch"
+window_seconds = 4.0  # every tone utterance fits; the speech-in model always sees 4 s of audio
+width = 128
+layers = 2
+heads = 4
+freeze_encoder = false
+
+[train]
+max_steps = 300
+batch_size = 32
+
+[optim]
+lr = 0.003
+warmup_steps = 20
+
+[eval]
+every_steps = 100
+iters = 4
+
+[log]
+every_steps = 100

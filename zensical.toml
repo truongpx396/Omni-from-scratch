@@ -36,6 +36,9 @@ nav = [
     { "07: Data at scale" = "chapters/ch07_data.md" },
     { "08: Efficiency on one GPU" = "chapters/ch08_efficiency.md" },
     { "09: Scaling laws and experiment design" = "chapters/ch09_scaling.md" },
+    { "13: Vision: images as tokens" = "chapters/ch13_vision.md" },
+    { "14: Audio: hearing speech" = "chapters/ch14_audio.md" },
+    { "15: Video: time and sync" = "chapters/ch15_video.md" },
   ] },
   { "Appendices" = [
     { "A: PyTorch primer" = "chapters/A_pytorch_primer.md" },

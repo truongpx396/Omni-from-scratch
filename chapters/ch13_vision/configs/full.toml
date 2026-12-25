@@ -1,0 +1,18 @@
+# Full run, stage 2 of 2 (instruction tuning): starting from the alignment run, the projector and
+# the language model learn to answer Visual Genome questions. One 24 GB GPU, about 4 hours:
+#   omni train vlm-sft --config chapters/ch13_vision/configs/full.toml --resume auto
+extends = "align.toml"
+
+[run]
+name = "ch13-full"
+
+[data]
+path = "data/visual_genome/vqa.jsonl"
+
+[train]
+max_steps = 6000
+init_from = "runs/ch13-align/checkpoints/last"
+
+[optim]
+lr = 0.0002
+warmup_steps = 200

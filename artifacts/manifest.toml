@@ -1,0 +1,73 @@
+# Boundary artifacts: checkpoints and datasets that let a learner start a chapter without running
+# the earlier ones (`omni fetch <id>`). Contract: specs/001-omni-learning-curriculum/contracts/
+# artifact-manifest.md.
+#
+# An artifact with `status = "pending"` is planned but not published yet: its reference run needs a
+# GPU (see the producing chapter's expected/PENDING). `omni fetch` explains this instead of
+# downloading. Publishing fills in `urls`, `files` (with SHA-256), `config_sha` and `data_version`.
+
+[[artifact]]
+id = "ch06/modern-base"
+kind = "checkpoint"
+produced_by = "ch06"
+description = "Modern 60M-parameter language model from Chapter 06's full run; start of Part III"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T083"
+urls = []
+files = []
+
+[[artifact]]
+id = "ch13/vit-tiny"
+kind = "checkpoint"
+produced_by = "ch13"
+description = "Vision Transformer trained from scratch (configs/vit_tiny.toml); replaces SigLIP2"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T104"
+urls = []
+files = []
+
+[[artifact]]
+id = "ch13/vlm-tiny"
+kind = "checkpoint"
+produced_by = "ch13"
+description = "Vision-language model: SigLIP2 + Chapter 06's model, aligned and tuned on Visual Genome"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T104"
+urls = []
+files = []
+
+[[artifact]]
+id = "ch14/audio-enc"
+kind = "checkpoint"
+produced_by = "ch14"
+description = "Speech encoder trained from scratch on LibriSpeech; replaces the Whisper encoder"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T110"
+urls = []
+files = []
+
+[[artifact]]
+id = "ch14/speech-in"
+kind = "checkpoint"
+produced_by = "ch14"
+description = "Speech-in language model: Whisper-base encoder + Chapter 06's model, speech to text"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T110"
+urls = []
+files = []
+
+[[artifact]]
+id = "ch15/av-tiny"
+kind = "checkpoint"
+produced_by = "ch15"
+description = "Audio-visual model that answers questions about short clips with sound"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T114"
+urls = []
+files = []

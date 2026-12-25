@@ -1,0 +1,57 @@
+# Smoke config for Chapter 15: a tiny audio-visual model trained from scratch on synthetic clips,
+# on a laptop CPU in about 4 minutes:
+#   python summary.py --config configs/smoke.toml
+
+[run]
+name = "ch15-smoke"
+seed = 0
+tier = "smoke"
+
+[data]
+path = "synthetic:av-shapes"  # fresh clips every step; 64 fixed ones and the 5 samples held out
+
+[model]
+arch = "gpt_modern"
+vocab_size = 300
+d_model = 128
+n_layers = 2
+n_heads = 4
+n_kv_heads = 2
+pos = "mrope"
+
+[vision]
+encoder = "scratch"
+image_size = 32
+patch_size = 8
+width = 48
+layers = 1
+heads = 2
+token_compress = "pixel_shuffle_2x2"
+freeze_encoder = false
+
+[audio]
+encoder = "scratch"
+width = 64
+layers = 1
+heads = 2
+window_seconds = 4.0
+freeze_encoder = false
+
+[video]
+fps = 2.0
+max_frames = 8
+
+[train]
+max_steps = 1500
+batch_size = 16
+
+[optim]
+lr = 0.003
+warmup_steps = 40
+
+[eval]
+every_steps = 500
+iters = 4
+
+[log]
+every_steps = 500

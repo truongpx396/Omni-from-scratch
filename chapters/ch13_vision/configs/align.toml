@@ -1,0 +1,45 @@
+# Full run, stage 1 of 2 (alignment): the reused SigLIP2 encoder and Chapter 06's model stay
+# frozen; the projector learns from Visual Genome captions. One 24 GB GPU, about 2 hours:
+#   omni train align --config chapters/ch13_vision/configs/align.toml --resume auto
+# Data: data/visual_genome/captions.jsonl in the annotations format of data/samples/images
+# ({"image": path, "caption": ..., "qa": [...]}, image paths relative to the file).
+
+[run]
+name = "ch13-align"
+seed = 0
+tier = "custom"
+
+[data]
+path = "data/visual_genome/captions.jsonl"
+
+[model]
+arch = "gpt_modern"
+vocab_size = 32768  # replaced by the tokenizer saved with train.init_from
+d_model = 640
+n_layers = 10
+n_heads = 10
+n_kv_heads = 5
+
+[vision]
+encoder = "reused:vision_encoder"
+image_size = 224
+token_compress = "pixel_shuffle_2x2"
+projector = "mlp2"
+freeze_encoder = true
+
+[train]
+max_steps = 3000
+batch_size = 64
+init_from = "artifact:ch06/modern-base"
+save_every = 250
+
+[optim]
+lr = 0.001
+warmup_steps = 100
+
+[eval]
+every_steps = 500
+iters = 20
+
+[log]
+every_steps = 50

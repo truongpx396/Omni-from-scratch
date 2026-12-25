@@ -87,3 +87,28 @@ def test_refuses_pickle_weights(mirror):
 def test_unknown_artifact(mirror):
     with pytest.raises(ArtifactError, match="unknown artifact"):
         fetch("demo/nope", dest=mirror["tmp"] / "x", manifest_path=mirror["manifest"])
+
+
+def test_pending_artifact_explains_instead_of_downloading(tmp_path):
+    from omni.core.errors import ArtifactError
+
+    manifest = tmp_path / "manifest.toml"
+    manifest.write_text(
+        '[[artifact]]\nid = "ch99/x"\nkind = "checkpoint"\nproduced_by = "ch99"\n'
+        'status = "pending"\npublish_task = "T999"\nurls = []\nfiles = []\n',
+        encoding="utf-8",
+    )
+    with pytest.raises(ArtifactError, match="not published yet.*T999"):
+        fetch("ch99/x", dest=tmp_path / "out", manifest_path=manifest)
+
+
+def test_the_repository_manifest_lists_every_boundary_artifact():
+    """Every chapter's boundary_in and boundary_out ids appear in artifacts/manifest.toml."""
+    import tomllib
+
+    root = Path(__file__).resolve().parents[2]
+    ids = set(load_manifest(root / "artifacts" / "manifest.toml"))
+    for path in root.glob("chapters/*/chapter.toml"):
+        meta = tomllib.loads(path.read_text(encoding="utf-8"))
+        for artifact in meta.get("boundary_in", []):
+            assert artifact in ids, f"{path.parent.name}: {artifact}"

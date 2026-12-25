@@ -1,0 +1,47 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch15"
+slug = "video"
+title = "Video: time and sync"
+part = "III"
+order = 15
+objectives = [
+  "Decode video and sample frames with their timestamps",
+  "Budget tokens for long videos before designing a model",
+  "Give tokens time-aligned rotary positions so sound and picture line up",
+  "Interleave sound and frames in time-ordered chunks",
+  "Train a tiny audio-visual model and score each kind of question",
+]
+prerequisites = ["ch13", "ch14"]
+reading_minutes = 75
+exports = [
+  "omni/data/multimodal/video_text.py",
+  "omni/nn/modern/mrope.py",
+  "omni/train/stages/av_sft.py",
+  "omni/video/avlm.py",
+  "omni/video/decode.py",
+  "omni/video/interleave.py",
+  "omni/video/sampling.py",
+]
+boundary_in = ["ch14/speech-in"]
+boundary_out = ["ch15/av-tiny"]
+references = [
+  "docs/resources.md#8-omni-any-to-any-models-study-these-architectures",
+  "docs/resources.md#7-modality-components",
+  "docs/resources.md#10-multimodal-datasets",
+]
+reused_components = ["vision_encoder", "audio_encoder"]
+status = "drafted"
+last_verified = "2026-12-25"
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "required"
+
+[compute]
+full = { hardware = "rtx4090-24gb", hours = 6.0, memory_gb = 20.0, cost_usd = 2.4 }
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 4.0
