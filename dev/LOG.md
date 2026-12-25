@@ -13,6 +13,37 @@ Use this format:
 - **Decision:** what you will do next, and why.
 ```
 
+## 2026-12-25: release R4 chapters 13–15 on a laptop CPU (quickstart V3 + V6, smoke parts)
+
+- **Question:** can each Part III chapter show real learning on a laptop, and do the reused encoders
+  match their reference implementations?
+- **Change:** first runs of chapters 13–15, Apple Silicon laptop CPU (shared with other work),
+  PyTorch 2.16.0. Bundled samples: 50 synthetic shape images, 30 LibriSpeech clips, 5 synthetic
+  audio-video clips.
+- **Result:**
+  - ch13: a vision-language model trained from scratch (ViT 64 wide, 2 layers; language model 128
+    wide) answers 77% of 213 questions on unseen images, up from 0%, in 1,500 steps (about a
+    minute). Most errors are binding errors: right shapes, swapped colors.
+  - ch13: our SigLIP2 tower equals `transformers` within 1e-5 (random weights); the real weights
+    load and give 196 × 768 features.
+  - ch14: the from-scratch log-mel filterbank equals Whisper's published one within 2e-9, and our
+    Whisper encoder equals `transformers` within 1e-5. CTC recognition of synthetic tone speech:
+    1.1% word error rate on 128 unseen utterances after 300 steps.
+  - ch14: a speech-in language model on the frozen encoder first reached a low training loss but
+    never stopped writing at answer time (word error rate above 100%). Cause: training padded each
+    batch to its longest clip, so single clips at answer time looked different. A fixed 4-second
+    window (`audio.window_seconds`, as Whisper uses 30) fixed it: 0% word error rate on unseen
+    spoken commands after 500 steps. Transcribing random letter strings stayed at chance after 500
+    steps: a tiny new model does not learn to point at one sound after another in that budget.
+  - ch15: with time-aligned rotary positions and 2-second interleaving, picture-only questions
+    reach 100%. The sound-only question varies from 50% to 100% between runs with the same
+    settings, and questions needing both senses at once reach 41–56% (chance 25%). A small shape
+    in one quadrant of the frame left every picture question at chance; drawing it large fixed
+    that.
+- **Decision:** release R4 is ready, except the GPU full runs (T104, T110, T114), which need
+  `ch06/modern-base` (T083) first. All are marked PENDING with owners, and their artifacts are
+  listed as pending in `artifacts/manifest.toml`.
+
 ## 2026-12-25: release R2 chapters 06–09 on a laptop CPU (quickstart V4 + V5)
 
 - **Question:** do chapters 06–09 meet their smoke budgets, and does the scaling prediction hit

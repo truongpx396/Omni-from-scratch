@@ -27,15 +27,18 @@ class GroupedQueryAttention(nn.Module):
         self.out = nn.Linear(d_model, d_model, bias=False)
         self.qk_norm = QKNorm(self.head_dim) if qk_norm else None
 
-    def forward(self, x, pos=0, cache=None, mask=None):
-        """x (B, T, C) -> (output, (keys, values) for the cache)."""
+    def forward(self, x, pos=0, cache=None, mask=None, rope=None):
+        """x (B, T, C) -> (output, (keys, values) for the cache). `rope`: (cos, sin) to use."""
         B, T, C = x.shape
         q = self.q(x).view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
         k = self.k(x).view(B, T, self.n_kv, self.head_dim).transpose(1, 2)
         v = self.v(x).view(B, T, self.n_kv, self.head_dim).transpose(1, 2)
         if self.qk_norm is not None:
             q, k = self.qk_norm(q, k)
-        if self.rope:
+        if rope is not None:  # angles from the caller, such as time-aligned ones (Chapter 15)
+            cos, sin = (t[:, None] if t.dim() == 3 else t for t in rope)
+            q, k = apply_rope(q, cos, sin), apply_rope(k, cos, sin)
+        elif self.rope:
             cos, sin = rope_cache(pos + T, self.head_dim, self.base, x.device)
             q, k = apply_rope(q, cos[pos:], sin[pos:]), apply_rope(k, cos[pos:], sin[pos:])
         if cache is not None:

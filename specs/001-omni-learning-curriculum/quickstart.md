@@ -52,6 +52,8 @@ uv run python chapters/ch13_vision/summary.py --config chapters/ch13_vision/conf
 ```
 
 **Expected**: the checksum is verified, and ch13 runs without any earlier chapter having been run.
+Until `ch06/modern-base` is published (task T083), `omni fetch` reports it as pending; the ch13
+smoke run does not need it (it trains its own small language model on synthetic scenes).
 
 ## V4. Efficiency is measured (US2, SC-006)
 
@@ -78,7 +80,7 @@ provided).
 ## V6. Perception and speech (US3, US4, SC-005)
 
 ```bash
-omni chat --ckpt artifact:ch14/speech-in --audio samples/question.wav     # speech in → text
+omni chat --ckpt artifact:ch14/speech-in --audio data/samples/audio/1272-141231-0013.wav  # speech in → text
 omni serve --ckpt artifact:ch17/thinker-talker --port 8000                # open http://127.0.0.1:8000
 ```
 

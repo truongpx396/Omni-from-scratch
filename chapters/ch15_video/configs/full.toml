@@ -1,0 +1,52 @@
+# Full run: an audio-visual model on real clips with sound. It starts from Chapter 14's speech-in
+# model (language model and audio connector) and adds the reused SigLIP2 encoder for frames; the
+# new video connector starts fresh. One 24 GB GPU, about 6 hours; publishes ch15/av-tiny:
+#   omni train av-sft --config chapters/ch15_video/configs/full.toml --resume auto
+# Data: data/avqa/annotations.jsonl in the format of data/samples/video. The AVQA licence is not yet
+# verified (data/cards/avqa-sub.md); until then use your own permissively licensed clips.
+extends = "smoke.toml"
+
+[run]
+name = "ch15-full"
+tier = "custom"
+
+[data]
+path = "data/avqa/annotations.jsonl"
+
+[model]
+vocab_size = 32768  # replaced by the tokenizer saved with train.init_from
+d_model = 640
+n_layers = 10
+n_heads = 10
+n_kv_heads = 5
+
+[vision]
+encoder = "reused:vision_encoder"
+image_size = 224
+freeze_encoder = true
+
+[audio]
+encoder = "reused:audio_encoder"
+window_seconds = 30.0
+freeze_encoder = true
+
+[video]
+fps = 1.0
+max_frames = 16
+
+[train]
+max_steps = 10000
+batch_size = 8
+init_from = "artifact:ch14/speech-in"
+save_every = 250
+
+[optim]
+lr = 0.0002
+warmup_steps = 300
+
+[eval]
+every_steps = 1000
+iters = 20
+
+[log]
+every_steps = 50

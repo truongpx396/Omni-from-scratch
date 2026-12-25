@@ -1,0 +1,49 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch14"
+slug = "audio"
+title = "Audio: hearing speech"
+part = "III"
+order = 14
+objectives = [
+  "Read audio and compute a log-mel spectrogram from scratch, matching Whisper",
+  "Build an audio encoder whose strided convolutions set the frame rate",
+  "Train speech recognition with CTC and measure word error rate",
+  "Reuse the Whisper encoder honestly, written in plain PyTorch",
+  "Connect an audio encoder to a language model with frame stacking",
+]
+prerequisites = ["ch06", "ch13"]
+reading_minutes = 90
+exports = [
+  "omni/audio/asr.py",
+  "omni/audio/encoder.py",
+  "omni/audio/mel.py",
+  "omni/audio/reused_whisper.py",
+  "omni/audio/speech_lm.py",
+  "omni/audio/wer.py",
+  "omni/data/multimodal/audio_text.py",
+  "omni/train/stages/asr.py",
+  "omni/train/stages/speech_in_sft.py",
+]
+boundary_in = ["ch06/modern-base"]
+boundary_out = ["ch14/audio-enc", "ch14/speech-in"]
+references = [
+  "docs/resources.md#7-modality-components",
+  "docs/resources.md#10-multimodal-datasets",
+  "docs/resources.md#8-omni-any-to-any-models-study-these-architectures",
+]
+reused_components = ["audio_encoder"]
+status = "drafted"
+last_verified = "2026-12-25"
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "required"
+
+[compute]
+full = { hardware = "rtx4090-24gb", hours = 8.0, memory_gb = 20.0, cost_usd = 3.2 }
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 2.0

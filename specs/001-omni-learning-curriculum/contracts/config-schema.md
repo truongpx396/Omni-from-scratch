@@ -36,15 +36,26 @@ moe = { enabled = false, n_experts = 8, top_k = 2 }
 vocab_size = 32768
 
 [vision]
-encoder = "reused:vision_encoder"    # or "scratch:ch13/vit-tiny"
-projector = "mlp2"
-token_compress = "pixel_shuffle_2x2"
+encoder = "reused:vision_encoder"    # or "scratch" (new, trained here), "scratch:ch13/vit-tiny"
+projector = "mlp2"                   # mlp2 | linear
+token_compress = "pixel_shuffle_2x2" # none | pixel_shuffle_2x2
 freeze_encoder = true
+image_size = 224                     # from-scratch ViT only: image_size, patch_size, width,
+patch_size = 16                      #   layers, heads (the reused encoder has its own)
+width = 192
+layers = 4
+heads = 3
 
 [audio]
-encoder = "reused:audio_encoder"     # or "scratch:ch14/audio-enc"
+encoder = "reused:audio_encoder"     # or "scratch" (new, trained here), "scratch:ch14/audio-enc"
 frame_rate_hz = 12.5
 freeze_encoder = true
+sample_rate = 16000
+window_seconds = 30.0                # pad every clip to this length; 0 = to the batch's longest
+n_mels = 80
+width = 256                          # from-scratch encoder only: width, layers, heads
+layers = 4
+heads = 4
 
 [video]
 fps = 2

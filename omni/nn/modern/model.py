@@ -85,9 +85,10 @@ class ModernBlock(nn.Module):
         else:
             self.ffn = SwiGLU(c.d_model, hidden_size(c)) if c.ffn == "swiglu" else MLP(c)
 
-    def forward(self, x, pos=0, cache=None, mask=None):
+    def forward(self, x, pos=0, cache=None, mask=None, rope=None):
         """Return (x, new cache entry, load-balance loss)."""
-        a, new_cache = self.attn(self.norm1(x), pos, cache, mask)
+        extra = {} if rope is None else {"rope": rope}  # only grouped-query attention takes angles
+        a, new_cache = self.attn(self.norm1(x), pos, cache, mask, **extra)
         x = x + a
         f = self.ffn(self.norm2(x))
         f, aux = f if isinstance(f, tuple) else (f, x.new_zeros(()))
@@ -119,10 +120,10 @@ class ModernGPT(nn.Module):
         return KVCache(self.config.n_layers)
 
 
-def forward(self, idx, targets=None, cache=None, doc_ids=None):
+def forward(self, idx, targets=None, cache=None, doc_ids=None, embeds=None, rope=None):
     """idx (B, T) -> (logits, loss). Loss includes the load-balance term for experts."""
     pos = cache.length if cache is not None else 0
-    x = self.tok_emb(idx)
+    x = self.tok_emb(idx) if embeds is None else embeds
     if self.pos_emb is not None:
         x = x + self.pos_emb(torch.arange(pos, pos + idx.shape[1], device=idx.device))
     mask = None
@@ -132,9 +133,9 @@ def forward(self, idx, targets=None, cache=None, doc_ids=None):
     for i, block in enumerate(self.blocks):
         past = cache.layers[i] if cache is not None else None
         if self.gradient_checkpointing and self.training and cache is None:
-            x, new, aux = checkpoint(block, x, pos, None, mask, use_reentrant=False)
+            x, new, aux = checkpoint(block, x, pos, None, mask, rope, use_reentrant=False)
         else:
-            x, new, aux = block(x, pos, past, mask)
+            x, new, aux = block(x, pos, past, mask, rope)
         if cache is not None:
             cache.layers[i] = new
         aux_total = aux_total + aux

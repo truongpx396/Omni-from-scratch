@@ -83,19 +83,30 @@ class ModelConfig:
 class VisionConfig:
     """Vision encoder and connector."""
 
-    encoder: str | None = None  # "reused:vision_encoder" or "scratch:ch13/vit-tiny"
+    encoder: str | None = None  # "reused:vision_encoder", "scratch" (new), "scratch:ch13/vit-tiny"
     projector: str = "mlp2"
-    token_compress: str = "none"
+    token_compress: str = "none"  # none | pixel_shuffle_2x2 (2 x 2 patches -> 1 token)
     freeze_encoder: bool = True
+    image_size: int = 224  # square images, in pixels
+    patch_size: int = 16
+    width: int = 192  # a from-scratch encoder's size (Chapter 13's ViT)
+    layers: int = 4
+    heads: int = 3
 
 
 @dataclass
 class AudioConfig:
     """Audio encoder."""
 
-    encoder: str | None = None  # "reused:audio_encoder" or "scratch:ch14/audio-enc"
+    encoder: str | None = None  # "reused:audio_encoder", "scratch" (new), "scratch:ch14/audio-enc"
     frame_rate_hz: float = 12.5
     freeze_encoder: bool = True
+    sample_rate: int = 16000
+    window_seconds: float = 0.0  # pad every clip to this length (Whisper: 30); 0: to the longest
+    n_mels: int = 80
+    width: int = 256  # a from-scratch encoder's size (Chapter 14)
+    layers: int = 4
+    heads: int = 4
 
 
 @dataclass
@@ -266,6 +277,8 @@ CHOICES = {
     ("imagegen", "head"): {"flow", "ar"},
     ("log", "backend"): {"jsonl", "wandb"},
     ("model", "pos"): {"learned", "rope", "mrope", "none"},
+    ("vision", "token_compress"): {"none", "pixel_shuffle_2x2"},
+    ("vision", "projector"): {"mlp2", "linear"},
 }
 
 REUSABLE_FIELDS = [("vision", "encoder"), ("audio", "encoder"), ("talker", "codec")]

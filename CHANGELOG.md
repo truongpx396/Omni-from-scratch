@@ -7,6 +7,39 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Part III chapters 13–15 (release R4):** 13 (vision: images as tokens), 14 (audio: hearing
+  speech) and 15 (video: time and sync), each with tests, exercises, solutions, configs, expected
+  outputs and bonus notes. Every smoke run shows real learning on a laptop:
+  - 77% held-out question accuracy for a vision-language model trained from scratch;
+  - 1.1% word error rate for speech recognition on unseen tone speech;
+  - 0% word error rate for a speech-in language model on unseen spoken commands.
+- Library modules generated from these chapters:
+  - `omni/vision/` (patches, Vision Transformer, pixel shuffle, projector, a plain-PyTorch SigLIP2
+    tower, the generic `MultimodalLM`);
+  - `omni/audio/` (STFT and log-mel from scratch, equal to Whisper's filterbank; audio encoder;
+    CTC; word error rate; a plain-PyTorch Whisper encoder; the speech-in model);
+  - `omni/video/` (decoding, frame sampling, interleaving, the audio-visual model);
+  - `omni/nn/modern/mrope.py` (time-aligned rotary positions);
+  - `omni/data/multimodal/` (image, audio and video data);
+  - stages `align`, `vlm-sft`, `asr`, `speech-in-sft` and `av-sft`.
+- `omni chat --image PATH` and `--audio PATH` for vision-language and speech-in checkpoints. Chat
+  also loads Chapter 06's models now.
+- Bundled samples, each with a dataset card:
+  - 50 synthetic shape images;
+  - 30 LibriSpeech clips;
+  - 5 synthetic audio-video clips;
+  - `tools/make_samples.py` recreates them.
+- Dataset cards for the full runs: LibriSpeech, LibriTTS-R, Visual Genome (`captions-open`),
+  FineVision and AVQA (the last two marked non-commercial until verified).
+- `artifacts/manifest.toml`, listing the boundary artifacts as pending. `omni fetch` explains a
+  pending artifact instead of returning an empty folder.
+- Chapter 06's model accepts `embeds` and `rope` inputs, so media and time-aligned positions plug in
+  without changing it.
+- Config fields: `vision.image_size`, `patch_size`, `width`, `layers`, `heads`; `audio.sample_rate`,
+  `window_seconds`, `n_mels`, `width`, `layers`, `heads`.
+- The licenses of the reused vision and audio encoders (both Apache-2.0) were verified and pinned to
+  revisions in `omni/components.toml`.
+
 - **Free cloud GPUs:** every chapter page links to Colab and Kaggle, and every generated notebook
   starts with a cell that fetches the course there (it does nothing on a learner's own machine).
   The cloud setup guide has current free-tier terms and how to keep long runs across sessions.

@@ -1,0 +1,9 @@
+Full runs pending. Owner: maintainers (task T104). Needs one 24 GB GPU, about 12 hours in total.
+1. Prepare Visual Genome (captions-open card) as data/visual_genome/{captions,vqa}.jsonl in the
+   annotations format of data/samples/images (image path, caption, qa list).
+2. Publish ch06/modern-base first (task T083): both stages start from it.
+3. omni train align   --config chapters/ch13_vision/configs/align.toml --resume auto
+   omni train vlm-sft --config chapters/ch13_vision/configs/full.toml  --resume auto
+   python chapters/ch13_vision/summary.py --config chapters/ch13_vision/configs/vit_tiny.toml
+When done: save reference_log.jsonl and the question accuracy here, publish ch13/vlm-tiny and
+ch13/vit-tiny (artifacts/manifest.toml), and log the runs in dev/LOG.md.

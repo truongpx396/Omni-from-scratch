@@ -1,0 +1,7 @@
+Full run pending. Owner: maintainers (task T114). Needs one 24 GB GPU, about 6 hours.
+1. Verify the AVQA licence (task T186, data/cards/avqa-sub.md), or choose permissively licensed
+   clips. Prepare data/avqa/annotations.jsonl in the format of data/samples/video.
+2. Publish ch14/speech-in first (task T110): the run starts from it.
+3. omni train av-sft --config chapters/ch15_video/configs/full.toml --resume auto
+When done: record accuracy per kind of question in expected/outputs.md, save reference_log.jsonl,
+publish ch15/av-tiny, and log the run in dev/LOG.md.

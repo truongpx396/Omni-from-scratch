@@ -89,6 +89,12 @@ def fetch(
     if artifact_id not in artifacts:
         raise ArtifactError(f"unknown artifact {artifact_id!r}; see artifacts/manifest.toml")
     art = artifacts[artifact_id]
+    if art.extra.get("status") == "pending" or not art.files:
+        raise ArtifactError(
+            f"{artifact_id} is not published yet: its reference run is pending (task "
+            f"{art.extra.get('publish_task', '?')}, see {art.produced_by}'s expected/PENDING). "
+            "Run that chapter's full config yourself, or use its smoke config."
+        )
     for f in art.files:
         if Path(f.name).suffix in PICKLE_SUFFIXES:
             raise ArtifactError(

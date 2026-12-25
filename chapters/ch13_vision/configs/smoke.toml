@@ -1,0 +1,45 @@
+# Smoke config for Chapter 13: a tiny vision-language model trained from scratch on synthetic
+# shapes, on a laptop CPU in about 2 minutes. Run with:
+#   python summary.py --config configs/smoke.toml
+
+[run]
+name = "ch13-smoke"
+seed = 0
+tier = "smoke"
+
+[data]
+path = "synthetic:shapes"  # fresh scenes every step; the 50 bundled ones are held out
+
+[model]
+arch = "gpt_modern"
+vocab_size = 512
+d_model = 128
+n_layers = 2
+n_heads = 4
+n_kv_heads = 2
+
+[vision]
+encoder = "scratch"  # train a Vision Transformer from scratch, together with the rest
+image_size = 64
+patch_size = 8
+width = 64
+layers = 2
+heads = 2
+token_compress = "pixel_shuffle_2x2"
+projector = "mlp2"
+freeze_encoder = false
+
+[train]
+max_steps = 1500
+batch_size = 32
+
+[optim]
+lr = 0.003
+warmup_steps = 50
+
+[eval]
+every_steps = 500
+iters = 4
+
+[log]
+every_steps = 250

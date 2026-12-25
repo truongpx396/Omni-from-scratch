@@ -6,9 +6,10 @@ audio and video, and answers in text and streaming speech.
 You start with basic Python. You finish able to design, train, evaluate and ship an efficient
 omni model. Every chapter runs on a laptop first and shows you how to scale up.
 
-> **Status:** Part 0 and Part I up to Chapter 09 are ready (chapters 00–09 except 10, appendices
-> A–D and F): you can go from zero to a modern, efficient language model, and predict how it
-> scales. Chapter 10 (many GPUs) and later parts arrive in releases (see
+> **Status:** Parts 0 and I (chapters 00–09 except 10) and Part III (chapters 13–15: vision, audio
+> and video) are ready, with appendices A–D and F. You can go from zero to a modern, efficient
+> language model that also sees, hears and follows time. Chapter 10 (many GPUs), Part II
+> (post-training) and later parts arrive in releases (see
 > [the plan](specs/001-omni-learning-curriculum/plan.md)).
 
 **New here? Start with the [learner roadmap](docs/roadmap.md):** the whole path on one page.

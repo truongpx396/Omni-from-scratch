@@ -1,0 +1,41 @@
+# Full run: a speech-in language model. The reused Whisper-base encoder stays frozen; the audio
+# connector and Chapter 06's model learn to transcribe LibriSpeech. One 24 GB GPU, about 4 hours;
+# publishes ch14/speech-in:
+#   omni train speech-in-sft --config chapters/ch14_audio/configs/full.toml --resume auto
+extends = "smoke.toml"
+
+[run]
+name = "ch14-full"
+tier = "custom"
+
+[data]
+path = "data/librispeech/train-clean-100/transcripts.jsonl"
+
+[model]
+vocab_size = 32768  # replaced by the tokenizer saved with train.init_from
+d_model = 640
+n_layers = 10
+n_heads = 10
+n_kv_heads = 5
+
+[audio]
+encoder = "reused:audio_encoder"
+freeze_encoder = true
+window_seconds = 30.0  # Whisper's window; also used by omni chat --audio
+
+[train]
+max_steps = 20000
+batch_size = 32
+init_from = "artifact:ch06/modern-base"
+save_every = 500
+
+[optim]
+lr = 0.0003
+warmup_steps = 500
+
+[eval]
+every_steps = 1000
+iters = 20
+
+[log]
+every_steps = 100
