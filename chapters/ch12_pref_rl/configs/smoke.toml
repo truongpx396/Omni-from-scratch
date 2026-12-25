@@ -1,0 +1,41 @@
+# Smoke config for Chapter 12: GRPO on made-up math problems, from the warmed-up model, on a
+# laptop CPU in about a minute. Run configs/sft_smoke.toml first.
+#   omni train grpo --config chapters/ch12_pref_rl/configs/smoke.toml
+
+[run]
+name = "ch12-grpo-smoke"
+seed = 0
+tier = "smoke"
+
+[data]
+path = "task:gsm8k-mini"  # or a GSM8K .jsonl file of {"question", "answer"}
+
+[model]
+arch = "gpt_modern"  # the shape comes from the starting model
+
+[train]
+stage = "grpo"
+init_from = "runs/ch12-sft-smoke/checkpoints/last"
+max_steps = 120
+batch_size = 16  # prompts per step, each with a group of answers
+
+[grpo]
+group_size = 8
+max_new_tokens = 16
+temperature = 1.0
+kl_coef = 0.04
+clip = 0.2
+format_weight = 0.1
+
+[optim]
+lr = 0.0001
+weight_decay = 0.0
+warmup_steps = 5
+schedule = "constant"
+
+[eval]
+every_steps = 120
+iters = 1
+
+[log]
+every_steps = 10

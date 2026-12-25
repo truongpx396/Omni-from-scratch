@@ -18,6 +18,28 @@ urls = []
 files = []
 
 [[artifact]]
+id = "ch11/sft-tiny"
+kind = "checkpoint"
+produced_by = "ch11"
+description = "Chapter 06's full model fine-tuned on SmolTalk conversations; start of Chapter 12"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T132"
+urls = []
+files = []
+
+[[artifact]]
+id = "ch12/grpo-tiny"
+kind = "checkpoint"
+produced_by = "ch12"
+description = "Chapter 11's model after GSM8K fine-tuning and GRPO (the policy alone)"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T136"
+urls = []
+files = []
+
+[[artifact]]
 id = "ch13/vit-tiny"
 kind = "checkpoint"
 produced_by = "ch13"

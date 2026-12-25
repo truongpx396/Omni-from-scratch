@@ -7,6 +7,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Part II chapters 11–12 (release R3):** 11 (instruction tuning and LoRA) and 12 (preferences
+  and reinforcement learning). Each has tests, exercises, solutions, configs, expected outputs and
+  bonus notes, and every smoke run learns on a laptop:
+  - fine-tuning lifts Chapter 06's small model from 0% to 88% on a mini instruction-following eval;
+    LoRA reaches 82% to 83% training 2% to 6% of the weights;
+  - on made-up math problems in GSM8K's format, GRPO raises accuracy from 56% to 64% (greedy) and
+    32% to 40%–45% (sampled). Plain DPO collapses (56% → 20% greedy), a pitfall the chapter shows;
+    a fine-tuning term on the chosen answers prevents it, but DPO then gains little.
+- Library modules: `omni/train/` (`chat_template`, `sft`, `lora`, `rewards`, `rollout`, `dpo`,
+  `grpo`), task modules `omni/eval/tasks/ifeval_mini.py` and `gsm8k_mini.py` (each usable as
+  training data with `data.path = "task:<name>"` and as an eval), and stages `sft`, `lora`, `dpo`
+  and `grpo`. DPO and GRPO save the trained policy alone in `checkpoints/policy`; LoRA saves the
+  merged model in `checkpoints/merged`.
+- `omni chat` wraps prompts in the chat template for fine-tuned checkpoints (stages `sft`, `lora`,
+  `dpo`, `grpo`) and stops at `<|im_end|>`.
+- Config sections `[lora]`, `[dpo]` and `[grpo]`.
+- 200 synthetic instruction conversations in `data/samples/text/sft_sample.jsonl`
+  (`tools/make_samples.py sft`), and dataset cards for them, SmolTalk (Apache-2.0) and GSM8K (MIT).
+
 - **Part IV chapters 16–18 (release R5):** 16 (discrete tokenizers: VQ, FSQ, RVQ and a speech
   codec from scratch), 17 (a Thinker–Talker that streams speech) and 18 (half-duplex turn-taking
   with barge-in, and a full-duplex model). Each has tests, exercises, solutions, configs, expected

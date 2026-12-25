@@ -1,0 +1,34 @@
+# Warm-up config for Chapter 12: teach Chapter 11's model the answer format of the math problems,
+# on a laptop CPU in about 20 seconds. It stops early on purpose, so DPO and GRPO have room to help.
+#   omni train sft --config chapters/ch12_pref_rl/configs/sft_smoke.toml
+
+[run]
+name = "ch12-sft-smoke"
+seed = 0
+tier = "smoke"
+
+[data]
+path = "task:gsm8k-mini"
+seq_len = 128
+
+[model]
+arch = "gpt_modern"  # the shape comes from the starting model
+
+[train]
+stage = "sft"
+init_from = "runs/ch11-sft-smoke/checkpoints/last"  # relative to the repository root
+max_steps = 300
+batch_size = 32
+
+[optim]
+lr = 0.001
+weight_decay = 0.0
+warmup_steps = 20
+schedule = "constant"  # a decaying rate for 600 steps solves these problems outright (96%)
+
+[eval]
+every_steps = 300
+iters = 2
+
+[log]
+every_steps = 100

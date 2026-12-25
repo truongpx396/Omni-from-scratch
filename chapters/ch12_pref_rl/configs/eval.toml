@@ -1,0 +1,13 @@
+# Evaluation config for Chapter 12: greedy accuracy on the GSM8K test set. Chapter 22's harness
+# reads it (omni eval); until then, summary.py's pass_rate does the same on made-up problems.
+#   omni eval --config chapters/ch12_pref_rl/configs/eval.toml --ckpt runs/<grpo-run>/checkpoints/policy
+
+[run]
+name = "ch12-eval"
+seed = 0
+
+[data]
+path = "data/gsm8k/test.jsonl"
+
+[eval]
+tasks = ["gsm8k-mini"]

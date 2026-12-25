@@ -1,0 +1,21 @@
+# Full config for Chapter 12's DPO stage: 5,000 on-policy pairs on GSM8K's training problems.
+# Reference hardware: one 24 GB GPU, about 2 hours.
+#   omni train dpo --config chapters/ch12_pref_rl/configs/dpo_full.toml --resume auto
+extends = "full.toml"
+
+[run]
+name = "ch12-dpo-full"
+
+[train]
+stage = "dpo"
+max_steps = 600
+batch_size = 16
+
+[dpo]
+beta = 0.1
+nll_weight = 1.0
+pairs = 5000
+samples = 4
+
+[optim]
+lr = 0.000005

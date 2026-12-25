@@ -1,0 +1,33 @@
+# Smoke config for Chapter 11: fine-tune Chapter 06's small model to follow instructions, on a
+# laptop CPU in about 20 seconds. Train Chapter 06's smoke model first (its summary.py).
+#   omni train sft --config chapters/ch11_sft_lora/configs/smoke.toml
+
+[run]
+name = "ch11-sft-smoke"
+seed = 0
+tier = "smoke"
+
+[data]
+path = "task:ifeval-mini"  # conversations made on the fly; or a .jsonl file of {"messages": [...]}
+seq_len = 128  # longest conversation, in tokens
+
+[model]
+arch = "gpt_modern"  # the shape comes from the base model
+
+[train]
+stage = "sft"
+init_from = "runs/ch06-smoke/checkpoints/last"  # relative to the repository root
+max_steps = 600
+batch_size = 32
+
+[optim]
+lr = 0.001
+weight_decay = 0.0
+warmup_steps = 20
+
+[eval]
+every_steps = 300
+iters = 4
+
+[log]
+every_steps = 100

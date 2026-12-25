@@ -155,17 +155,27 @@ def answer_media(model, tok, media, prompt, args) -> str:
     return text
 
 
-def answer(model, tok, prompt: str, args) -> str:
-    """Stream a continuation of `prompt` to stdout; return the full text."""
+CHAT_STAGES = {"sft", "lora", "dpo", "grpo"}  # fine-tuned with Chapter 11's chat template
+
+
+def answer(model, tok, prompt: str, args, chat: bool = False) -> str:
+    """Stream a continuation of `prompt` (or, with chat, a reply to it) to stdout; return it."""
     import torch
 
     from omni.nn.sampling import stream
 
-    eos = tok.special["<|eos|>"]
-    ids = torch.tensor([tok.encode(prompt) or [eos]])
-    new, shown = [], ""
-    for token in stream(model, ids, args.max_tokens, args.temperature, args.top_k, args.top_p):
-        if token == eos:
+    if chat:
+        from omni.train.chat_template import encode_chat
+
+        user = [{"role": "user", "content": prompt}]
+        ids, stop = encode_chat(tok, user, add_generation_prompt=True)[0], "<|im_end|>"
+    else:
+        ids, stop = tok.encode(prompt) or [tok.special["<|eos|>"]], "<|eos|>"
+    new, shown, stop_id = [], "", tok.special[stop]
+    for token in stream(
+        model, torch.tensor([ids]), args.max_tokens, args.temperature, args.top_k, args.top_p
+    ):
+        if token == stop_id:
             break
         new.append(token)
         text = tok.decode(new).rstrip("\ufffd")  # hold back half of a multi-byte character
@@ -199,9 +209,11 @@ def run(args) -> int:
         answer_media(model, tok, media, args.prompt, args)
         if args.prompt is not None:
             return 0
+    chat = cfg.train.stage in CHAT_STAGES
     if args.prompt is not None:
-        print(args.prompt, end="", flush=True)
-        answer(model, tok, args.prompt, args)
+        if not chat:  # a base model continues the prompt, so show it first
+            print(args.prompt, end="", flush=True)
+        answer(model, tok, args.prompt, args, chat)
         return 0
     print("Type a prompt and press Enter. An empty line quits.", file=sys.stderr)
     while True:
@@ -214,7 +226,7 @@ def run(args) -> int:
         if media:
             answer_media(model, tok, media, prompt, args)
         else:
-            answer(model, tok, prompt, args)
+            answer(model, tok, prompt, args, chat)
     return 0
 
 

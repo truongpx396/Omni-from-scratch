@@ -1,0 +1,25 @@
+# Warm-up config for Chapter 12's full run: fine-tune Chapter 11's SmolTalk model on GSM8K's worked
+# solutions. Reference hardware: one 24 GB GPU, about 30 minutes.
+#   omni train sft --config chapters/ch12_pref_rl/configs/sft_full.toml --resume auto
+extends = "full.toml"
+
+[run]
+name = "ch12-sft-full"
+
+[data]
+path = "data/gsm8k/train_chat.jsonl"  # gsm8k_mini.write_dialogues of train.jsonl
+
+[train]
+stage = "sft"
+init_from = "artifact:ch11/sft-tiny"
+max_steps = 1500
+save_every = 250
+
+[optim]
+lr = 0.00005
+schedule = "cosine"
+warmup_steps = 100
+
+[eval]
+every_steps = 500
+iters = 20

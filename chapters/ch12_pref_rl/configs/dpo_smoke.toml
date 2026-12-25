@@ -1,0 +1,28 @@
+# Smoke config for Chapter 12's DPO stage: 256 on-policy pairs from the warmed-up model, then DPO,
+# on a laptop CPU in under a minute.
+#   omni train dpo --config chapters/ch12_pref_rl/configs/dpo_smoke.toml
+extends = "smoke.toml"
+
+[run]
+name = "ch12-dpo-smoke"
+
+[train]
+stage = "dpo"
+max_steps = 150
+batch_size = 16  # pairs per step
+
+[dpo]
+beta = 0.1
+nll_weight = 1.0
+pairs = 256
+samples = 4
+
+[optim]
+lr = 0.00005
+
+[eval]
+every_steps = 150
+iters = 2
+
+[log]
+every_steps = 50

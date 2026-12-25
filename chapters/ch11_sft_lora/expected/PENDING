@@ -1,0 +1,7 @@
+Full run pending. Owner: maintainers (task T132). Needs one 24 GB GPU, about 4 hours.
+1. Publish ch06/modern-base first: the fine-tune starts from it.
+2. Download SmolTalk and write it as data/smoltalk/train.jsonl, one {"messages": [...]} per line
+   (see data/cards/smoltalk-en.md).
+3. omni train sft --config chapters/ch11_sft_lora/configs/full.toml --resume auto
+When done: record the instruction-following score before and after in expected/outputs.md, save
+reference_log.jsonl, publish ch11/sft-tiny, and log the run in dev/LOG.md.

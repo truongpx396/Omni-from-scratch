@@ -1,0 +1,18 @@
+# Full config for Chapter 11's LoRA stage: rank-32 adapters on every linear layer of the full model.
+# Reference hardware: one 24 GB GPU, about 3 hours.
+#   omni train lora --config chapters/ch11_sft_lora/configs/lora_full.toml --resume auto
+extends = "full.toml"
+
+[run]
+name = "ch11-lora-full"
+
+[train]
+stage = "lora"
+
+[lora]
+r = 32
+alpha = 64
+targets = "all-linear"
+
+[optim]
+lr = 0.0005

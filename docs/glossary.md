@@ -5,6 +5,9 @@ Every term the curriculum uses, in plain words. The chapter in brackets is where
 **AdamW.** The standard optimizer for transformers. It adapts the step size for each weight and
 adds weight decay. [05]
 
+**Advantage.** How much better an answer scored than expected; in group relative policy
+optimization, its reward minus its group's mean, divided by the group's spread. [12]
+
 **Alignment stage.** Training only the projector of a multimodal model, with the encoder and the
 language model frozen, so image or sound features learn to look like words. [13]
 
@@ -19,6 +22,9 @@ to show they follow. [18]
 
 **Barge-in.** The user speaking while the assistant talks; a good assistant stops at once and
 listens. [18]
+
+**Base model.** A pretrained model that continues text; it has not been taught to follow
+instructions or chat. [11]
 
 **Batch.** A group of examples processed together in one step. Bigger batches use more memory. [01]
 
@@ -44,6 +50,9 @@ frequent neighboring pair into a new token. [02]
 
 **Chain rule.** The rule for gradients of nested formulas: multiply the rates of change along the
 way. [01]
+
+**Chat template.** The fixed format that turns a list of messages into one token stream, with
+special tokens marking each role. [11]
 
 **Checkpoint.** A saved copy of a model's weights and training state. You can resume training from
 it or use it later. [05]
@@ -88,6 +97,9 @@ codebooks at each step while finer ones still see coarser ones. [17]
 
 **Derivative.** How much a result moves when one input is nudged a little. [01]
 
+**Direct preference optimization (DPO).** Training on pairs of a better and a worse answer, raising
+the better one relative to a frozen reference model. [12]
+
 **Document mask.** An attention mask that stops tokens from attending across document boundaries in
 a packed row. [07]
 
@@ -131,6 +143,9 @@ backward pass instead of storing them. [08]
 **Gradient clipping.** Shrinking all gradients when their total size is too large, so one bad batch
 cannot wreck training. [05]
 
+**Group relative policy optimization (GRPO).** Reinforcement learning that samples several answers
+per prompt and reinforces those that beat their group's average. [12]
+
 **Grouped-query attention (GQA).** Attention where several query heads share one key head and one
 value head. It shrinks the cache used while writing. [06]
 
@@ -147,6 +162,9 @@ change training without editing it. [05]
 **Inner monologue.** A text stream a speech model writes alongside its audio, naming the words it
 says, which helps it plan. [18]
 
+**Instruction tuning.** Supervised fine-tuning on conversations, so a base model learns to answer
+instead of continue. [11]
+
 **Interleaving.** Ordering sound and picture tokens by time, in chunks, so a model reads them in the
 order they happened. [15]
 
@@ -155,6 +173,9 @@ distinct items. [07]
 
 **Key-value cache.** The stored keys and values of earlier tokens, so writing each new token needs
 only one new step of attention. [06]
+
+**Kullback–Leibler divergence (KL).** A measure of how far one probability distribution is from
+another; post-training uses it to keep a model near its reference. [12]
 
 **Latent attention.** Attention that caches one small vector per token and rebuilds keys and values
 from it. DeepSeek calls it multi-head latent attention. [06]
@@ -178,6 +199,12 @@ log scale. The usual input of speech models. [14]
 probabilities. [04]
 
 **Loss.** One number that says how wrong the model is. Training tries to make it smaller.
+
+**Loss masking.** Setting the labels of tokens that should not be learned (such as the user's words)
+to −100, so the loss skips them. [11]
+
+**Low-rank adaptation (LoRA).** Fine-tuning a small low-rank change next to each frozen weight
+matrix instead of the matrix itself; it can be merged in afterwards. [11]
 
 **Mel scale.** A pitch scale that follows hearing: even below about 1,000 Hz, logarithmic above.
 [14]
@@ -212,6 +239,9 @@ direction gets an equal push. [08]
 
 **Neuron.** A weighted sum of inputs plus a bias, usually passed through a curve such as tanh. [01]
 
+**On-policy.** Data sampled from the model being trained, so it shows the mistakes the model
+actually makes. [12]
+
 **Optimizer.** The rule that updates the weights from the gradients. AdamW is the usual choice.
 
 **Packing.** Joining documents end to end and cutting the stream into full rows, so no compute is
@@ -226,6 +256,9 @@ an image costs four times fewer tokens. [13]
 **Placeholder token.** A special token, such as `<|image|>`, that marks where media vectors go in a
 prompt. It is expanded to one slot per media token. [13]
 
+**Policy.** In reinforcement learning, the model that chooses actions; for a language model, the one
+writing answers. [12]
+
 **Power law.** A curve where each 10x of the input multiplies the output by the same factor. A
 straight line on a log-log plot. [09]
 
@@ -239,11 +272,17 @@ is slow. [08]
 
 **Projector.** A small network that maps an encoder's vectors into a language model's space. [13]
 
+**QLoRA.** LoRA on a base model stored in 4 bits, which cuts the memory for the frozen weights about
+four times. [11]
+
 **Query, key and value.** The three vectors each token makes in attention: what it looks for, what
 it offers as a label, and what it hands over. [03]
 
 **Query-key normalization (QK-norm).** Normalizing queries and keys before attention, which keeps
 attention scores from growing too large. [06]
+
+**Reference model.** A frozen copy of the starting model, used by DPO and GRPO to measure and limit
+how far training moves. [12]
 
 **Residual connection.** Adding a layer's output to its input, so the original signal always has a
 direct path. [04]
@@ -254,8 +293,12 @@ before it missed. [16]
 **Reused component.** A small, openly licensed pretrained part (vision encoder, audio encoder or
 speech codec) that the curriculum may use, with a from-scratch alternative. [13]
 
+**Reward hacking.** A model scoring well on the reward as written while missing what was meant. [12]
+
 **RMSNorm.** A simpler layer normalization: divide each vector by its root mean square, then scale.
 [06]
+
+**Rollout.** An answer sampled from the policy during reinforcement learning. [12]
 
 **Rotary position embeddings (RoPE).** Encoding position by rotating each query and key by an angle
 that grows with the position. [06]
@@ -283,6 +326,9 @@ image. [02]
 
 **Straight-through estimator.** Passing the gradient across a step that has none, such as rounding
 or picking the nearest entry, as if it were the identity. [16]
+
+**Supervised fine-tuning (SFT).** Continuing training on examples of the wanted behavior, such as
+conversations. [11]
 
 **Sweep.** A series of runs where one setting changes and everything else stays fixed. [09]
 
@@ -316,6 +362,9 @@ than one point. The vector-quantized kind below keeps the name but uses codes. [
 
 **Vector-quantized variational autoencoder (VQ-VAE).** An autoencoder with a vector quantizer in the
 middle, so its input becomes a grid of codes. [16]
+
+**Verifiable reward.** A reward that a program computes by checking the answer, such as comparing a
+math result with the answer key. [12]
 
 **Vision Transformer (ViT).** A transformer that reads image patches, with no causal mask and
 usually a classification token. [13]

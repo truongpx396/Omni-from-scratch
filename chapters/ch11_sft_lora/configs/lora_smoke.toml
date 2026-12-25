@@ -1,0 +1,17 @@
+# Smoke config for Chapter 11's LoRA stage: same data and steps as the full fine-tune.
+#   omni train lora --config chapters/ch11_sft_lora/configs/lora_smoke.toml
+extends = "smoke.toml"
+
+[run]
+name = "ch11-lora-smoke"
+
+[train]
+stage = "lora"
+
+[lora]
+r = 8
+alpha = 16
+targets = "attention"  # attention | all-linear
+
+[optim]
+lr = 0.02  # adapters start at zero, so they like a much higher rate (0.03 diverges)

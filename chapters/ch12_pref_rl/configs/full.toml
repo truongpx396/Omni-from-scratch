@@ -1,0 +1,43 @@
+# Full config for Chapter 12: GRPO on GSM8K's training problems, from the model that
+# configs/sft_full.toml fine-tunes on GSM8K. Reference hardware: one 24 GB GPU, about 5 hours.
+# It extends nothing, so the other full configs can extend it (configs extend one level only).
+#   omni train grpo --config chapters/ch12_pref_rl/configs/full.toml --resume auto
+
+[run]
+name = "ch12-grpo-full"
+seed = 0
+
+[data]
+path = "data/gsm8k/train.jsonl"  # see data/cards/gsm8k.md
+seq_len = 1024
+
+[model]
+arch = "gpt_modern"
+
+[train]
+stage = "grpo"
+init_from = "runs/ch12-sft-full/checkpoints/last"
+max_steps = 1000
+batch_size = 32
+save_every = 50  # a stopped run loses at most 50 steps: continue with --resume auto
+
+[grpo]
+group_size = 16
+max_new_tokens = 256
+temperature = 1.0
+kl_coef = 0.04
+clip = 0.2
+format_weight = 0.1
+
+[optim]
+lr = 0.000005
+weight_decay = 0.0
+warmup_steps = 20
+schedule = "constant"
+
+[eval]
+every_steps = 100
+iters = 1
+
+[log]
+every_steps = 10

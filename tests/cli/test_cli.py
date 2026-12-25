@@ -85,7 +85,7 @@ def test_train_unknown_stage_lists_available(tmp_path, capsys):
     path.write_text("[run]\nseed = 1\n", encoding="utf-8")
     assert cli.main(["train", "warp-drive", "--config", str(path)]) == 2
     err = capsys.readouterr().err
-    assert "pretrain        available" in err and "Chapter 11" in err
+    assert "pretrain        available" in err and "Chapter 19" in err
 
 
 def test_train_bad_override_is_usage_error(tmp_path, capsys):
