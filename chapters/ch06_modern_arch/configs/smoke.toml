@@ -1,0 +1,39 @@
+# Smoke config for Chapter 06: the modern model on the 5 MB sample, under 2 minutes on a laptop.
+# Same data, steps and size as Chapter 05's smoke run, for a fair comparison.
+
+[run]
+name = "ch06-smoke"
+seed = 0
+tier = "smoke"
+
+[data]
+path = "data/samples/text/fineweb_edu_sample.txt"
+seq_len = 128
+val_fraction = 0.05
+
+[model]
+arch = "gpt_modern"
+vocab_size = 2048
+d_model = 128
+n_layers = 2
+n_heads = 4
+n_kv_heads = 2
+qk_norm = true
+ffn = "swiglu"
+norm = "rmsnorm"
+pos = "rope"
+
+[train]
+max_steps = 1000
+batch_size = 32
+
+[optim]
+lr = 0.005
+warmup_steps = 30
+
+[eval]
+every_steps = 250
+iters = 10
+
+[log]
+every_steps = 100

@@ -1,0 +1,11 @@
+# Full config for Chapter 07: clean about 4.5 GB of FineWeb-Edu text (about 1 billion tokens).
+# First download it (configs/fineweb_edu_1b.toml), then run:
+#   omni data clean --config chapters/ch07_data/configs/full.toml
+extends = "smoke.toml"
+
+[run]
+name = "ch07-full"
+tier = "custom"
+
+[data]
+path = "data/fineweb_edu/text_1b.txt"

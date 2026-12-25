@@ -1,0 +1,4 @@
+Full run pending: configs/full.toml (about 60M parameters, same data budget as Chapter 05's full run).
+Owner: maintainers (task T083). Needs one 24 GB GPU for about 3 hours:
+  omni train pretrain-modern --config chapters/ch06_modern_arch/configs/full.toml
+When done: save reference_log.jsonl and the larger ablation table here, and publish ch06/modern-base.

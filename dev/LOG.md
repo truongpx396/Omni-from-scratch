@@ -13,6 +13,28 @@ Use this format:
 - **Decision:** what you will do next, and why.
 ```
 
+## 2026-12-25: release R2 chapters 06–09 on a laptop CPU (quickstart V4 + V5)
+
+- **Question:** do chapters 06–09 meet their smoke budgets, and does the scaling prediction hit
+  its 5% target (SC-007)?
+- **Change:** first runs of the new chapters, Apple Silicon laptop CPU, PyTorch 2.16.0.
+- **Result:**
+  - ch06 smoke: loss 7.65 to 4.50 (41% drop), validation 4.66 (Chapter 05: 4.91 on the same
+    budget). KV-cache decoding matches the full forward pass and is 2.9x faster. 400-step
+    ablation: rotary positions give the largest single gain (5.79 to 5.40); latent attention
+    looked best (4.96), confirmed on a second seed, likely an initialization effect at this size.
+  - ch07: the pipeline keeps 1,011 of 1,023 sample documents and catches every planted problem
+    (2 exact copies, 1 near copy, 1 leaked question, spam, a fragment). Vectorized MinHash + LSH is
+    about 8x faster than comparing all pairs at 400 documents.
+  - ch08 CPU ladder (60 steps per rung): fused attention 1.21x, fused AdamW 1.32x, compile 1.15x
+    (no gain on a CPU), bf16 skipped (emulated, about 30x slower on this CPU). Muon: 0.77x the
+    speed but validation loss 5.44 versus 6.27 at equal steps; 4.89 versus 6.26 at 150 steps.
+  - ch09: 5-point sweep (d_model 32 to 128), fit E = 0, A = 29.25, α = 0.067. Predicted 3.561
+    for a 9.7x run (d_model 224); measured 3.570, error 0.2%. Seed spread at d_model 64: 0.09.
+- **Decision:** release R2 is ready, except Chapter 10 and the GPU runs: ch06 full (T083), the
+  ch07 1B cleaning run (T088), the ch08 GPU ladder (T094, SC-006) and the ch09 GPU sweep, each
+  marked PENDING with an owner.
+
 ## 2026-12-24: release R1 smoke runs (quickstart V1 + V2)
 
 - **Question:** do chapters 00–05 meet their smoke budgets, and does the text MVP work end to end?

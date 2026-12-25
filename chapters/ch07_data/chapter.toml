@@ -1,0 +1,48 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch07"
+slug = "data"
+title = "Data at scale"
+part = "I"
+order = 7
+objectives = [
+  "Read a dataset card and check that its license allows training",
+  "Stream documents and filter them with rules whose reasons you can read",
+  "Remove exact copies with hashes and near-copies with MinHash and LSH",
+  "Remove test questions from training data, and report every removal",
+  "Mix sources by weight, then pack documents into rows with document masks",
+]
+prerequisites = ["ch02", "ch05", "ch06"]
+reading_minutes = 75
+exports = [
+  "omni/data/pipeline/clean.py",
+  "omni/data/pipeline/decontam.py",
+  "omni/data/pipeline/dedup.py",
+  "omni/data/pipeline/download.py",
+  "omni/data/pipeline/filters.py",
+  "omni/data/pipeline/mix.py",
+  "omni/data/pipeline/pack.py",
+  "omni/data/pipeline/shards.py",
+]
+boundary_in = []
+boundary_out = ["ch07/fineweb-edu-clean-1b"]
+references = [
+  "docs/resources.md#5-tokenizers-and-pretraining-data",
+  "docs/resources.md#3-fully-open-model-recipes-weights-data-code-logs",
+  "docs/resources.md#10-multimodal-datasets",
+]
+reused_components = []
+status = "drafted"
+last_verified = "2026-12-25"
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "required"
+
+[compute]
+full = "none"  # no training; configs/full.toml is a cleaning recipe (about 32 GB RAM, a few hours)
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 1.0

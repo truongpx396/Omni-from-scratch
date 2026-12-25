@@ -467,7 +467,7 @@ from omni.tokenizers.bpe import BPETokenizer
 from omni.train.loop import train
 
 
-def run(cfg, resume=None, hooks=None):
+def run(cfg, resume=None, hooks=None, device="cpu"):
     """Tokenizer -> token shards -> GPT -> train. Returns the training summary."""
     seed_everything(cfg.run.seed)
     run_dir = make_run_dir(cfg)
@@ -481,7 +481,7 @@ def run(cfg, resume=None, hooks=None):
     cfg.model.vocab_size = tok.vocab_size  # a small text can yield fewer merges than asked for
     prepare_shards(text, tok, run_dir / "data", cfg.data.val_fraction)
     model = GPT(GPTConfig.from_config(cfg))
-    summary = train(model, TokenData(run_dir / "data"), cfg, hooks, run_dir, resume)
+    summary = train(model, TokenData(run_dir / "data"), cfg, hooks, run_dir, resume, device)
     shutil.copy(run_dir / "tokenizer.json", run_dir / "checkpoints" / "last" / "tokenizer.json")
     print(f"checkpoint: {run_dir / 'checkpoints' / 'last'}")
     return summary

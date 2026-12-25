@@ -1,0 +1,50 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch06"
+slug = "modern_arch"
+title = "Modern architecture"
+part = "I"
+order = 6
+objectives = [
+  "Add rotary positions, RMSNorm and SwiGLU, and measure each one",
+  "Shrink the writing cache with grouped-query and latent attention",
+  "Build a mixture-of-experts layer with a load-balance loss",
+  "Write text with a key-value cache and check it against a full pass",
+  "Compare model variants fairly with the same data, steps and seed",
+]
+prerequisites = ["ch04", "ch05"]
+reading_minutes = 90
+exports = [
+  "omni/nn/modern/gqa.py",
+  "omni/nn/modern/kvcache.py",
+  "omni/nn/modern/mla.py",
+  "omni/nn/modern/model.py",
+  "omni/nn/modern/moe.py",
+  "omni/nn/modern/qknorm.py",
+  "omni/nn/modern/rmsnorm.py",
+  "omni/nn/modern/rope.py",
+  "omni/nn/modern/swiglu.py",
+  "omni/train/stages/pretrain_modern.py",
+]
+boundary_in = []
+boundary_out = ["ch06/modern-base"]
+references = [
+  "docs/resources.md#1-courses-books-playbooks",
+  "docs/resources.md#3-fully-open-model-recipes-weights-data-code-logs",
+  "docs/resources.md#14-core-reading-list-in-order",
+]
+reused_components = []
+status = "drafted"
+last_verified = "2026-12-25"
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "required"
+
+[compute]
+full = { hardware = "rtx4090-24gb", hours = 3.0, memory_gb = 20.0, cost_usd = 1.2 }
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 5.0

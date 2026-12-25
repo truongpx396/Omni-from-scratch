@@ -1,0 +1,29 @@
+# Full config for Chapter 09: the same method one step up, on one 24 GB GPU (about 2 hours).
+# Five widths from 128 to 512, 20 tokens per parameter, on Chapter 07's cleaned FineWeb-Edu text:
+#   uv run python chapters/ch09_scaling/summary.py --config chapters/ch09_scaling/configs/full.toml --device cuda
+extends = "sweep.toml"
+
+[run]
+name = "ch09-full"
+
+[data]
+path = "data/fineweb_edu/text_1b.clean.txt"
+max_bytes = 400_000_000
+seq_len = 512
+val_fraction = 0.002
+
+[model]
+vocab_size = 8192
+n_layers = 6
+
+[train]
+batch_size = 32
+
+[optim]
+lr = 0.002
+warmup_steps = 200
+
+[sweep]
+widths = [128, 192, 256, 384, 512]
+tokens_per_param = 20.0
+head_dim = 64

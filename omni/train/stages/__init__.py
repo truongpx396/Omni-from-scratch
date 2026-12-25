@@ -2,7 +2,7 @@
 
 Each stage module is generated from the chapter that teaches it and exposes::
 
-    def run(config, resume=None) -> None
+    def run(config, resume=None, hooks=None, device="cpu") -> dict
 
 `omni train <stage>` finds the module by name. Hyphens in stage names map to underscores, so
 `omni train omni-pretrain` loads `omni/train/stages/omni_pretrain.py`.
@@ -16,6 +16,7 @@ from omni.core.errors import ConfigError
 # Stage -> the chapter that adds it. Used to explain what is missing before a chapter exists.
 KNOWN_STAGES = {
     "pretrain": "05",
+    "pretrain-modern": "06",
     "sft": "11",
     "lora": "11",
     "dpo": "12",
@@ -47,7 +48,7 @@ def load_stage(name: str):
     if name.replace("_", "-") in available_stages():
         module = importlib.import_module(f"{__name__}.{module_name}")
         if not hasattr(module, "run"):
-            raise ConfigError(f"stage module {module_name}.py has no run(config, resume=None)")
+            raise ConfigError(f"stage module {module_name}.py has no run(config, resume=None, ...)")
         return module
     lines = []
     for stage, chapter in sorted(KNOWN_STAGES.items(), key=lambda kv: (kv[1], kv[0])):

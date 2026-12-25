@@ -70,6 +70,7 @@ init_from = "artifact:speedrun/baseline/S3"
 name = "muon+adamw"          # adamw | muon+adamw
 lr = 3e-4
 muon_lr = 0.02
+fused = true                 # fused AdamW kernel (Chapter 08)
 weight_decay = 0.1
 schedule = "wsd"             # cosine | wsd (warmup-stable-decay)
 warmup_steps = 200
@@ -87,6 +88,12 @@ world_size = 1
 [eval]
 every_steps = 500
 tasks = ["core-mini", "vqa-mini", "wer-librispeech-mini", "avqa-mini"]
+
+[sweep]                      # scaling sweeps only (Chapter 09)
+widths = [32, 48, 64, 96, 128]
+tokens_per_param = 20.0      # tokens per non-embedding parameter
+head_dim = 16
+predict_factor = 10.0
 
 [log]
 every_steps = 10

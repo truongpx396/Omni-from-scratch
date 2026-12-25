@@ -1,0 +1,40 @@
+# Sweep config for Chapter 09: five modern models of growing width, each trained on 5 tokens per
+# parameter, on the 5 MB sample. About 1 minute for the sweep and 4 for the 10x check, on a laptop:
+#   uv run python chapters/ch09_scaling/summary.py --config chapters/ch09_scaling/configs/sweep.toml
+
+[run]
+name = "ch09-sweep"
+seed = 0
+tier = "custom"
+
+[data]
+path = "data/samples/text/fineweb_edu_sample.txt"  # relative to the repository root
+seq_len = 64
+val_fraction = 0.05
+
+[model]
+arch = "gpt_modern"
+vocab_size = 1024
+n_layers = 2
+ffn = "swiglu"
+norm = "rmsnorm"
+pos = "rope"
+
+[train]
+batch_size = 16
+
+[optim]
+lr = 0.003
+warmup_steps = 20
+
+[eval]
+iters = 100
+
+[sweep]
+widths = [32, 48, 64, 96, 128]
+tokens_per_param = 5.0  # less than the usual 20: the sample holds only about 2 million tokens
+head_dim = 16
+predict_factor = 10.0
+
+[log]
+every_steps = 100000

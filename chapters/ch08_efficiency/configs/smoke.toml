@@ -1,0 +1,36 @@
+# Smoke config for Chapter 08: the efficiency ladder on a tiny GPT, 5 steps per rung, on a laptop.
+# 5 steps only check that every rung runs; use more steps (train.max_steps=60) to compare speeds.
+
+[run]
+name = "ch08-smoke"
+seed = 0
+tier = "smoke"
+
+[data]
+path = "data/samples/text/fineweb_edu_sample.txt"  # relative to the repository root
+max_bytes = 1_000_000
+seq_len = 128
+val_fraction = 0.05
+
+[model]
+arch = "gpt_classic"
+vocab_size = 1024
+d_model = 128
+n_layers = 4
+n_heads = 4
+
+[train]
+max_steps = 5
+batch_size = 16
+
+[optim]
+lr = 0.004
+muon_lr = 0.02
+warmup_steps = 5
+
+[eval]
+every_steps = 1000
+iters = 5
+
+[log]
+every_steps = 1000

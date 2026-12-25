@@ -1,0 +1,36 @@
+# Full config for Chapter 06: about 60M parameters, on the same data budget as Chapter 05's full run.
+# Reference hardware: one 24 GB GPU, about 3 hours.
+#   omni train pretrain-modern --config chapters/ch06_modern_arch/configs/full.toml
+extends = "smoke.toml"
+
+[run]
+name = "ch06-full"
+tier = "custom"
+
+[data]
+path = "data/fineweb_edu/text.txt"
+max_bytes = 2_000_000_000
+seq_len = 512
+val_fraction = 0.001
+
+[model]
+vocab_size = 32768
+d_model = 640
+n_layers = 10
+n_heads = 10
+n_kv_heads = 5
+
+[train]
+max_steps = 18_000
+batch_size = 64
+
+[optim]
+lr = 0.0006
+warmup_steps = 500
+
+[eval]
+every_steps = 1000
+iters = 50
+
+[log]
+every_steps = 50

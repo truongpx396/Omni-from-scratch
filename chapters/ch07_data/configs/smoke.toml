@@ -1,0 +1,9 @@
+# Smoke config for Chapter 07: clean the bundled 5 MB sample, in under a minute on a laptop.
+
+[run]
+name = "ch07-smoke"
+seed = 0
+tier = "smoke"
+
+[data]
+path = "data/samples/text/fineweb_edu_sample.txt"  # relative to the repository root

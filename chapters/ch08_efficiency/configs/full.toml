@@ -1,0 +1,30 @@
+# Full config for Chapter 08: the efficiency ladder on Chapter 05's full-size model (about 36M
+# parameters), 300 steps per rung. Reference hardware: one 24 GB GPU, about 30 minutes:
+#   omni bench all --config chapters/ch08_efficiency/configs/full.toml --device cuda
+extends = "smoke.toml"
+
+[run]
+name = "ch08-full"
+tier = "custom"
+
+[data]
+max_bytes = 20_000_000
+seq_len = 512
+val_fraction = 0.01
+
+[model]
+vocab_size = 8192
+d_model = 512
+n_layers = 6
+n_heads = 8
+
+[train]
+max_steps = 300
+batch_size = 32
+
+[optim]
+lr = 0.0006
+warmup_steps = 30
+
+[eval]
+iters = 20

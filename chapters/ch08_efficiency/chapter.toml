@@ -1,0 +1,46 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch08"
+slug = "efficiency"
+title = "Efficiency on one GPU"
+part = "I"
+order = 8
+objectives = [
+  "Time training honestly and profile where the time goes",
+  "Compute model FLOPs utilization against a measured or published peak",
+  "Switch on fused attention, bf16, a fused optimizer and torch.compile, and measure each",
+  "Fit bigger runs with gradient checkpointing and accumulation, and keep the GPU fed",
+  "Train weight matrices with Muon, and compare speed-ups at equal validation loss",
+]
+prerequisites = ["ch05", "ch06"]
+reading_minutes = 90
+exports = [
+  "omni/bench/harness.py",
+  "omni/data/prefetch.py",
+  "omni/train/hooks.py",
+  "omni/train/optim/build.py",
+  "omni/train/optim/muon.py",
+  "omni/train/precision.py",
+]
+boundary_in = []
+boundary_out = []
+references = [
+  "docs/resources.md#1-courses-books-playbooks",
+  "docs/resources.md#2-minimal-from-scratch-codebases-read-every-line",
+  "docs/resources.md#4-pretraining-frameworks-scale-up",
+]
+reused_components = []
+status = "drafted"
+last_verified = "2026-12-25"
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "required"
+
+[compute]
+full = { hardware = "rtx4090-24gb", hours = 0.5, memory_gb = 16.0, cost_usd = 0.2 }
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 2.0

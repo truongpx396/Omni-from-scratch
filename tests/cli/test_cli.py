@@ -110,3 +110,58 @@ def test_train_runs_a_registered_stage(tmp_path, monkeypatch, capsys):
     path.write_text("[run]\nseed = 9\n", encoding="utf-8")
     assert cli.main(["train", "pretrain", "--config", str(path), "--resume", "ckpt"]) == 0
     assert calls == {"seed": 9, "resume": "ckpt"}
+
+
+def test_bench_single_technique_runs_baseline_and_technique(tmp_path, capsys):
+    """`omni bench fused-adamw` prints a two-row table on a tiny config."""
+    from pathlib import Path
+
+    from omni.cli import main as cli_main
+
+    smoke = Path(__file__).resolve().parents[2] / "chapters/ch08_efficiency/configs/smoke.toml"
+    code = cli_main.main(
+        [
+            "bench",
+            "fused-adamw",
+            "--config",
+            str(smoke),
+            "--steps",
+            "3",
+            "--device",
+            "cpu",
+            f"run.out_dir={tmp_path}",
+            "data.max_bytes=200000",
+            "model.vocab_size=300",
+        ]
+    )
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "| baseline |" in out and "| + fused AdamW |" in out and "1.00x" in out
+
+
+def test_train_passes_hooks_and_device_to_stages_that_accept_them():
+    from pathlib import Path
+
+    from omni.cli.train import stage_extras
+    from omni.core.config import load_config
+    from omni.train import stages
+    from omni.train.loop import TrainHooks
+
+    smoke = Path(__file__).resolve().parents[2] / "chapters/ch08_efficiency/configs/smoke.toml"
+    extras = stage_extras(stages.load_stage("pretrain"), load_config(smoke))
+    assert isinstance(extras["hooks"], TrainHooks) and extras["device"] in {"cpu", "cuda"}
+
+
+def test_plan_turns_hours_into_a_model_size(capsys):
+    from omni.cli import main as cli_main
+
+    assert cli_main.main(["plan", "--gpu", "rtx4090-24gb", "--hours", "3"]) == 0
+    out = capsys.readouterr().out
+    assert "72M parameters" in out and "1.44B tokens" in out and "$1.20" in out
+
+
+def test_plan_rejects_a_dollar_budget_on_a_free_device(capsys):
+    from omni.cli import main as cli_main
+
+    assert cli_main.main(["plan", "--gpu", "laptop-cpu", "--usd", "5"]) == 2
+    assert "no hourly price" in capsys.readouterr().err

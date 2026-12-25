@@ -32,6 +32,10 @@ nav = [
     { "03: Attention from scratch" = "chapters/ch03_attention.md" },
     { "04: A GPT model from scratch" = "chapters/ch04_gpt.md" },
     { "05: Pretraining a tiny language model" = "chapters/ch05_pretraining.md" },
+    { "06: Modern architecture" = "chapters/ch06_modern_arch.md" },
+    { "07: Data at scale" = "chapters/ch07_data.md" },
+    { "08: Efficiency on one GPU" = "chapters/ch08_efficiency.md" },
+    { "09: Scaling laws and experiment design" = "chapters/ch09_scaling.md" },
   ] },
   { "Appendices" = [
     { "A: PyTorch primer" = "chapters/A_pytorch_primer.md" },
