@@ -119,10 +119,24 @@ def make_video(count: int = 5) -> None:
     print(f"wrote {count} clips")
 
 
+def make_sft(count: int = 200) -> None:
+    """Instruction conversations from Chapter 11's task, one JSON object per line."""
+    import json
+    import random
+
+    from omni.eval.tasks.ifeval_mini import make_dialogue
+
+    rng, path = random.Random(0), SAMPLES / "text" / "sft_sample.jsonl"
+    with open(path, "w", encoding="utf-8") as f:
+        for _ in range(count):
+            f.write(json.dumps({"messages": make_dialogue(rng)}) + "\n")
+    print(f"wrote {count} conversations to {path}")
+
+
 def main(argv=None) -> int:
     """Run one generator."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("kind", choices=["audio", "images", "video", "spoken", "duplex"])
+    parser.add_argument("kind", choices=["audio", "images", "video", "spoken", "duplex", "sft"])
     args = parser.parse_args(argv)
     sys.path.insert(0, str(ROOT))
     if args.kind == "audio":
@@ -133,6 +147,8 @@ def main(argv=None) -> int:
         from omni.data.multimodal.synth_duplex import write_dialogues
 
         print(f"wrote {len(write_dialogues(SAMPLES / 'audio' / 'duplex', 5))} dialogues")
+    elif args.kind == "sft":
+        make_sft()
     elif args.kind == "spoken":
         from omni.data.multimodal.synth_speech import write_pairs
 

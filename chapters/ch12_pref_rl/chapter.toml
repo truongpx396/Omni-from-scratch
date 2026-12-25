@@ -1,0 +1,47 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch12"
+slug = "pref_rl"
+title = "Preferences and reinforcement learning"
+part = "II"
+order = 12
+objectives = [
+  "Score answers with a checker that reads the final answer, and test rewards for loopholes",
+  "Sample groups of answers fast with a key-value cache rollout engine",
+  "Train with DPO on on-policy pairs, and avoid pushing the chosen answers down",
+  "Train with GRPO: group advantages, a clipped policy gradient and a KL penalty",
+  "Measure the accuracy gain of each method on held-out math problems",
+]
+prerequisites = ["ch06", "ch11"]
+reading_minutes = 90
+exports = [
+  "omni/eval/tasks/gsm8k_mini.py",
+  "omni/train/dpo.py",
+  "omni/train/grpo.py",
+  "omni/train/rewards.py",
+  "omni/train/rollout.py",
+  "omni/train/stages/dpo.py",
+  "omni/train/stages/grpo.py",
+]
+boundary_in = ["ch11/sft-tiny"]
+boundary_out = ["ch12/grpo-tiny"]
+references = [
+  "docs/resources.md#6-fine-tuning-and-post-training-sft-dpo-rl",
+  "docs/resources.md#3-fully-open-model-recipes-weights-data-code-logs",
+  "docs/resources.md#11-evaluation",
+]
+reused_components = []
+status = "drafted"
+last_verified = "2026-12-25"
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "required"
+
+[compute]
+full = { hardware = "rtx4090-24gb", hours = 6.0, memory_gb = 22.0, cost_usd = 2.4 }
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 5.0

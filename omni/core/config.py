@@ -155,6 +155,38 @@ class ImagegenConfig:
 
 
 @dataclass
+class LoraConfig:
+    """Low-rank adapters (Chapter 11)."""
+
+    r: int = 8
+    alpha: float = 16.0
+    targets: str = "attention"  # attention | all-linear
+    dropout: float = 0.0
+
+
+@dataclass
+class DPOConfig:
+    """Direct preference optimization (Chapter 12)."""
+
+    beta: float = 0.1
+    nll_weight: float = 1.0  # fine-tuning loss on the chosen answers, so they do not fall too
+    pairs: int = 256  # on-policy pairs to sample before training
+    samples: int = 4  # answers sampled per problem when building pairs
+
+
+@dataclass
+class GRPOConfig:
+    """Group relative policy optimization (Chapter 12); train.batch_size is prompts per step."""
+
+    group_size: int = 8
+    max_new_tokens: int = 16
+    temperature: float = 1.0
+    kl_coef: float = 0.04
+    clip: float = 0.2
+    format_weight: float = 0.1  # reward bonus for ending with '#### <number>'
+
+
+@dataclass
 class TrainConfig:
     """What to train and for how long."""
 
@@ -241,6 +273,9 @@ class Config:
     talker: TalkerConfig = field(default_factory=TalkerConfig)
     codec: CodecConfig = field(default_factory=CodecConfig)
     imagegen: ImagegenConfig = field(default_factory=ImagegenConfig)
+    lora: LoraConfig = field(default_factory=LoraConfig)
+    dpo: DPOConfig = field(default_factory=DPOConfig)
+    grpo: GRPOConfig = field(default_factory=GRPOConfig)
     train: TrainConfig = field(default_factory=TrainConfig)
     optim: OptimConfig = field(default_factory=OptimConfig)
     precision: PrecisionConfig = field(default_factory=PrecisionConfig)
@@ -291,6 +326,7 @@ CHOICES = {
     ("optim", "schedule"): {"cosine", "wsd", "constant"},
     ("talker", "pattern"): {"delay", "depth"},
     ("imagegen", "head"): {"flow", "ar"},
+    ("lora", "targets"): {"attention", "all-linear"},
     ("log", "backend"): {"jsonl", "wandb"},
     ("model", "pos"): {"learned", "rope", "mrope", "none"},
     ("vision", "token_compress"): {"none", "pixel_shuffle_2x2"},

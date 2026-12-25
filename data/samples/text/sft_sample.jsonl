@@ -1,0 +1,200 @@
+{"messages": [{"role": "user", "content": "Put the word dog in quotes."}, {"role": "assistant", "content": "\"dog\""}]}
+{"messages": [{"role": "user", "content": "Reverse these words: shoe road bird"}, {"role": "assistant", "content": "bird road shoe"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Write the word rock in capital letters."}, {"role": "assistant", "content": "ROCK"}, {"role": "user", "content": "What is the first word of: book door tree?"}, {"role": "assistant", "content": "book"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Reverse these words: shoe lamp tree"}, {"role": "assistant", "content": "tree lamp shoe"}]}
+{"messages": [{"role": "user", "content": "Say lamp four times."}, {"role": "assistant", "content": "lamp lamp lamp lamp"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "What is the first word of: cat sun star?"}, {"role": "assistant", "content": "cat"}]}
+{"messages": [{"role": "user", "content": "Write the word rock in capital letters."}, {"role": "assistant", "content": "ROCK"}]}
+{"messages": [{"role": "user", "content": "Write the word bird in capital letters."}, {"role": "assistant", "content": "BIRD"}]}
+{"messages": [{"role": "user", "content": "What is the first word of: cake sun king?"}, {"role": "assistant", "content": "cake"}, {"role": "user", "content": "What is the first word of: shoe tree door?"}, {"role": "assistant", "content": "shoe"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Reverse these words: lamp bird rock"}, {"role": "assistant", "content": "rock bird lamp"}, {"role": "user", "content": "Reverse these words: cake sun star"}, {"role": "assistant", "content": "star sun cake"}]}
+{"messages": [{"role": "user", "content": "Say fish three times."}, {"role": "assistant", "content": "fish fish fish"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Say book four times."}, {"role": "assistant", "content": "book book book book"}]}
+{"messages": [{"role": "user", "content": "Put the word hat in quotes."}, {"role": "assistant", "content": "\"hat\""}]}
+{"messages": [{"role": "user", "content": "What is the first word of: moon king rain?"}, {"role": "assistant", "content": "moon"}]}
+{"messages": [{"role": "user", "content": "What is the last word of: road sun ship?"}, {"role": "assistant", "content": "ship"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Reverse these words: bird milk cat"}, {"role": "assistant", "content": "cat milk bird"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Reverse these words: fish ship moon"}, {"role": "assistant", "content": "moon ship fish"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "What is the last word of: milk dog lamp?"}, {"role": "assistant", "content": "lamp"}, {"role": "user", "content": "What is the last word of: sun cat tree?"}, {"role": "assistant", "content": "tree"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Write the word star in capital letters."}, {"role": "assistant", "content": "STAR"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Say tree four times."}, {"role": "assistant", "content": "tree tree tree tree"}, {"role": "user", "content": "Write the word cat in capital letters."}, {"role": "assistant", "content": "CAT"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Say sun three times."}, {"role": "assistant", "content": "sun sun sun"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Write the word rock in capital letters."}, {"role": "assistant", "content": "ROCK"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Put the word king in quotes."}, {"role": "assistant", "content": "\"king\""}]}
+{"messages": [{"role": "user", "content": "Say ship two times."}, {"role": "assistant", "content": "ship ship"}, {"role": "user", "content": "What is the first word of: cake fish cat?"}, {"role": "assistant", "content": "cake"}]}
+{"messages": [{"role": "user", "content": "What is the first word of: door road star?"}, {"role": "assistant", "content": "door"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Write the word cake in capital letters."}, {"role": "assistant", "content": "CAKE"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Say shoe four times."}, {"role": "assistant", "content": "shoe shoe shoe shoe"}]}
+{"messages": [{"role": "user", "content": "What is the last word of: rock book door?"}, {"role": "assistant", "content": "door"}]}
+{"messages": [{"role": "user", "content": "Write the word cat in capital letters."}, {"role": "assistant", "content": "CAT"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Put the word king in quotes."}, {"role": "assistant", "content": "\"king\""}]}
+{"messages": [{"role": "user", "content": "What is the last word of: dog fish cake?"}, {"role": "assistant", "content": "cake"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "What is the first word of: shoe lamp cat?"}, {"role": "assistant", "content": "shoe"}, {"role": "user", "content": "Put the word ship in quotes."}, {"role": "assistant", "content": "\"ship\""}]}
+{"messages": [{"role": "user", "content": "Put the word bird in quotes."}, {"role": "assistant", "content": "\"bird\""}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "What is the last word of: moon ship cat?"}, {"role": "assistant", "content": "cat"}, {"role": "user", "content": "Write the word cat in capital letters."}, {"role": "assistant", "content": "CAT"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Reverse these words: rain fish tree"}, {"role": "assistant", "content": "tree fish rain"}]}
+{"messages": [{"role": "user", "content": "Write the word cat in capital letters."}, {"role": "assistant", "content": "CAT"}]}
+{"messages": [{"role": "user", "content": "What is the first word of: road tree book?"}, {"role": "assistant", "content": "road"}, {"role": "user", "content": "Write the word dog in capital letters."}, {"role": "assistant", "content": "DOG"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Reverse these words: king dog shoe"}, {"role": "assistant", "content": "shoe dog king"}]}
+{"messages": [{"role": "user", "content": "Put the word road in quotes."}, {"role": "assistant", "content": "\"road\""}]}
+{"messages": [{"role": "user", "content": "Say book three times."}, {"role": "assistant", "content": "book book book"}]}
+{"messages": [{"role": "user", "content": "Reverse these words: rock dog king"}, {"role": "assistant", "content": "king dog rock"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Reverse these words: road star lamp"}, {"role": "assistant", "content": "lamp star road"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Say dog four times."}, {"role": "assistant", "content": "dog dog dog dog"}]}
+{"messages": [{"role": "user", "content": "Reverse these words: door moon tree"}, {"role": "assistant", "content": "tree moon door"}]}
+{"messages": [{"role": "user", "content": "Reverse these words: ship tree shoe"}, {"role": "assistant", "content": "shoe tree ship"}]}
+{"messages": [{"role": "user", "content": "Reverse these words: ship book fish"}, {"role": "assistant", "content": "fish book ship"}]}
+{"messages": [{"role": "user", "content": "What is the last word of: sun rock king?"}, {"role": "assistant", "content": "king"}]}
+{"messages": [{"role": "user", "content": "Write the word tree in capital letters."}, {"role": "assistant", "content": "TREE"}, {"role": "user", "content": "Reverse these words: cake shoe bird"}, {"role": "assistant", "content": "bird shoe cake"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Reverse these words: king fish moon"}, {"role": "assistant", "content": "moon fish king"}]}
+{"messages": [{"role": "user", "content": "What is the last word of: cat hat cake?"}, {"role": "assistant", "content": "cake"}, {"role": "user", "content": "Say tree three times."}, {"role": "assistant", "content": "tree tree tree"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Say rock two times."}, {"role": "assistant", "content": "rock rock"}, {"role": "user", "content": "Put the word star in quotes."}, {"role": "assistant", "content": "\"star\""}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Put the word book in quotes."}, {"role": "assistant", "content": "\"book\""}]}
+{"messages": [{"role": "user", "content": "Put the word ship in quotes."}, {"role": "assistant", "content": "\"ship\""}]}
+{"messages": [{"role": "user", "content": "What is the first word of: milk cat ship?"}, {"role": "assistant", "content": "milk"}]}
+{"messages": [{"role": "user", "content": "Reverse these words: dog hat book"}, {"role": "assistant", "content": "book hat dog"}]}
+{"messages": [{"role": "user", "content": "Put the word king in quotes."}, {"role": "assistant", "content": "\"king\""}, {"role": "user", "content": "Write the word hat in capital letters."}, {"role": "assistant", "content": "HAT"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Put the word ship in quotes."}, {"role": "assistant", "content": "\"ship\""}]}
+{"messages": [{"role": "user", "content": "Put the word hat in quotes."}, {"role": "assistant", "content": "\"hat\""}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "What is the first word of: rock sun moon?"}, {"role": "assistant", "content": "rock"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Put the word shoe in quotes."}, {"role": "assistant", "content": "\"shoe\""}]}
+{"messages": [{"role": "user", "content": "Say door three times."}, {"role": "assistant", "content": "door door door"}, {"role": "user", "content": "Write the word shoe in capital letters."}, {"role": "assistant", "content": "SHOE"}]}
+{"messages": [{"role": "user", "content": "Say book four times."}, {"role": "assistant", "content": "book book book book"}]}
+{"messages": [{"role": "user", "content": "Write the word shoe in capital letters."}, {"role": "assistant", "content": "SHOE"}, {"role": "user", "content": "What is the first word of: sun book road?"}, {"role": "assistant", "content": "sun"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Put the word dog in quotes."}, {"role": "assistant", "content": "\"dog\""}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Say ship four times."}, {"role": "assistant", "content": "ship ship ship ship"}]}
+{"messages": [{"role": "user", "content": "Put the word tree in quotes."}, {"role": "assistant", "content": "\"tree\""}]}
+{"messages": [{"role": "user", "content": "Write the word rock in capital letters."}, {"role": "assistant", "content": "ROCK"}]}
+{"messages": [{"role": "user", "content": "What is the last word of: tree hat bird?"}, {"role": "assistant", "content": "bird"}]}
+{"messages": [{"role": "user", "content": "Say cake two times."}, {"role": "assistant", "content": "cake cake"}]}
+{"messages": [{"role": "user", "content": "Reverse these words: cat hat bird"}, {"role": "assistant", "content": "bird hat cat"}, {"role": "user", "content": "Write the word hat in capital letters."}, {"role": "assistant", "content": "HAT"}]}
+{"messages": [{"role": "user", "content": "Put the word king in quotes."}, {"role": "assistant", "content": "\"king\""}, {"role": "user", "content": "Put the word sun in quotes."}, {"role": "assistant", "content": "\"sun\""}]}
+{"messages": [{"role": "user", "content": "Put the word moon in quotes."}, {"role": "assistant", "content": "\"moon\""}, {"role": "user", "content": "Reverse these words: rain sun road"}, {"role": "assistant", "content": "road sun rain"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Reverse these words: road fish cat"}, {"role": "assistant", "content": "cat fish road"}]}
+{"messages": [{"role": "user", "content": "Say bird four times."}, {"role": "assistant", "content": "bird bird bird bird"}, {"role": "user", "content": "What is the last word of: tree cat door?"}, {"role": "assistant", "content": "door"}]}
+{"messages": [{"role": "user", "content": "Say book two times."}, {"role": "assistant", "content": "book book"}]}
+{"messages": [{"role": "user", "content": "Reverse these words: book cat bird"}, {"role": "assistant", "content": "bird cat book"}]}
+{"messages": [{"role": "user", "content": "Reverse these words: lamp ship fish"}, {"role": "assistant", "content": "fish ship lamp"}]}
+{"messages": [{"role": "user", "content": "What is the first word of: door fish star?"}, {"role": "assistant", "content": "door"}, {"role": "user", "content": "Say milk two times."}, {"role": "assistant", "content": "milk milk"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Reverse these words: moon dog book"}, {"role": "assistant", "content": "book dog moon"}, {"role": "user", "content": "Write the word star in capital letters."}, {"role": "assistant", "content": "STAR"}]}
+{"messages": [{"role": "user", "content": "What is the last word of: book king moon?"}, {"role": "assistant", "content": "moon"}]}
+{"messages": [{"role": "user", "content": "Put the word road in quotes."}, {"role": "assistant", "content": "\"road\""}, {"role": "user", "content": "Put the word cat in quotes."}, {"role": "assistant", "content": "\"cat\""}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Put the word sun in quotes."}, {"role": "assistant", "content": "\"sun\""}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Say cake three times."}, {"role": "assistant", "content": "cake cake cake"}]}
+{"messages": [{"role": "user", "content": "Put the word ship in quotes."}, {"role": "assistant", "content": "\"ship\""}]}
+{"messages": [{"role": "user", "content": "Put the word bird in quotes."}, {"role": "assistant", "content": "\"bird\""}]}
+{"messages": [{"role": "user", "content": "Say door four times."}, {"role": "assistant", "content": "door door door door"}]}
+{"messages": [{"role": "user", "content": "Put the word sun in quotes."}, {"role": "assistant", "content": "\"sun\""}]}
+{"messages": [{"role": "user", "content": "Write the word tree in capital letters."}, {"role": "assistant", "content": "TREE"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "What is the first word of: star cake tree?"}, {"role": "assistant", "content": "star"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "What is the last word of: bird sun dog?"}, {"role": "assistant", "content": "dog"}]}
+{"messages": [{"role": "user", "content": "Reverse these words: tree hat milk"}, {"role": "assistant", "content": "milk hat tree"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Reverse these words: hat book rock"}, {"role": "assistant", "content": "rock book hat"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "What is the last word of: lamp star rain?"}, {"role": "assistant", "content": "rain"}, {"role": "user", "content": "Put the word road in quotes."}, {"role": "assistant", "content": "\"road\""}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Put the word king in quotes."}, {"role": "assistant", "content": "\"king\""}, {"role": "user", "content": "What is the last word of: door road shoe?"}, {"role": "assistant", "content": "shoe"}]}
+{"messages": [{"role": "user", "content": "What is the last word of: hat ship shoe?"}, {"role": "assistant", "content": "shoe"}]}
+{"messages": [{"role": "user", "content": "Say shoe two times."}, {"role": "assistant", "content": "shoe shoe"}]}
+{"messages": [{"role": "user", "content": "Write the word hat in capital letters."}, {"role": "assistant", "content": "HAT"}]}
+{"messages": [{"role": "user", "content": "Put the word cat in quotes."}, {"role": "assistant", "content": "\"cat\""}]}
+{"messages": [{"role": "user", "content": "What is the last word of: door milk book?"}, {"role": "assistant", "content": "book"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Put the word ship in quotes."}, {"role": "assistant", "content": "\"ship\""}, {"role": "user", "content": "Put the word moon in quotes."}, {"role": "assistant", "content": "\"moon\""}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Say fish three times."}, {"role": "assistant", "content": "fish fish fish"}]}
+{"messages": [{"role": "user", "content": "What is the last word of: milk bird cake?"}, {"role": "assistant", "content": "cake"}]}
+{"messages": [{"role": "user", "content": "Put the word dog in quotes."}, {"role": "assistant", "content": "\"dog\""}, {"role": "user", "content": "Reverse these words: dog fish milk"}, {"role": "assistant", "content": "milk fish dog"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "What is the first word of: door road moon?"}, {"role": "assistant", "content": "door"}, {"role": "user", "content": "Write the word hat in capital letters."}, {"role": "assistant", "content": "HAT"}]}
+{"messages": [{"role": "user", "content": "Put the word bird in quotes."}, {"role": "assistant", "content": "\"bird\""}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Write the word door in capital letters."}, {"role": "assistant", "content": "DOOR"}, {"role": "user", "content": "Put the word milk in quotes."}, {"role": "assistant", "content": "\"milk\""}]}
+{"messages": [{"role": "user", "content": "Write the word rock in capital letters."}, {"role": "assistant", "content": "ROCK"}]}
+{"messages": [{"role": "user", "content": "Reverse these words: cat hat dog"}, {"role": "assistant", "content": "dog hat cat"}]}
+{"messages": [{"role": "user", "content": "What is the first word of: road bird king?"}, {"role": "assistant", "content": "road"}]}
+{"messages": [{"role": "user", "content": "Reverse these words: hat star rain"}, {"role": "assistant", "content": "rain star hat"}]}
+{"messages": [{"role": "user", "content": "Write the word door in capital letters."}, {"role": "assistant", "content": "DOOR"}]}
+{"messages": [{"role": "user", "content": "Write the word moon in capital letters."}, {"role": "assistant", "content": "MOON"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Write the word book in capital letters."}, {"role": "assistant", "content": "BOOK"}, {"role": "user", "content": "What is the first word of: sun moon lamp?"}, {"role": "assistant", "content": "sun"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Put the word milk in quotes."}, {"role": "assistant", "content": "\"milk\""}, {"role": "user", "content": "Reverse these words: moon tree lamp"}, {"role": "assistant", "content": "lamp tree moon"}]}
+{"messages": [{"role": "user", "content": "What is the last word of: door cake hat?"}, {"role": "assistant", "content": "hat"}]}
+{"messages": [{"role": "user", "content": "Reverse these words: milk cat tree"}, {"role": "assistant", "content": "tree cat milk"}]}
+{"messages": [{"role": "user", "content": "What is the last word of: moon milk bird?"}, {"role": "assistant", "content": "bird"}, {"role": "user", "content": "What is the last word of: cat lamp hat?"}, {"role": "assistant", "content": "hat"}]}
+{"messages": [{"role": "user", "content": "What is the last word of: rain tree road?"}, {"role": "assistant", "content": "road"}, {"role": "user", "content": "What is the last word of: lamp door milk?"}, {"role": "assistant", "content": "milk"}]}
+{"messages": [{"role": "user", "content": "What is the first word of: door ship milk?"}, {"role": "assistant", "content": "door"}]}
+{"messages": [{"role": "user", "content": "Say book four times."}, {"role": "assistant", "content": "book book book book"}]}
+{"messages": [{"role": "user", "content": "Write the word book in capital letters."}, {"role": "assistant", "content": "BOOK"}]}
+{"messages": [{"role": "user", "content": "Say shoe two times."}, {"role": "assistant", "content": "shoe shoe"}, {"role": "user", "content": "What is the last word of: book milk star?"}, {"role": "assistant", "content": "star"}]}
+{"messages": [{"role": "user", "content": "Put the word tree in quotes."}, {"role": "assistant", "content": "\"tree\""}, {"role": "user", "content": "Reverse these words: shoe cake door"}, {"role": "assistant", "content": "door cake shoe"}]}
+{"messages": [{"role": "user", "content": "Say shoe three times."}, {"role": "assistant", "content": "shoe shoe shoe"}]}
+{"messages": [{"role": "user", "content": "Say rock three times."}, {"role": "assistant", "content": "rock rock rock"}, {"role": "user", "content": "Reverse these words: star dog bird"}, {"role": "assistant", "content": "bird dog star"}]}
+{"messages": [{"role": "user", "content": "Say ship three times."}, {"role": "assistant", "content": "ship ship ship"}]}
+{"messages": [{"role": "user", "content": "Write the word road in capital letters."}, {"role": "assistant", "content": "ROAD"}, {"role": "user", "content": "What is the last word of: book road cat?"}, {"role": "assistant", "content": "cat"}]}
+{"messages": [{"role": "user", "content": "Write the word cat in capital letters."}, {"role": "assistant", "content": "CAT"}, {"role": "user", "content": "Write the word road in capital letters."}, {"role": "assistant", "content": "ROAD"}]}
+{"messages": [{"role": "user", "content": "Reverse these words: fish ship moon"}, {"role": "assistant", "content": "moon ship fish"}, {"role": "user", "content": "Write the word moon in capital letters."}, {"role": "assistant", "content": "MOON"}]}
+{"messages": [{"role": "user", "content": "What is the last word of: cake dog tree?"}, {"role": "assistant", "content": "tree"}]}
+{"messages": [{"role": "user", "content": "What is the first word of: book hat rock?"}, {"role": "assistant", "content": "book"}, {"role": "user", "content": "Reverse these words: milk fish rock"}, {"role": "assistant", "content": "rock fish milk"}]}
+{"messages": [{"role": "user", "content": "What is the last word of: lamp fish sun?"}, {"role": "assistant", "content": "sun"}]}
+{"messages": [{"role": "user", "content": "What is the first word of: cake book dog?"}, {"role": "assistant", "content": "cake"}]}
+{"messages": [{"role": "user", "content": "Put the word cat in quotes."}, {"role": "assistant", "content": "\"cat\""}]}
+{"messages": [{"role": "user", "content": "Put the word milk in quotes."}, {"role": "assistant", "content": "\"milk\""}]}
+{"messages": [{"role": "user", "content": "Reverse these words: shoe star cat"}, {"role": "assistant", "content": "cat star shoe"}]}
+{"messages": [{"role": "user", "content": "Put the word dog in quotes."}, {"role": "assistant", "content": "\"dog\""}]}
+{"messages": [{"role": "user", "content": "Put the word tree in quotes."}, {"role": "assistant", "content": "\"tree\""}, {"role": "user", "content": "Write the word cat in capital letters."}, {"role": "assistant", "content": "CAT"}]}
+{"messages": [{"role": "user", "content": "Reverse these words: bird hat king"}, {"role": "assistant", "content": "king hat bird"}]}
+{"messages": [{"role": "user", "content": "Reverse these words: bird tree ship"}, {"role": "assistant", "content": "ship tree bird"}]}
+{"messages": [{"role": "user", "content": "What is the last word of: road fish book?"}, {"role": "assistant", "content": "book"}]}
+{"messages": [{"role": "user", "content": "What is the first word of: dog king book?"}, {"role": "assistant", "content": "dog"}]}
+{"messages": [{"role": "user", "content": "Reverse these words: shoe star moon"}, {"role": "assistant", "content": "moon star shoe"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Write the word cake in capital letters."}, {"role": "assistant", "content": "CAKE"}, {"role": "user", "content": "What is the last word of: shoe rain bird?"}, {"role": "assistant", "content": "bird"}]}
+{"messages": [{"role": "user", "content": "Say hat four times."}, {"role": "assistant", "content": "hat hat hat hat"}]}
+{"messages": [{"role": "user", "content": "What is the first word of: lamp star moon?"}, {"role": "assistant", "content": "lamp"}]}
+{"messages": [{"role": "user", "content": "What is the last word of: rain rock lamp?"}, {"role": "assistant", "content": "lamp"}, {"role": "user", "content": "What is the first word of: ship rock bird?"}, {"role": "assistant", "content": "ship"}]}
+{"messages": [{"role": "user", "content": "Write the word hat in capital letters."}, {"role": "assistant", "content": "HAT"}]}
+{"messages": [{"role": "user", "content": "Put the word rock in quotes."}, {"role": "assistant", "content": "\"rock\""}, {"role": "user", "content": "What is the first word of: fish bird road?"}, {"role": "assistant", "content": "fish"}]}
+{"messages": [{"role": "user", "content": "What is the last word of: milk king rock?"}, {"role": "assistant", "content": "rock"}, {"role": "user", "content": "Say moon two times."}, {"role": "assistant", "content": "moon moon"}]}
+{"messages": [{"role": "user", "content": "What is the first word of: tree bird fish?"}, {"role": "assistant", "content": "tree"}]}
+{"messages": [{"role": "user", "content": "What is the last word of: star rain king?"}, {"role": "assistant", "content": "king"}]}
+{"messages": [{"role": "user", "content": "What is the first word of: ship sun door?"}, {"role": "assistant", "content": "ship"}]}
+{"messages": [{"role": "user", "content": "Say star four times."}, {"role": "assistant", "content": "star star star star"}]}
+{"messages": [{"role": "user", "content": "Write the word king in capital letters."}, {"role": "assistant", "content": "KING"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Reverse these words: cat star shoe"}, {"role": "assistant", "content": "shoe star cat"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Reverse these words: road cat sun"}, {"role": "assistant", "content": "sun cat road"}, {"role": "user", "content": "What is the last word of: tree lamp shoe?"}, {"role": "assistant", "content": "shoe"}]}
+{"messages": [{"role": "user", "content": "Write the word ship in capital letters."}, {"role": "assistant", "content": "SHIP"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "What is the first word of: book star door?"}, {"role": "assistant", "content": "book"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Say shoe two times."}, {"role": "assistant", "content": "shoe shoe"}, {"role": "user", "content": "What is the first word of: star fish road?"}, {"role": "assistant", "content": "star"}]}
+{"messages": [{"role": "user", "content": "Say rain three times."}, {"role": "assistant", "content": "rain rain rain"}, {"role": "user", "content": "What is the last word of: rain rock hat?"}, {"role": "assistant", "content": "hat"}]}
+{"messages": [{"role": "user", "content": "Put the word lamp in quotes."}, {"role": "assistant", "content": "\"lamp\""}, {"role": "user", "content": "What is the first word of: fish hat dog?"}, {"role": "assistant", "content": "fish"}]}
+{"messages": [{"role": "user", "content": "What is the last word of: cake milk rock?"}, {"role": "assistant", "content": "rock"}, {"role": "user", "content": "Say ship four times."}, {"role": "assistant", "content": "ship ship ship ship"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "What is the first word of: ship cat sun?"}, {"role": "assistant", "content": "ship"}, {"role": "user", "content": "Put the word rock in quotes."}, {"role": "assistant", "content": "\"rock\""}]}
+{"messages": [{"role": "user", "content": "What is the last word of: tree book ship?"}, {"role": "assistant", "content": "ship"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Reverse these words: rock bird dog"}, {"role": "assistant", "content": "dog bird rock"}, {"role": "user", "content": "What is the last word of: dog door star?"}, {"role": "assistant", "content": "star"}]}
+{"messages": [{"role": "user", "content": "Say road two times."}, {"role": "assistant", "content": "road road"}]}
+{"messages": [{"role": "user", "content": "What is the first word of: rain door cake?"}, {"role": "assistant", "content": "rain"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Reverse these words: bird star sun"}, {"role": "assistant", "content": "sun star bird"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Write the word fish in capital letters."}, {"role": "assistant", "content": "FISH"}, {"role": "user", "content": "Put the word lamp in quotes."}, {"role": "assistant", "content": "\"lamp\""}]}
+{"messages": [{"role": "user", "content": "Put the word rain in quotes."}, {"role": "assistant", "content": "\"rain\""}]}
+{"messages": [{"role": "user", "content": "Reverse these words: tree shoe dog"}, {"role": "assistant", "content": "dog shoe tree"}, {"role": "user", "content": "What is the first word of: door dog cat?"}, {"role": "assistant", "content": "door"}]}
+{"messages": [{"role": "user", "content": "What is the last word of: book fish king?"}, {"role": "assistant", "content": "king"}]}
+{"messages": [{"role": "user", "content": "What is the first word of: ship cat shoe?"}, {"role": "assistant", "content": "ship"}]}
+{"messages": [{"role": "user", "content": "Say door two times."}, {"role": "assistant", "content": "door door"}, {"role": "user", "content": "Reverse these words: milk fish moon"}, {"role": "assistant", "content": "moon fish milk"}]}
+{"messages": [{"role": "user", "content": "Put the word king in quotes."}, {"role": "assistant", "content": "\"king\""}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Say book three times."}, {"role": "assistant", "content": "book book book"}]}
+{"messages": [{"role": "user", "content": "Write the word king in capital letters."}, {"role": "assistant", "content": "KING"}, {"role": "user", "content": "Put the word cat in quotes."}, {"role": "assistant", "content": "\"cat\""}]}
+{"messages": [{"role": "user", "content": "Say book two times."}, {"role": "assistant", "content": "book book"}]}
+{"messages": [{"role": "user", "content": "Put the word king in quotes."}, {"role": "assistant", "content": "\"king\""}, {"role": "user", "content": "Put the word milk in quotes."}, {"role": "assistant", "content": "\"milk\""}]}
+{"messages": [{"role": "user", "content": "Put the word star in quotes."}, {"role": "assistant", "content": "\"star\""}]}
+{"messages": [{"role": "user", "content": "Reverse these words: lamp cat shoe"}, {"role": "assistant", "content": "shoe cat lamp"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Put the word tree in quotes."}, {"role": "assistant", "content": "\"tree\""}]}
+{"messages": [{"role": "user", "content": "Put the word star in quotes."}, {"role": "assistant", "content": "\"star\""}, {"role": "user", "content": "Put the word rock in quotes."}, {"role": "assistant", "content": "\"rock\""}]}
+{"messages": [{"role": "user", "content": "What is the first word of: door hat tree?"}, {"role": "assistant", "content": "door"}]}
+{"messages": [{"role": "user", "content": "Put the word hat in quotes."}, {"role": "assistant", "content": "\"hat\""}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Reverse these words: star dog door"}, {"role": "assistant", "content": "door dog star"}]}
+{"messages": [{"role": "user", "content": "Reverse these words: star bird road"}, {"role": "assistant", "content": "road bird star"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Say cat three times."}, {"role": "assistant", "content": "cat cat cat"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "What is the last word of: sun moon lamp?"}, {"role": "assistant", "content": "lamp"}]}
+{"messages": [{"role": "user", "content": "Say fish four times."}, {"role": "assistant", "content": "fish fish fish fish"}, {"role": "user", "content": "Say shoe four times."}, {"role": "assistant", "content": "shoe shoe shoe shoe"}]}
+{"messages": [{"role": "user", "content": "Put the word rain in quotes."}, {"role": "assistant", "content": "\"rain\""}]}
+{"messages": [{"role": "user", "content": "What is the last word of: book star lamp?"}, {"role": "assistant", "content": "lamp"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Put the word road in quotes."}, {"role": "assistant", "content": "\"road\""}]}
+{"messages": [{"role": "user", "content": "Put the word tree in quotes."}, {"role": "assistant", "content": "\"tree\""}]}
+{"messages": [{"role": "user", "content": "What is the first word of: tree bird hat?"}, {"role": "assistant", "content": "tree"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Say star two times."}, {"role": "assistant", "content": "star star"}]}
+{"messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "What is the last word of: shoe ship tree?"}, {"role": "assistant", "content": "tree"}]}
+{"messages": [{"role": "user", "content": "Reverse these words: shoe milk fish"}, {"role": "assistant", "content": "fish milk shoe"}]}
+{"messages": [{"role": "user", "content": "What is the first word of: fish cat rock?"}, {"role": "assistant", "content": "fish"}]}

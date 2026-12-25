@@ -560,27 +560,33 @@ chapter depends on.
 
 ### Chapter 11: Instruction tuning and LoRA
 
-- [ ] T129 [P] [US6] Write `chapters/ch11_sft_lora/tests/test_reference.py` (chat template render/parse round trip, including modality placeholder segments; loss mask covers assistant tokens only; IFEval-mini scorer on fixtures) and `tests/test_equivalence.py` (the LoRA-merged model gives the same logits as base + adapter; LoRA with rank = full width can match full fine-tune updates on a toy problem)
-- [ ] T130 [P] [US6] Write `chapters/ch11_sft_lora/tests/test_overfit.py` and `tests/test_smoke.py`. Add `data/cards/smoltalk-en.md` + 200 sample dialogues in `data/samples/text/sft_sample.jsonl`
-- [ ] T131 [US6] Write `chapters/ch11_sft_lora/main.py`:
+- [X] T129 [P] [US6] Write `chapters/ch11_sft_lora/tests/test_reference.py` (chat template render/parse round trip, including modality placeholder segments; loss mask covers assistant tokens only; IFEval-mini scorer on fixtures) and `tests/test_equivalence.py` (the LoRA-merged model gives the same logits as base + adapter; LoRA with rank = full width can match full fine-tune updates on a toy problem)
+- [X] T130 [P] [US6] Write `chapters/ch11_sft_lora/tests/test_overfit.py` and `tests/test_smoke.py`. Add `data/cards/smoltalk-en.md` + 200 sample dialogues in `data/samples/text/sft_sample.jsonl`
+  - *Done differently:* the 200 sample dialogues are synthetic instruction conversations made by `ifeval_mini.make_dialogue` (CC0, card `data/cards/ifeval-mini-dialogues.md`), so a tiny model learns them on a laptop. `data/cards/smoltalk-en.md` (Apache-2.0) covers the full run. A `tests/test_stages.py` checks `omni train sft`/`lora` and `omni chat` with the template.
+- [X] T131 [US6] Write `chapters/ch11_sft_lora/main.py`:
+  - *Note:* task modules expose `make_dialogue`, `eval_items` and `score`, so `data.path = "task:<name>"` feeds training and `task_score` evaluates; Chapter 12's GSM8K-mini uses the same shape. LoRA saves the merged model in `checkpoints/merged`.
   - base vs. chat models; chat templates with special tokens (export `omni/train/chat_template.py`); loss masking;
   - the SFT stage (`omni/train/sft.py`, `omni/train/stages/sft.py`); LoRA from scratch with merge/unmerge (`omni/train/lora.py`, `omni/train/stages/lora.py`); QLoRA intuition;
   - a mini instruction-following eval (`omni/eval/tasks/ifeval_mini.py`).
 - [ ] T132 [US6] Write `chapters/ch11_sft_lora/chapter.toml` (`boundary_in = ["ch06/modern-base"]`), configs, exercises (warmup: render a conversation; core: LoRA on attention only vs. all linears; stretch: DoRA) + solutions. Run the full config; publish artifact `ch11/sft-tiny`; record eval gains in `expected/outputs.md`
+  - *Done, except the GPU run:* `chapters/ch11_sft_lora/expected/PENDING`. Smoke results (0% → 88%; LoRA 82%–83%) are in `expected/outputs.md`. Configs: `smoke`, `full`, `lora_smoke`, `lora_full`.
 
 ### Chapter 12: Preferences and reinforcement learning
 
-- [ ] T133 [P] [US6] Write `chapters/ch12_pref_rl/tests/test_reference.py`:
+- [X] T133 [P] [US6] Write `chapters/ch12_pref_rl/tests/test_reference.py`:
   - DPO loss equals the hand-computed value on a 2-example batch;
   - the reference model stays frozen;
   - GRPO group-normalized advantages; the KL estimator formula;
   - the GSM8K-mini answer extractor and verifiable reward on fixtures.
-- [ ] T134 [P] [US6] Write `chapters/ch12_pref_rl/tests/test_equivalence.py` (the KV-cache rollout engine gives the same samples as no-cache sampling under a fixed seed), plus `tests/test_overfit.py` and `tests/test_smoke.py`
-- [ ] T135 [US6] Write `chapters/ch12_pref_rl/main.py`:
+- [X] T134 [P] [US6] Write `chapters/ch12_pref_rl/tests/test_equivalence.py` (the KV-cache rollout engine gives the same samples as no-cache sampling under a fixed seed), plus `tests/test_overfit.py` and `tests/test_smoke.py`
+  - *Note:* `tests/test_stages.py` also checks `omni train dpo`/`grpo` and that `omni chat` loads `checkpoints/policy`.
+- [X] T135 [US6] Write `chapters/ch12_pref_rl/main.py`:
+  - *Done differently:* the smoke run's GSM8K-mini problems are made up in GSM8K's format (one step, numbers below 20); real GSM8K (MIT, card `data/cards/gsm8k.md`) is read by the same module for the full run. DPO pairs are on-policy, ranked by the checker; DPO adds an optional fine-tuning term (`dpo.nll_weight`) because plain DPO lowers accuracy here.
   - preference data; DPO (export `omni/train/dpo.py`, `omni/train/stages/dpo.py`);
   - verifiable rewards (`omni/train/rewards.py`); the rollout engine (`omni/train/rollout.py`); GRPO (`omni/train/grpo.py`, `omni/train/stages/grpo.py`);
   - reasoning-format rewards; the GSM8K-mini eval (`omni/eval/tasks/gsm8k_mini.py`); pitfalls (reward hacking, KL collapse).
 - [ ] T136 [US6] Write `chapters/ch12_pref_rl/chapter.toml` (`boundary_in = ["ch11/sft-tiny"]`), configs (smoke, dpo_full, grpo_full, eval), exercises (warmup: inspect preference pairs; core: add a length penalty; stretch: GSPO) + solutions, and bonus `bonus/01_reward_model_and_ppo/`, `bonus/02_dr_grpo_dapo_gspo/`. Run the full configs; publish artifact `ch12/grpo-tiny`; record the GSM8K-mini gain in `expected/outputs.md`
+  - *Done, except the GPU runs:* `chapters/ch12_pref_rl/expected/PENDING`. Configs are named `smoke` (GRPO), `full` (GRPO), `sft_smoke`, `sft_full`, `dpo_smoke`, `dpo_full` and `eval` (`full.toml` is the checker's required name). Smoke: GRPO 56% → 64% greedy, 32% → 40% sampled.
 
 **Checkpoint**: US6 (text) is complete (release R3).
 

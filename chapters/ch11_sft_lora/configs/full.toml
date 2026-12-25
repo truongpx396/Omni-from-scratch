@@ -1,0 +1,35 @@
+# Full config for Chapter 11: fine-tune Chapter 06's full model on SmolTalk conversations.
+# Reference hardware: one 24 GB GPU, about 4 hours. It extends nothing, so lora_full.toml can
+# extend it (configs extend one level only).
+#   omni train sft --config chapters/ch11_sft_lora/configs/full.toml --resume auto
+
+[run]
+name = "ch11-sft-full"
+seed = 0
+
+[data]
+path = "data/smoltalk/train.jsonl"  # see data/cards/smoltalk-en.md
+seq_len = 1024
+val_fraction = 0.005
+
+[model]
+arch = "gpt_modern"  # the shape comes from the base model
+
+[train]
+stage = "sft"
+init_from = "artifact:ch06/modern-base"
+max_steps = 6000
+batch_size = 32
+save_every = 250  # a stopped run loses at most 250 steps: continue with --resume auto
+
+[optim]
+lr = 0.0001
+weight_decay = 0.0
+warmup_steps = 200
+
+[eval]
+every_steps = 500
+iters = 20
+
+[log]
+every_steps = 50

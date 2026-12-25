@@ -101,6 +101,26 @@ strides = [4, 4, 8, 10]      # 16 kHz / 1280 = 12.5 frames per second
 sample_rate = 16000
 crop_seconds = 1.28
 
+[lora]                       # low-rank adapters (Chapter 11)
+r = 8
+alpha = 16.0
+targets = "attention"        # attention | all-linear
+dropout = 0.0
+
+[dpo]                        # direct preference optimization (Chapter 12)
+beta = 0.1
+nll_weight = 1.0             # fine-tuning loss on the chosen answers
+pairs = 256                  # on-policy pairs sampled before training
+samples = 4                  # answers per problem when building pairs
+
+[grpo]                       # group relative policy optimization (Chapter 12)
+group_size = 8               # answers per prompt; train.batch_size = prompts per step
+max_new_tokens = 16
+temperature = 1.0
+kl_coef = 0.04
+clip = 0.2
+format_weight = 0.1          # reward bonus for ending with "#### <number>"
+
 [parallel]
 strategy = "single"          # single | ddp | fsdp | fsdp+ep
 world_size = 1

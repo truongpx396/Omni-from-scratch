@@ -13,6 +13,28 @@ Use this format:
 - **Decision:** what you will do next, and why.
 ```
 
+## 2026-12-25: release R3 chapters 11–12 on a laptop CPU (Part II smoke runs)
+
+- **Question:** can fine-tuning, LoRA, DPO and GRPO each show a measurable gain on a laptop?
+- **Change:** first runs of chapters 11–12 from Chapter 06's smoke model (128 wide, 2 layers),
+  Apple Silicon laptop CPU shared with other jobs, PyTorch 2.16.0.
+- **Result:**
+  - ch11: instruction-following score 0% → 88% after 600 steps (about 25 s). LoRA (r = 8) reaches
+    82% on attention only and 83% on all linear layers, but only at a learning rate of 0.02:
+    0.01 gives 35% to 45%, and 0.03 diverges.
+  - ch12, first attempt: a cosine-decayed warm-up left the model at 33% greedy and 14% sampled
+    accuracy, and both DPO and GRPO made it worse. With 600 warm-up steps, fine-tuning alone
+    reaches 96%, leaving nothing for RL. A 300-step constant-rate warm-up (56% / 32%) works.
+  - ch12: plain DPO collapses (56% → 20% to 29% greedy; the chosen answers lose log-probability
+    too). DPO plus a fine-tuning term on the chosen answers stays near the warm-up (49% to 57%
+    greedy, 35% to 40% sampled). GRPO, 120 steps: 64% greedy, 40% to 45% sampled.
+  - The quick smoke-mode run found no pairs (a weak model is never right); pairs now fall back to
+    the answer key's worked solution as the chosen answer.
+  - Across five seeds, GRPO's sampled accuracy rose every time (+5 to +15 points); greedy accuracy
+    moved from −2 to +19. The smoke test therefore checks sampled accuracy.
+- **Decision:** release R3 is ready, except the GPU full runs (T132, T136), marked PENDING with
+  owners and listed as pending artifacts.
+
 ## 2026-12-25: release R5 chapters 16–18 on a laptop CPU (Part IV smoke runs)
 
 - **Question:** can each Part IV chapter show real learning on a laptop?

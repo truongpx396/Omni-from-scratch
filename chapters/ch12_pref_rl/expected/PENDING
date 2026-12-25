@@ -1,0 +1,9 @@
+Full run pending. Owner: maintainers (task T136). Needs one 24 GB GPU, about 6 hours.
+1. Publish ch11/sft-tiny first (task T132): the warm-up starts from it.
+2. Download GSM8K (MIT license, see data/cards/gsm8k.md) as data/gsm8k/train.jsonl and test.jsonl,
+   then write data/gsm8k/train_chat.jsonl with gsm8k_mini.write_dialogues.
+3. omni train sft  --config chapters/ch12_pref_rl/configs/sft_full.toml --resume auto
+4. omni train grpo --config chapters/ch12_pref_rl/configs/full.toml --resume auto
+   (and, to compare, omni train dpo --config chapters/ch12_pref_rl/configs/dpo_full.toml)
+When done: record the GSM8K test accuracy before and after in expected/outputs.md, save
+reference_log.jsonl, publish ch12/grpo-tiny (checkpoints/policy), and log the run in dev/LOG.md.

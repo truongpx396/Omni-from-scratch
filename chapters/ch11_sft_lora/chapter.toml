@@ -1,0 +1,46 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch11"
+slug = "sft_lora"
+title = "Instruction tuning and LoRA"
+part = "II"
+order = 11
+objectives = [
+  "Render conversations with a chat template and parse them back exactly",
+  "Mask the loss so that only the assistant's replies are learned",
+  "Fine-tune a base model into an assistant and measure instruction following",
+  "Build LoRA from scratch, with merge and unmerge, and compare it with full fine-tuning",
+  "Explain how QLoRA keeps a frozen model in 4 bits",
+]
+prerequisites = ["ch05", "ch06"]
+reading_minutes = 75
+exports = [
+  "omni/eval/tasks/ifeval_mini.py",
+  "omni/train/chat_template.py",
+  "omni/train/lora.py",
+  "omni/train/sft.py",
+  "omni/train/stages/lora.py",
+  "omni/train/stages/sft.py",
+]
+boundary_in = ["ch06/modern-base"]
+boundary_out = ["ch11/sft-tiny"]
+references = [
+  "docs/resources.md#6-fine-tuning-and-post-training-sft-dpo-rl",
+  "docs/resources.md#3-fully-open-model-recipes-weights-data-code-logs",
+  "docs/resources.md#11-evaluation",
+]
+reused_components = []
+status = "drafted"
+last_verified = "2026-12-25"
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "required"
+
+[compute]
+full = { hardware = "rtx4090-24gb", hours = 4.0, memory_gb = 20.0, cost_usd = 1.6 }
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 3.0
