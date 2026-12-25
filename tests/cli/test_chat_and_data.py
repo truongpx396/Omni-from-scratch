@@ -93,3 +93,32 @@ def test_clean_recipe_writes_clean_text_and_a_report(tmp_path, capsys):
     report = (tmp_path / "docs.clean.report.json").read_text(encoding="utf-8")
     assert '"exact_duplicates": 1' in report and '"filter:min_words": 1' in report
     assert (tmp_path / "docs.clean.txt").read_text(encoding="utf-8").count("<|eos|>") == 2
+
+
+def test_clean_recipe_continues_after_a_stop(tmp_path, capsys, monkeypatch):
+    """A clean that dies in near-dedup keeps its filter step; the rerun skips the filters."""
+    from omni.data.pipeline import clean
+
+    good = "The river carries soil from the hills down to the wide valley floor below. " * 8
+    other = "Plants turn light, water and air into sugar, and they release oxygen as well. " * 8
+    text = "\n<|eos|>\n".join([good, other, good, "Page 3 of 7"]) + "\n<|eos|>\n"
+    (tmp_path / "docs.txt").write_text(text, encoding="utf-8")
+    cfg = tmp_path / "c.toml"
+    cfg.write_text('[run]\nseed = 0\n[data]\npath = "docs.txt"\n', encoding="utf-8")
+    (tmp_path / "pyproject.toml").write_text("", encoding="utf-8")
+
+    def crash(*args, **kwargs):
+        """Simulate a job killed during near-duplicate search."""
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(clean, "near_step", crash)
+    assert cli.main(["data", "clean", "--config", str(cfg)]) != 0  # the job stopped
+    work = tmp_path / "docs.clean.work"
+    assert (work / "filters.json").exists() and (work / "exact.json").exists()
+
+    monkeypatch.undo()
+    monkeypatch.setattr(clean, "filter_step", crash)  # must not run again
+    assert cli.main(["data", "clean", "--config", str(cfg)]) == 0
+    out = capsys.readouterr().out
+    assert "continuing from the finished steps" in out and "kept 2 of 4 documents" in out
+    assert not work.exists()  # removed once the recipe finished

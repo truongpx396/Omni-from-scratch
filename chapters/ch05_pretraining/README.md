@@ -1,6 +1,8 @@
 <!-- GENERATED from main.py: edit main.py, not this file -->
 # Chapter 05: Pretraining a tiny language model
 
+[Open in Colab](https://colab.research.google.com/github/truongpx396/Omni-from-scratch/blob/main/chapters/ch05_pretraining/main.ipynb) · [Open in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/truongpx396/Omni-from-scratch/blob/main/chapters/ch05_pretraining/main.ipynb) (free GPU notebooks)
+
 **In one sentence:** you will train the model from Chapter 04 on real text until it writes
 readable sentences.
 
@@ -361,7 +363,8 @@ def train_step(model, opt, data, cfg, hooks, device="cpu"):
 ```
 
 Now the loop itself. It resumes from a checkpoint if asked, logs every step, and evaluates and
-saves every `eval.every_steps` steps and at the end.
+saves every `eval.every_steps` steps and at the end. Long runs can also save more often with
+`train.save_every`, so a stopped run loses little work.
 
 ```python
 def train(model, data, cfg, hooks=None, run_dir=None, resume=None, device="cpu"):
@@ -381,11 +384,13 @@ def train(model, data, cfg, hooks=None, run_dir=None, resume=None, device="cpu")
                 group["lr"] = lr
             losses.append(train_step(model, opt, data, cfg, hooks, device))
             metrics = {"loss": losses[-1], "lr": lr}
-            if (step + 1) % cfg.eval.every_steps == 0 or step + 1 == cfg.train.max_steps:
+            evaluate_now = (step + 1) % cfg.eval.every_steps == 0 or step + 1 == cfg.train.max_steps
+            if evaluate_now:
                 metrics["val_loss"] = evaluate(model, data, cfg, hooks, device)
-                if run_dir:
-                    save_checkpoint(run_dir / "checkpoints" / "last", model, opt, step=step + 1,
-                                    config=cfg)
+            save_now = cfg.train.save_every and (step + 1) % cfg.train.save_every == 0
+            if run_dir and (evaluate_now or save_now):
+                save_checkpoint(run_dir / "checkpoints" / "last", model, opt, step=step + 1,
+                                config=cfg)
             if log:
                 log.log(step + 1, **metrics)
             hooks.on_step(step, metrics)
@@ -452,10 +457,14 @@ Plot yours next to it. If they part, the step where they part tells you where to
 
 Everything so far fits into one stage, which `omni train pretrain` runs. It trains a tokenizer if
 the config has none, prepares the shards, builds the model, and trains. It also copies the
-tokenizer next to the checkpoint, so `omni chat` can load both. This becomes
-`omni/train/stages/pretrain.py`.
+tokenizer next to the checkpoint, so `omni chat` can load both.
+
+Full runs take hours and may stop halfway. So the stage notes the data settings next to the
+shards. A restarted run with the same settings reuses the tokenizer and shards instead of
+rebuilding them. This becomes `omni/train/stages/pretrain.py`.
 
 ```python
+import json
 import shutil
 
 from omni.core.logging import make_run_dir
@@ -467,10 +476,14 @@ from omni.tokenizers.bpe import BPETokenizer
 from omni.train.loop import train
 
 
-def run(cfg, resume=None, hooks=None, device="cpu"):
-    """Tokenizer -> token shards -> GPT -> train. Returns the training summary."""
-    seed_everything(cfg.run.seed)
-    run_dir = make_run_dir(cfg)
+def prepared_data(cfg, run_dir):
+    """Tokenizer and token shards in run_dir: reused if built from the same settings, else built."""
+    source = {"path": str(cfg.data.path), "max_bytes": cfg.data.max_bytes,
+              "tokenizer": cfg.data.tokenizer, "vocab_size": cfg.model.vocab_size,
+              "val_fraction": cfg.data.val_fraction}
+    stamp = run_dir / "data" / "source.json"
+    if stamp.exists() and json.loads(stamp.read_text(encoding="utf-8")) == source:
+        return BPETokenizer.load(run_dir / "tokenizer.json")  # a restarted run skips this work
     raw = cfg.resolve(cfg.data.path).read_bytes()[: cfg.data.max_bytes]
     text = raw.decode("utf-8", errors="ignore")
     if cfg.data.tokenizer:
@@ -478,8 +491,20 @@ def run(cfg, resume=None, hooks=None, device="cpu"):
     else:
         tok = BPETokenizer.train(text, vocab_size=cfg.model.vocab_size)
     tok.save(run_dir / "tokenizer.json")
-    cfg.model.vocab_size = tok.vocab_size  # a small text can yield fewer merges than asked for
     prepare_shards(text, tok, run_dir / "data", cfg.data.val_fraction)
+    stamp.write_text(json.dumps(source), encoding="utf-8")  # last: only finished work counts
+    return tok
+```
+
+Now the stage itself: data, model, training, and the tokenizer copied next to the checkpoint.
+
+```python
+def run(cfg, resume=None, hooks=None, device="cpu"):
+    """Tokenizer -> token shards -> GPT -> train. Returns the training summary."""
+    seed_everything(cfg.run.seed)
+    run_dir = make_run_dir(cfg)
+    tok = prepared_data(cfg, run_dir)
+    cfg.model.vocab_size = tok.vocab_size  # a small text can yield fewer merges than asked for
     model = GPT(GPTConfig.from_config(cfg))
     summary = train(model, TokenData(run_dir / "data"), cfg, hooks, run_dir, resume, device)
     shutil.copy(run_dir / "tokenizer.json", run_dir / "checkpoints" / "last" / "tokenizer.json")

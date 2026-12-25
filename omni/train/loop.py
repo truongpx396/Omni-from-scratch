@@ -92,11 +92,13 @@ def train(model, data, cfg, hooks=None, run_dir=None, resume=None, device="cpu")
                 group["lr"] = lr
             losses.append(train_step(model, opt, data, cfg, hooks, device))
             metrics = {"loss": losses[-1], "lr": lr}
-            if (step + 1) % cfg.eval.every_steps == 0 or step + 1 == cfg.train.max_steps:
+            evaluate_now = (step + 1) % cfg.eval.every_steps == 0 or step + 1 == cfg.train.max_steps
+            if evaluate_now:
                 metrics["val_loss"] = evaluate(model, data, cfg, hooks, device)
-                if run_dir:
-                    save_checkpoint(run_dir / "checkpoints" / "last", model, opt, step=step + 1,
-                                    config=cfg)
+            save_now = cfg.train.save_every and (step + 1) % cfg.train.save_every == 0
+            if run_dir and (evaluate_now or save_now):
+                save_checkpoint(run_dir / "checkpoints" / "last", model, opt, step=step + 1,
+                                config=cfg)
             if log:
                 log.log(step + 1, **metrics)
             hooks.on_step(step, metrics)

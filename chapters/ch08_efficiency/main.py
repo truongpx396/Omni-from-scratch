@@ -94,13 +94,14 @@ CAN_COMPILE = capabilities(torch.device("cpu")).compile_supported
 # This becomes the first part of `omni/bench/harness.py`.
 
 # %% tags=["export=omni/bench/harness.py"]
+import json
 import time
 from pathlib import Path
 
 import torch
 
 # The rest are for the ladder in section 12, which completes this file.
-from omni.core.config import load_config
+from omni.core.config import config_sha, load_config
 from omni.core.device import capabilities
 from omni.core.estimate import flops_per_token
 from omni.core.seed import seed_everything
@@ -312,9 +313,9 @@ def autocast_factory(dtype="fp32", device_type="cpu"):
 
 
 def fast_bf16(device):
-    """True where bf16 math is fast: CUDA GPUs that support it. Many CPUs emulate it slowly."""
+    """True where bf16 math is fast: CUDA GPUs of compute capability 8.0 (Ampere) or newer."""
     device = torch.device(device)
-    return device.type == "cuda" and torch.cuda.is_bf16_supported()
+    return device.type == "cuda" and torch.cuda.get_device_capability(device)[0] >= 8
 
 # %% [markdown]
 # Compare the two formats, then check that bf16 changes the loss only a little.
@@ -344,8 +345,10 @@ print(f"bf16 is fast here: {fast_bf16('cpu')}")
 # ```
 #
 # On many CPUs, bf16 is emulated and much slower than fp32. This laptop ran a bf16 step about 30
-# times slower! So the benchmark below switches bf16 on only where it is fast. Always measure on
-# the hardware you will train on.
+# times slower! Older GPUs do the same: the T4 on free Colab and Kaggle has no bf16 hardware. Be
+# careful with `torch.cuda.is_bf16_supported()`: it says True there too, because bf16 works, only
+# slowly. So `fast_bf16` asks for compute capability 8.0 (Ampere) or newer, and the benchmark below
+# switches bf16 on only where it is fast. Always measure on the hardware you will train on.
 
 # %% [markdown]
 # ## 6. torch.compile
@@ -815,12 +818,18 @@ def bench_config(cfg, data, device="cpu", warmup=2):
             "peak_gb": torch.cuda.max_memory_allocated() / 1e9 if on_gpu else None}
 
 # %% [markdown]
-# The ladder itself, and a table printer.
+# The ladder itself, and a table printer. On a GPU the ladder takes half an hour or more. Give it a
+# `results` file, and it saves each finished rung at once; run it again after a stop, and it skips
+# the rungs it already measured with the same settings.
 
 # %% tags=["export=omni/bench/harness.py"]
-def run_ladder(config_path, overrides=(), data=None, device="cpu", ladder=LADDER):
-    """Benchmark each rung with every earlier rung switched on; return one row per rung."""
+def run_ladder(config_path, overrides=(), data=None, device="cpu", ladder=LADDER, results=None):
+    """Benchmark each rung on top of the earlier ones; reuse rows already saved in `results`."""
     rows, active = [], list(overrides)
+    saved = {}
+    if results and Path(results).exists():
+        lines = Path(results).read_text(encoding="utf-8").splitlines()
+        saved = {r["key"]: r for r in map(json.loads, lines) if r.get("key")}
     data = data or prepare_data(load_config(config_path, active))
     for name, rung in ladder:
         reason = skip_reason(rung, device)
@@ -828,7 +837,14 @@ def run_ladder(config_path, overrides=(), data=None, device="cpu", ladder=LADDER
             rows.append({"name": name, "skipped": reason})
             continue
         active += rung
-        rows.append({"name": name, **bench_config(load_config(config_path, active), data, device)})
+        cfg = load_config(config_path, active)
+        key = f"{config_sha(cfg)}:{device}"  # the exact settings of this rung
+        rows.append(saved.get(key) or {"name": name, "key": key,
+                                       **bench_config(cfg, data, device)})
+        if results and key not in saved:  # save each finished rung at once
+            Path(results).parent.mkdir(parents=True, exist_ok=True)
+            with open(results, "a", encoding="utf-8") as f:
+                f.write(json.dumps(rows[-1]) + "\n")
     return rows
 
 
@@ -879,22 +895,31 @@ print(format_table(run_ladder("configs/smoke.toml", overrides, data=data)))
 # %% [markdown]
 # ## 13. The whole chapter in one command
 #
-# The function below runs the ladder from a config and prints the table. It goes into
-# `summary.py`. The command `omni bench all --config ...` does the same, on a GPU if there is one.
+# The function below runs the ladder from a config and prints the table. If it stops, run the same
+# command again to continue; add `--fresh` to start over. It goes into `summary.py`. The command
+# `omni bench all --config ...` does the same, on a GPU if there is one.
 
 # %% tags=["summary"]
 def main(argv=None):
     """Run the efficiency ladder for a config and print the results table."""
     import argparse
+    from pathlib import Path
 
     from omni.bench.harness import format_table, run_ladder
+    from omni.core.config import load_config
 
     parser = argparse.ArgumentParser(description="Chapter 08: efficiency on one GPU")
     parser.add_argument("--config", default="configs/smoke.toml", help="path to a TOML config")
     parser.add_argument("--device", default="cpu", help="cpu or cuda")
+    parser.add_argument("--fresh", action="store_true", help="ignore rungs saved by earlier runs")
     parser.add_argument("overrides", nargs="*", help="section.key=value overrides")
     args = parser.parse_args(argv)
-    print(format_table(run_ladder(args.config, args.overrides, device=args.device)))
+    cfg = load_config(args.config, args.overrides)
+    results = Path(cfg.run.out_dir) / (cfg.run.name or "bench") / "ladder.jsonl"
+    if args.fresh:
+        results.unlink(missing_ok=True)
+    rows = run_ladder(args.config, args.overrides, device=args.device, results=results)
+    print(format_table(rows))
 
 # %% [markdown]
 # Run it here with the smoke config: 5 steps per rung, so it only checks that everything works.

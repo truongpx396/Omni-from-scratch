@@ -7,6 +7,29 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Free cloud GPUs:** every chapter page links to Colab and Kaggle, and every generated notebook
+  starts with a cell that fetches the course there (it does nothing on a learner's own machine).
+  The cloud setup guide has current free-tier terms and how to keep long runs across sessions.
+  `t4-16gb` joins the hardware table, so `omni plan` can plan a free session.
+- **Weekly GPU check:** `.github/workflows/gpu-smoke.yml` runs the new GPU-only tests
+  (`tests/gpu/`) and every chapter's smoke tests on Kaggle's free T4, through
+  `tools/kaggle_gpu_smoke.py`. It skips when the Kaggle secrets are not set.
+- **Long jobs continue after a stop:**
+  - `omni train --resume auto` continues from the run's last checkpoint, or starts fresh.
+  - `train.save_every` saves checkpoints between evaluations.
+  - The pretrain stages reuse a finished tokenizer and token shards.
+  - Chapter 09 sweeps keep finished points, and each point has its own checkpoints.
+  - `omni bench` and Chapter 08's summary keep finished rows.
+  - `omni data clean` keeps finished steps; `omni data fineweb-sample` skips a finished download.
+  - Saved work is reused only when its settings match. `--fresh` starts over.
+
+### Fixed
+
+- bf16 counted as fast on GPUs that only emulate it, such as the free T4:
+  `torch.cuda.is_bf16_supported()` returns True there. Fast bf16 now needs compute capability 8.0
+  or newer, so Chapter 08's benchmark leaves bf16 off on a T4.
+- Checkpoints are saved atomically, so a run killed while saving keeps its previous checkpoint.
+
 - **Part I chapters 06–09 (release R2, except Chapter 10):** 06 (modern architecture), 07 (data
   at scale), 08 (efficiency on one GPU) and 09 (scaling laws), each with tests, exercises,
   solutions, configs, expected outputs and bonus notes.

@@ -10,10 +10,16 @@ A checkpoint is a folder:
 | `config.resolved.toml` | the exact config that produced it (when given) |
 
 No pickle files are written, so loading a checkpoint never runs arbitrary code.
+
+Saving is atomic: files go to `<name>.tmp`, then replace the old folder in two renames. A run
+killed while saving leaves the previous checkpoint intact (as `<name>` or, between the two renames,
+`<name>.old`, which `load_checkpoint` and `find_checkpoint` also accept). Other files in the old
+folder, such as a copied `tokenizer.json`, are carried over.
 """
 
 import json
 import random
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -34,9 +40,11 @@ def save_checkpoint(
     config: Config | None = None,
     extra: dict | None = None,
 ) -> Path:
-    """Write a resumable checkpoint folder and return its path."""
-    directory = Path(directory)
-    directory.mkdir(parents=True, exist_ok=True)
+    """Write a resumable checkpoint folder atomically and return its path."""
+    final = Path(directory)
+    directory = final.with_name(final.name + ".tmp")
+    shutil.rmtree(directory, ignore_errors=True)  # left over from a save that was interrupted
+    directory.mkdir(parents=True)
     save_model(model, str(directory / "model.safetensors"))
 
     tensors: dict[str, torch.Tensor] = {"rng.torch_cpu": torch.get_rng_state()}
@@ -57,7 +65,30 @@ def save_checkpoint(
     (directory / "state.json").write_text(json.dumps(meta), encoding="utf-8")
     if config is not None:
         save_resolved(config, directory)
-    return directory
+    _swap_in(directory, final)
+    return final
+
+
+def _swap_in(new: Path, final: Path) -> None:
+    """Replace `final` with the folder `new`, keeping extra files and never losing both."""
+    old = final.with_name(final.name + ".old")
+    if final.exists():
+        for f in final.iterdir():
+            if f.is_file() and not (new / f.name).exists():
+                shutil.copy2(f, new / f.name)
+        shutil.rmtree(old, ignore_errors=True)
+        final.rename(old)
+    new.rename(final)
+    shutil.rmtree(old, ignore_errors=True)
+
+
+def find_checkpoint(directory: str | Path) -> Path | None:
+    """The usable checkpoint at `directory` (or its `.old` twin), or None if there is none."""
+    directory = Path(directory)
+    for candidate in (directory, directory.with_name(directory.name + ".old")):
+        if (candidate / "state.json").exists() and (candidate / "model.safetensors").exists():
+            return candidate
+    return None
 
 
 def load_checkpoint(
@@ -69,7 +100,7 @@ def load_checkpoint(
     device: str = "cpu",
 ) -> dict:
     """Load a checkpoint into existing objects. Returns {'step': ..., 'extra': ...}."""
-    directory = Path(directory)
+    directory = find_checkpoint(directory) or Path(directory)
     load_model(model, str(directory / "model.safetensors"), strict=True, device=device)
     meta = json.loads((directory / "state.json").read_text(encoding="utf-8"))
     tensors = load_file(str(directory / "state.safetensors"), device="cpu")

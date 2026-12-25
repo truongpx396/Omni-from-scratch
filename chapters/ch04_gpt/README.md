@@ -1,6 +1,8 @@
 <!-- GENERATED from main.py: edit main.py, not this file -->
 # Chapter 04: A GPT model from scratch
 
+[Open in Colab](https://colab.research.google.com/github/truongpx396/Omni-from-scratch/blob/main/chapters/ch04_gpt/main.ipynb) · [Open in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/truongpx396/Omni-from-scratch/blob/main/chapters/ch04_gpt/main.ipynb) (free GPU notebooks)
+
 **In one sentence:** you will stack attention and small networks into a complete language model,
 count its size, and make it write.
 

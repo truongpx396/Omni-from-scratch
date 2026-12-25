@@ -18,6 +18,7 @@ n_layers = 6
 
 [train]
 batch_size = 32
+save_every = 250  # each sweep point continues from its last checkpoint after a stop
 
 [optim]
 lr = 0.002

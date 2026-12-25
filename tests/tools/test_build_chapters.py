@@ -16,7 +16,27 @@ def test_notebook_has_no_outputs_and_fixed_ids(repo):
     nb = json.loads((chapter(repo) / "main.ipynb").read_text(encoding="utf-8"))
     code = [c for c in nb["cells"] if c["cell_type"] == "code"]
     assert code and all(c["outputs"] == [] and c["execution_count"] is None for c in code)
-    assert [c["id"] for c in nb["cells"]] == [f"cell-{i}" for i in range(len(nb["cells"]))]
+    ids = [c["id"] for c in nb["cells"]]
+    assert ids == ["cell-0", "cloud-setup"] + [f"cell-{i}" for i in range(1, len(ids) - 1)]
+
+
+def test_notebook_starts_with_the_cloud_setup_cell(repo):
+    """Colab and Kaggle users get a cell that clones the repo and moves into the chapter."""
+    nb = json.loads((chapter(repo) / "main.ipynb").read_text(encoding="utf-8"))
+    cell = nb["cells"][1]
+    assert cell["metadata"]["tags"] == ["cloud-setup"]
+    source = "".join(cell["source"])
+    assert "google.colab" in source and "KAGGLE_KERNEL_RUN_TYPE" in source
+    assert 'os.path.join(repo, "chapters/ch99_demo")' in source
+    compile(source, "cloud-setup", "exec")  # valid Python
+
+
+def test_readme_links_to_colab_and_kaggle(repo):
+    text = (chapter(repo) / "README.md").read_text(encoding="utf-8")
+    title, links = text.splitlines()[1], text.splitlines()[3]
+    assert title == "# Chapter 99: Adding numbers"
+    assert "colab.research.google.com/github/" in links and "chapters/ch99_demo/main.ipynb" in links
+    assert "kaggle.com/kernels/welcome?src=https://github.com/" in links
 
 
 def test_readme_is_marked_generated(repo):

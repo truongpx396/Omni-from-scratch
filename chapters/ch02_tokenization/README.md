@@ -1,6 +1,8 @@
 <!-- GENERATED from main.py: edit main.py, not this file -->
 # Chapter 02: Text data and tokenization
 
+[Open in Colab](https://colab.research.google.com/github/truongpx396/Omni-from-scratch/blob/main/chapters/ch02_tokenization/main.ipynb) · [Open in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/truongpx396/Omni-from-scratch/blob/main/chapters/ch02_tokenization/main.ipynb) (free GPU notebooks)
+
 **In one sentence:** you will build a tokenizer that turns any text into a short list of whole
 numbers, and back again.
 

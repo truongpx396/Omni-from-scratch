@@ -1,0 +1,65 @@
+name: GPU smoke (Kaggle)
+
+# GitHub's runners have no GPU. Once a week (and on demand) this workflow runs the GPU tests and the
+# chapter smoke tests on Kaggle's free GPU, at the commit being tested.
+#
+# Setup (once): add the repository secrets KAGGLE_USERNAME and KAGGLE_KEY (an API token from
+# kaggle.com > Settings > API). The Kaggle account must be phone-verified for GPU and Internet.
+# Without the secrets, the workflow skips with a notice. It uses about 1 of Kaggle's ~30 free GPU
+# hours a week.
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"  # Mondays, 03:00 UTC
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: "Paths passed to pytest"
+        default: "tests/gpu chapters"
+      markers:
+        description: "pytest -m expression"
+        default: "gpu or smoke"
+
+concurrency:
+  group: gpu-smoke  # one Kaggle kernel at a time: a new run would replace the running one
+  cancel-in-progress: false
+
+jobs:
+  kaggle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      PYTHONUTF8: "1"
+    steps:
+      - name: Skip without Kaggle credentials
+        if: env.KAGGLE_KEY == ''
+        run: echo "::notice::KAGGLE_USERNAME and KAGGLE_KEY are not set; skipping the GPU smoke run."
+
+      - uses: actions/checkout@v4
+        if: env.KAGGLE_KEY != ''
+
+      - uses: actions/setup-python@v5
+        if: env.KAGGLE_KEY != ''
+        with:
+          python-version: "3.12"
+
+      - name: Install the Kaggle command line
+        if: env.KAGGLE_KEY != ''
+        run: pip install -q kaggle
+
+      - name: Run the tests on Kaggle's GPU and wait for them
+        if: env.KAGGLE_KEY != ''
+        run: >
+          python tools/kaggle_gpu_smoke.py --ref "${{ github.sha }}"
+          --tests "${{ inputs.tests || 'tests/gpu chapters' }}"
+          --markers "${{ inputs.markers || 'gpu or smoke' }}"
+
+      - name: Keep the kernel output
+        if: always() && env.KAGGLE_KEY != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaggle-gpu-smoke
+          path: kaggle-gpu-smoke/output
+          if-no-files-found: ignore

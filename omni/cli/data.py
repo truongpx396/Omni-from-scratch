@@ -7,6 +7,11 @@ Recipes:
   Needs the `data` dependency group: `uv sync --group data`.
 - `clean` (Chapter 07): filter, deduplicate and decontaminate the documents in `data.path`. Writes
   `<name>.clean.txt` (same format) and `<name>.clean.report.json` next to it.
+
+Both recipes can be stopped and run again. `fineweb-sample` writes `<file>.done.json` when it
+finishes and skips the work next time (downloaded shards are cached by the Hugging Face hub).
+`clean` saves each finished step in `<name>.clean.work/` and continues from the last one; the
+folder is removed when the recipe finishes.
 """
 
 import json
@@ -68,16 +73,22 @@ def fineweb_sample(out_path: Path, max_bytes: int) -> int:
 
 def clean_file(path: Path) -> tuple[Path, dict]:
     """Clean the documents of a `<|eos|>`-separated text file; return the output path and report."""
+    import shutil
+
     from omni.data.pipeline.clean import clean_documents
     from omni.data.pipeline.download import iter_text_documents
 
     if not path.exists():
         raise ConfigError(f"no such data file: {path}")
-    kept, report = clean_documents(list(iter_text_documents(path)))
+    work = path.with_name(path.stem + ".clean.work")
+    if work.exists():
+        print(f"continuing from the finished steps in {work}")
+    kept, report = clean_documents(list(iter_text_documents(path)), work_dir=work)
     out = path.with_name(path.stem + ".clean.txt")
     out.write_text(SEPARATOR.join(kept) + SEPARATOR, encoding="utf-8")
     report_path = path.with_name(path.stem + ".clean.report.json")
     report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    shutil.rmtree(work)  # finished: the step results are no longer needed
     return out, report
 
 
@@ -93,6 +104,14 @@ def run(args) -> int:
     if not cfg.data.path or not cfg.data.max_bytes:
         raise ConfigError("set data.path (output file) and data.max_bytes (how much text)")
     out = cfg.resolve(cfg.data.path)
+    done = out.with_name(out.name + ".done.json")
+    if (
+        done.exists()
+        and json.loads(done.read_text(encoding="utf-8"))["max_bytes"] == cfg.data.max_bytes
+    ):
+        print(f"already downloaded: {out} (delete {done.name} to download again)")
+        return 0
     total = fineweb_sample(out, cfg.data.max_bytes)
+    done.write_text(json.dumps({"max_bytes": cfg.data.max_bytes, "bytes": total}), encoding="utf-8")
     print(f"wrote {total:,} bytes to {out}")
     return 0

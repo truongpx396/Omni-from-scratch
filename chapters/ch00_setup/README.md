@@ -1,6 +1,8 @@
 <!-- GENERATED from main.py: edit main.py, not this file -->
 # Chapter 00: Setup and how to use this curriculum
 
+[Open in Colab](https://colab.research.google.com/github/truongpx396/Omni-from-scratch/blob/main/chapters/ch00_setup/main.ipynb) · [Open in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/truongpx396/Omni-from-scratch/blob/main/chapters/ch00_setup/main.ipynb) (free GPU notebooks)
+
 **In one sentence:** you will set up your machine, pick a learning track, and run your first
 check in under fifteen minutes.
 

@@ -89,3 +89,31 @@ def test_resume_gives_identical_loss(tmp_path: Path):
     resumed = train_steps(model2, opt2, sched2, meta["step"], 20)
 
     assert resumed == full
+
+
+def test_save_is_atomic_and_keeps_extra_files(tmp_path: Path):
+    """A second save replaces the folder in one swap and carries over files such as a tokenizer."""
+    from omni.core.checkpoint import find_checkpoint
+
+    model = torch.nn.Linear(3, 2)
+    last = tmp_path / "checkpoints" / "last"
+    save_checkpoint(last, model, step=1)
+    (last / "tokenizer.json").write_text("{}", encoding="utf-8")
+    save_checkpoint(last, model, step=2)
+    assert (last / "tokenizer.json").exists()
+    assert sorted(p.name for p in last.parent.iterdir()) == ["last"]  # no .tmp or .old left
+    assert find_checkpoint(last) == last
+
+
+def test_interrupted_save_leaves_a_loadable_checkpoint(tmp_path: Path):
+    """If a run dies between the two renames, the `.old` folder is found and loaded."""
+    from omni.core.checkpoint import find_checkpoint
+
+    model = torch.nn.Linear(3, 2)
+    last = tmp_path / "last"
+    save_checkpoint(last, model, step=7)
+    last.rename(tmp_path / "last.old")  # the moment after the first rename
+    (tmp_path / "last.tmp").mkdir()  # a half-written new checkpoint
+    assert find_checkpoint(last) == tmp_path / "last.old"
+    assert load_checkpoint(last, torch.nn.Linear(3, 2))["step"] == 7
+    assert find_checkpoint(tmp_path / "missing") is None
