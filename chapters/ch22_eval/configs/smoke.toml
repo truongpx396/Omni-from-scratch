@@ -1,0 +1,11 @@
+# Smoke config for Chapter 22: every task, with each task's default number of items. Tasks that do
+# not fit the checkpoint's kind are skipped with a reason.
+#   omni eval --config chapters/ch22_eval/configs/smoke.toml --ckpt runs/ch11-sft-smoke/checkpoints/last
+
+[run]
+name = "ch22-eval"
+seed = 0
+
+[eval]
+tasks = ["core-mini", "ifeval-mini", "gsm8k-mini", "humaneval-mini", "vqa-mini",
+         "wer-librispeech-mini", "tts-intelligibility", "avqa-mini"]

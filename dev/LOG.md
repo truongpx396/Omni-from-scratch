@@ -13,6 +13,24 @@ Use this format:
 - **Decision:** what you will do next, and why.
 ```
 
+## 2026-12-25: chapters 22–23 on a laptop CPU (evaluation and serving)
+
+- **Question:** do one harness and one server work across every model the earlier chapters made?
+- **Change:** first runs of chapters 22–23 on the smoke checkpoints of chapters 06, 11 and 13–17.
+- **Result:**
+  - The first harness run gave WER 1.0 for speech and 0% for audio-video. Cause: the shared
+    `runs/*-smoke` checkpoints had been overwritten by quick notebook runs (20–60 steps). After the
+    fix and retraining: VQA 70%, WER 0.00 for both speech models, audio-video QA 72%,
+    instruction following 88% (the same as Chapter 11).
+  - Chapter 14's recognizer cannot read Chapter 17's built-in voice even when clean (reference
+    WER 1.0), so `tts-intelligibility` reports that floor next to its score.
+  - Batching: about 1,000 → 10,600 tokens per second from batch 1 to 16. Speculative decoding with
+    an early-exit draft: 24 tokens in 13 target passes, output identical. int8: no change in
+    instruction following; int4 (groups of 64): 88% → 87%.
+  - The server stops audio within a few milliseconds of an interrupt (tests require < 200 ms).
+- **Decision:** chapters 22–23 ready; the evaluation of the full `ch17/thinker-talker` artifact is
+  pending (T141), and full-duplex serving is not part of the server yet.
+
 ## 2026-12-25: release R3 chapters 11–12 on a laptop CPU (Part II smoke runs)
 
 - **Question:** can fine-tuning, LoRA, DPO and GRPO each show a measurable gain on a laptop?

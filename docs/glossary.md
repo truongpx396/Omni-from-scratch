@@ -23,6 +23,9 @@ to show they follow. [18]
 **Barge-in.** The user speaking while the assistant talks; a good assistant stops at once and
 listens. [18]
 
+**Barge-in handling.** A server stopping its spoken answer as soon as the user interrupts, by
+message or by speaking. [23]
+
 **Base model.** A pretrained model that continues text; it has not been taught to follow
 instructions or chat. [11]
 
@@ -36,6 +39,9 @@ vision models often get the parts right and the pairing wrong. [13]
 
 **Bitrate.** Bits per second a codec keeps: codebooks per frame × log2(codebook size) × frames per
 second. [16]
+
+**Bootstrap interval.** An estimate of a score's uncertainty: resample the test items with
+replacement many times and read off the middle 95% of the scores. [22]
 
 **Boundary artifact.** A checkpoint or dataset you can download at the start of a chapter. It lets
 you start that chapter without doing the earlier ones.
@@ -80,6 +86,12 @@ line. [00]
 model predicts a label or a blank per frame, and every spelling that reads as the target counts.
 [14]
 
+**Contamination.** Test data that leaked into training, which inflates scores; found by shared word
+sequences. [22]
+
+**Continuous batching.** Letting finished requests leave a running batch and new ones join at once,
+so no row idles. [23]
+
 **Cosine decay.** A learning-rate schedule that glides from the peak down to a floor along half a
 cosine wave. [05]
 
@@ -103,11 +115,17 @@ the better one relative to a frozen reference model. [12]
 **Document mask.** An attention mask that stops tokens from attending across document boundaries in
 a packed row. [07]
 
+**Early exit.** Using only a model's first layers, plus its output layer, as a cheap draft model.
+[23]
+
 **Embedding table.** A grid with one learned vector per token, or per position. [04]
 
 **Epoch.** One full pass over the training data. Large models often train for less than one epoch.
 
 **Evaluation.** Measuring the loss on held-out text the model never trains on. [05]
+
+**Evaluation harness.** Code that loads a model, runs a set of tasks on it, and reports the scores
+the same way every time. [22]
 
 **Feed-forward block.** The part of a transformer block that widens each vector, applies a smooth
 curve, and narrows it back. [04]
@@ -165,6 +183,9 @@ says, which helps it plan. [18]
 **Instruction tuning.** Supervised fine-tuning on conversations, so a base model learns to answer
 instead of continue. [11]
 
+**Intelligibility.** How well a speech recognizer can transcribe generated speech; a proxy for
+speech quality. [22]
+
 **Interleaving.** Ordering sound and picture tokens by time, in chunks, so a model reads them in the
 order they happened. [15]
 
@@ -185,6 +206,9 @@ learned weights. [04]
 
 **Learning rate.** How big a step the optimizer takes on each update. Too big and training explodes.
 Too small and it crawls. [01]
+
+**Left padding.** Padding prompts at the start, so every prompt in a batch ends at the same
+position. [23]
 
 **Load-balance loss.** An extra loss that keeps a mixture-of-experts router from sending most tokens
 to a few experts. [06]
@@ -247,6 +271,9 @@ actually makes. [12]
 **Packing.** Joining documents end to end and cutting the stream into full rows, so no compute is
 wasted on padding. [07]
 
+**pass@1.** The share of programming problems solved by a single attempt, checked by running tests.
+[22]
+
 **Patch.** A small square of an image, such as 16 × 16 pixels, flattened into one row of numbers. A
 Vision Transformer reads patches like words. [13]
 
@@ -264,6 +291,9 @@ straight line on a log-log plot. [09]
 
 **Prefetching.** Preparing the next batches in the background while the model trains on the current
 one. [08]
+
+**Prefill.** The first forward pass over the whole prompt, before tokens are written one by one.
+[23]
 
 **Pretraining.** Teaching a model to predict the next token on lots of ordinary text. [05]
 
@@ -324,6 +354,9 @@ speech model does not rely on any single one. [14]
 **Special token.** A token that is a signal, not text, such as end-of-text or the place of an
 image. [02]
 
+**Speculative decoding.** A draft model guesses several tokens and the main model checks them in one
+pass, keeping its own exact output. [23]
+
 **Straight-through estimator.** Passing the gradient across a step that has none, such as rounding
 or picking the nearest entry, as if it were the identity. [16]
 
@@ -345,6 +378,8 @@ model. [17]
 
 **Time to first audio.** How long after a question the first sound of the answer plays; the latency
 a listener feels. [17]
+
+**Time to first token.** The time from a request to the first generated token. [22]
 
 **Token.** A small piece of text, such as a word or part of a word. Models read and write tokens.
 [02]
@@ -383,6 +418,9 @@ part of training. [05]
 generalize. [05]
 
 **Weight tying.** Using the token embedding table as the output layer too. [04]
+
+**Weight-only quantization.** Storing weights in fewer bits (such as 8 or 4) and turning them back
+into floats for each matrix product. [23]
 
 **Word error rate (WER).** The fewest word substitutions, deletions and insertions that turn a
 transcript into the reference, divided by the reference's word count. [14]

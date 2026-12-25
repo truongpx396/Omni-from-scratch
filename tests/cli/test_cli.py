@@ -41,8 +41,8 @@ def test_doctor_exits_zero(capsys):
 
 
 def test_unimplemented_command_names_its_chapter(capsys):
-    assert cli.main(["serve"]) == 2
-    assert "Chapter 23" in capsys.readouterr().err
+    assert cli.main(["speedrun"]) == 2
+    assert "Chapter 24" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(

@@ -29,6 +29,8 @@ dev = [
     "ruff>=0.6",
     "jupytext>=1.16",
     "transformers>=4.45",  # reference models in tests; omni/ uses it only for the reused Mimi codec
+    "fastapi>=0.115",  # Chapter 23's server tests (FastAPI's TestClient needs httpx)
+    "httpx>=0.27",
 ]
 reused = ["transformers>=4.45"]  # the reused Mimi codec only (Chapter 16), loaded through its reference code
 practitioner = ["transformers>=4.45", "peft>=0.12", "trl>=0.11"]  # appendix G only

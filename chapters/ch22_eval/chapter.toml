@@ -1,0 +1,50 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch22"
+slug = "eval"
+title = "Evaluation done right"
+part = "V"
+order = 22
+objectives = [
+  "Load any checkpoint, find its kind, and run only the tasks that fit it",
+  "Score multiple choice by likelihood and generated code by running it safely",
+  "Score images, speech in, speech out and audio-video with the right metric for each",
+  "Measure latency and memory, and check test data for contamination",
+  "Write a report card, and read scores with their uncertainty",
+]
+prerequisites = ["ch11", "ch13", "ch14", "ch17"]
+reading_minutes = 75
+exports = [
+  "omni/eval/contamination.py",
+  "omni/eval/harness.py",
+  "omni/eval/latency.py",
+  "omni/eval/report.py",
+  "omni/eval/tasks/avqa_mini.py",
+  "omni/eval/tasks/core_mini.py",
+  "omni/eval/tasks/humaneval_mini.py",
+  "omni/eval/tasks/tts_intelligibility.py",
+  "omni/eval/tasks/vqa_mini.py",
+  "omni/eval/tasks/wer_librispeech_mini.py",
+]
+boundary_in = ["ch17/thinker-talker"]
+boundary_out = []
+references = [
+  "docs/resources.md#11-evaluation",
+  "docs/resources.md#3-fully-open-model-recipes-weights-data-code-logs",
+  "docs/resources.md#8-omni-any-to-any-models-study-these-architectures",
+]
+reused_components = []
+status = "drafted"
+last_verified = "2026-12-25"
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "required"
+
+[compute]
+full = "none"  # no training; evaluating the full models takes about 1 hour on one 24 GB GPU
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 3.0

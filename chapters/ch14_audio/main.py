@@ -646,8 +646,8 @@ from omni.audio.asr import evaluate_wer, train_asr
 from omni.core.config import load_config
 
 cfg = load_config("configs/smoke.toml", ["run.out_dir=../../runs"])
-if SMOKE:
-    cfg.train.max_steps = cfg.eval.every_steps = 40
+if SMOKE:  # a quick run saves apart from the real one
+    cfg.train.max_steps, cfg.eval.every_steps, cfg.run.name = 40, 40, "ch14-quick"
 start = time.perf_counter()
 asr, data, result = train_asr(cfg)
 print(f"loss {result['first_loss']:.1f} -> {result['final_loss']:.2f} "
@@ -937,9 +937,10 @@ def speech_wer(model, tok, records, window=0.0):
 # %%
 from omni.audio.speech_lm import speech_wer, train_speech_lm
 
+asr_run = f"../../runs/{cfg.run.name}/checkpoints/last"  # the recognizer trained above
 lm_cfg = load_config("configs/smoke.toml", [
-    "run.out_dir=../../runs", "run.name=ch14-speech-lm", "data.path=synthetic:commands",
-    f"audio.encoder=scratch:{Path('../../runs/ch14-smoke/checkpoints/last').resolve()}",
+    "run.out_dir=../../runs", f"run.name=ch14-speech-lm{'-quick' if SMOKE else ''}",
+    "data.path=synthetic:commands", f"audio.encoder=scratch:{Path(asr_run).resolve()}",
     "audio.freeze_encoder=true", f"train.max_steps={30 if SMOKE else 500}"])
 start = time.perf_counter()
 speech_lm, lm_tok, lm_data, lm_result = train_speech_lm(lm_cfg)

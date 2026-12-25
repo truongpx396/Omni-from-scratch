@@ -266,8 +266,8 @@ from omni.core.config import load_config
 from omni.tokenizers.vq import SceneImages, codebook_usage, train_vq_image
 
 cfg = load_config("configs/vq_smoke.toml", ["run.out_dir=../../runs"])
-if SMOKE:
-    cfg.train.max_steps = cfg.eval.every_steps = 20
+if SMOKE:  # a quick run saves apart from the real one
+    cfg.train.max_steps, cfg.eval.every_steps, cfg.run.name = 20, 20, "ch16-vq-quick"
 start = time.perf_counter()
 vqvae, result = train_vq_image(cfg)
 images, _ = SceneImages(64).get_batch("val", 64)
