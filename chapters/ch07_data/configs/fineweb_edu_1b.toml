@@ -1,0 +1,11 @@
+# Recipe config: download about 1 billion tokens of FineWeb-Edu, then clean them.
+#   omni data fineweb-sample --config chapters/ch07_data/configs/fineweb_edu_1b.toml
+#   omni data clean --config chapters/ch07_data/configs/fineweb_edu_1b.toml
+
+[run]
+name = "fineweb-edu-clean-1b"
+seed = 0
+
+[data]
+path = "data/fineweb_edu/text_1b.txt"
+max_bytes = 4_500_000_000

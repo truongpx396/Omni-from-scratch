@@ -1,0 +1,43 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch09"
+slug = "scaling"
+title = "Scaling laws and experiment design"
+part = "I"
+order = 9
+objectives = [
+  "Explain why loss falls as a power law of compute, with a floor",
+  "Design a sweep that changes one knob and grows data with the model",
+  "Fit a scaling law and predict a run with ten times more compute within 5%",
+  "Turn a budget into model size, tokens, time and cost with a planner",
+  "Design small experiments that survive seed noise",
+]
+prerequisites = ["ch06", "ch08"]
+reading_minutes = 75
+exports = [
+  "omni/scaling/laws.py",
+  "omni/scaling/planner.py",
+  "omni/scaling/sweep.py",
+]
+boundary_in = []
+boundary_out = []
+references = [
+  "docs/resources.md#14-core-reading-list-in-order",
+  "docs/resources.md#3-fully-open-model-recipes-weights-data-code-logs",
+  "docs/resources.md#1-courses-books-playbooks",
+]
+reused_components = []
+status = "drafted"
+last_verified = "2026-12-25"
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "required"
+
+[compute]
+full = { hardware = "rtx4090-24gb", hours = 2.0, memory_gb = 12.0, cost_usd = 0.8 }
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 1.0

@@ -1,0 +1,18 @@
+# Smoke config for Chapter 09: a 3-point sweep with short runs, to check the code in a minute.
+# The numbers are too rough to trust; use configs/sweep.toml for real predictions.
+extends = "sweep.toml"
+
+[run]
+name = "ch09-smoke"
+tier = "smoke"
+
+[data]
+max_bytes = 1_000_000
+
+[eval]
+iters = 10
+
+[sweep]
+widths = [32, 48, 64]
+tokens_per_param = 1.0
+predict_factor = 3.0

@@ -13,6 +13,9 @@ pass. [01]
 
 **Batch.** A group of examples processed together in one step. Bigger batches use more memory. [01]
 
+**bf16 (brain floating point).** A 16-bit number format with the range of normal 32-bit numbers but
+fewer digits. GPUs do its math several times faster. [08]
+
 **Boundary artifact.** A checkpoint or dataset you can download at the start of a chapter. It lets
 you start that chapter without doing the earlier ones.
 
@@ -34,6 +37,9 @@ it or use it later. [05]
 
 **Code point.** The number that identifies a character, such as 233 for é. [02]
 
+**Compute-optimal training.** Splitting a compute budget between model size and data so the loss is
+lowest. The usual rule is about 20 tokens per parameter. [09]
+
 **Config.** A small settings file that a run reads. Any value can be changed from the command
 line. [00]
 
@@ -43,7 +49,13 @@ cosine wave. [05]
 **Cross-entropy loss.** The negative log of the probability the model gave to the true answer,
 averaged over examples. [01]
 
+**Decontamination.** Removing training documents that share long word sequences with a test set, so
+test scores stay honest. [07]
+
 **Derivative.** How much a result moves when one input is nudged a little. [01]
+
+**Document mask.** An attention mask that stops tokens from attending across document boundaries in
+a packed row. [07]
 
 **Embedding table.** A grid with one learned vector per token, or per position. [04]
 
@@ -60,6 +72,9 @@ parameter per token. [04]
 **Full run.** The real-size version of a chapter's training. It needs the hardware listed in the
 chapter.
 
+**Fused kernel.** One GPU program that does several operations in a row, without writing the results
+in between to memory. [08]
+
 **Gaussian error linear unit (GELU).** The smooth curve used in transformer feed-forward blocks. [04]
 
 **Gradient.** For each weight, how much the loss would change if that weight changed a little.
@@ -68,19 +83,40 @@ Training moves each weight against its gradient. [01]
 **Gradient accumulation.** Adding up gradients from several small batches before one update, to get
 a big batch's effect with less memory. [05]
 
+**Gradient checkpointing.** Saving memory by recomputing a block's intermediate values during the
+backward pass instead of storing them. [08]
+
 **Gradient clipping.** Shrinking all gradients when their total size is too large, so one bad batch
 cannot wreck training. [05]
+
+**Grouped-query attention (GQA).** Attention where several query heads share one key head and one
+value head. It shrinks the cache used while writing. [06]
 
 **Heap.** A structure that always hands back its largest (or smallest) item quickly. [02]
 
 **Hook.** A small function that does nothing by default, which a later chapter can fill in to
 change training without editing it. [05]
 
+**Jaccard similarity.** The share of items two sets have in common: shared items divided by all
+distinct items. [07]
+
+**Key-value cache.** The stored keys and values of earlier tokens, so writing each new token needs
+only one new step of attention. [06]
+
+**Latent attention.** Attention that caches one small vector per token and rebuilds keys and values
+from it. DeepSeek calls it multi-head latent attention. [06]
+
 **Layer normalization.** Resetting each vector to mean 0 and spread 1, then rescaling it with
 learned weights. [04]
 
 **Learning rate.** How big a step the optimizer takes on each update. Too big and training explodes.
 Too small and it crawls. [01]
+
+**Load-balance loss.** An extra loss that keeps a mixture-of-experts router from sending most tokens
+to a few experts. [06]
+
+**Locality-sensitive hashing (LSH).** Hashing that puts similar items in the same bucket, so only
+items in a shared bucket need comparing. [07]
 
 **Logits.** The raw scores a model outputs, one per possible next token. Softmax turns them into
 probabilities. [04]
@@ -89,16 +125,46 @@ probabilities. [04]
 
 **Memory map.** Reading a file as if it were an array, without loading it all into memory. [05]
 
+**MinHash.** A short signature of a set: the smallest hash under each of many random hash functions.
+Matching entries estimate the Jaccard similarity. [07]
+
+**Mixed precision.** Running most math in a 16-bit format and keeping sensitive parts, such as sums
+in the loss, in 32 bits. [08]
+
+**Mixture-of-experts (MoE).** A layer with many feed-forward experts, where a router sends each
+token to only a few of them. [06]
+
+**Model FLOPs utilization (MFU).** The share of a device's peak speed spent on the model's own math.
+Good GPU runs reach 30% to 50%. [08]
+
 **Multi-head attention (MHA).** Several attention heads running side by side, each looking for
 different patterns. [03]
 
 **Multi-layer perceptron (MLP).** Layers of neurons in a row. [01]
 
+**Muon.** An optimizer for weight matrices. It makes the momentum update orthogonal, so every
+direction gets an equal push. [08]
+
 **Neuron.** A weighted sum of inputs plus a bias, usually passed through a curve such as tanh. [01]
 
 **Optimizer.** The rule that updates the weights from the gradients. AdamW is the usual choice.
 
+**Packing.** Joining documents end to end and cutting the stream into full rows, so no compute is
+wasted on padding. [07]
+
+**Power law.** A curve where each 10x of the input multiplies the output by the same factor. A
+straight line on a log-log plot. [09]
+
+**Prefetching.** Preparing the next batches in the background while the model trains on the current
+one. [08]
+
 **Pretraining.** Teaching a model to predict the next token on lots of ordinary text. [05]
+
+**Profiler.** A tool that records every operation in a few steps, with its time, so you can see what
+is slow. [08]
+
+**Query-key normalization (QK-norm).** Normalizing queries and keys before attention, which keeps
+attention scores from growing too large. [06]
 
 **Query, key and value.** The three vectors each token makes in attention: what it looks for, what
 it offers as a label, and what it hands over. [03]
@@ -106,8 +172,18 @@ it offers as a label, and what it hands over. [03]
 **Residual connection.** Adding a layer's output to its input, so the original signal always has a
 direct path. [04]
 
+**RMSNorm.** A simpler layer normalization: divide each vector by its root mean square, then scale.
+[06]
+
+**Rotary position embeddings (RoPE).** Encoding position by rotating each query and key by an angle
+that grows with the position. [06]
+
 **Sampling.** Picking the next token at random, following the model's probabilities. Greedy,
 temperature, top-k and top-p are different ways to do it. [04]
+
+**Scaling law.** A fitted power law that predicts the loss of a bigger run from smaller ones. [09]
+
+**Shard.** One of many fixed-size files that together hold a large dataset. [07]
 
 **Smoke run.** A tiny version of a chapter's run that finishes in under 10 minutes on a laptop. It
 proves the code works, not that the model is good. [00]
@@ -117,10 +193,18 @@ proves the code works, not that the model is good. [00]
 **Special token.** A token that is a signal, not text, such as end-of-text or the place of an
 image. [02]
 
+**Sweep.** A series of runs where one setting changes and everything else stays fixed. [09]
+
+**SwiGLU.** A feed-forward block where one projection, passed through a smooth curve, gates another.
+[06]
+
 **Tensor.** A grid of numbers with a shape. [01]
 
 **Token.** A small piece of text, such as a word or part of a word. Models read and write tokens.
 [02]
+
+**torch.compile.** A PyTorch function that traces a model and fuses its operations into faster
+kernels. [08]
 
 **Track.** A path through the chapters that fits your hardware: laptop, single-GPU, scale-up, or
 practitioner. [00]

@@ -1,0 +1,5 @@
+Full run pending: configs/full.toml (about 4.5 GB of FineWeb-Edu text, about 1 billion tokens).
+Owner: maintainers (task T088). Needs a machine with about 32 GB of RAM, for a few hours:
+  omni data fineweb-sample --config chapters/ch07_data/configs/fineweb_edu_1b.toml
+  omni data clean --config chapters/ch07_data/configs/full.toml
+When done: save the report and timings here, and publish ch07/fineweb-edu-clean-1b.

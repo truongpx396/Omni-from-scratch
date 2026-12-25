@@ -76,3 +76,20 @@ def test_parquet_text_respects_the_byte_budget(tmp_path):
     assert written == len(text.encode("utf-8")) <= 200
     assert text.startswith("document number 0" + SEPARATOR)
     assert text.endswith(SEPARATOR)  # never cuts a document in half
+
+
+def test_clean_recipe_writes_clean_text_and_a_report(tmp_path, capsys):
+    """`omni data clean` drops a fragment and an exact copy, and reports both."""
+    pytest.importorskip("numpy")
+    good = "The river carries soil from the hills down to the wide valley floor below. " * 8
+    other = "Plants turn light, water and air into sugar, and they release oxygen as well. " * 8
+    text = "\n<|eos|>\n".join([good, other, good, "Page 3 of 7"]) + "\n<|eos|>\n"
+    (tmp_path / "docs.txt").write_text(text, encoding="utf-8")
+    cfg = tmp_path / "c.toml"
+    cfg.write_text('[run]\nseed = 0\n[data]\npath = "docs.txt"\n', encoding="utf-8")
+    (tmp_path / "pyproject.toml").write_text("", encoding="utf-8")  # marks the root for resolve()
+    assert cli.main(["data", "clean", "--config", str(cfg)]) == 0
+    assert "kept 2 of 4 documents" in capsys.readouterr().out
+    report = (tmp_path / "docs.clean.report.json").read_text(encoding="utf-8")
+    assert '"exact_duplicates": 1' in report and '"filter:min_words": 1' in report
+    assert (tmp_path / "docs.clean.txt").read_text(encoding="utf-8").count("<|eos|>") == 2

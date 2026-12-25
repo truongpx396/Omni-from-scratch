@@ -149,6 +149,7 @@ class OptimConfig:
     name: str = "adamw"  # adamw | muon+adamw | sgd
     lr: float = 3e-4
     muon_lr: float = 0.02
+    fused: bool = False  # one fused kernel for the AdamW update (Chapter 08)
     weight_decay: float = 0.1
     betas: list = field(default_factory=lambda: [0.9, 0.95])
     schedule: str = "cosine"  # cosine | wsd | constant
@@ -183,6 +184,16 @@ class EvalConfig:
 
 
 @dataclass
+class SweepConfig:
+    """A scaling sweep (Chapter 09): one model per width, tokens in proportion to its size."""
+
+    widths: list = field(default_factory=list)  # d_model of each sweep model
+    tokens_per_param: float = 20.0  # training tokens per non-embedding parameter
+    head_dim: int = 16  # n_heads = d_model // head_dim, so every head has the same size
+    predict_factor: float = 10.0  # predict a run with this many times the largest compute
+
+
+@dataclass
 class LogConfig:
     """Logging."""
 
@@ -207,6 +218,7 @@ class Config:
     precision: PrecisionConfig = field(default_factory=PrecisionConfig)
     parallel: ParallelConfig = field(default_factory=ParallelConfig)
     eval: EvalConfig = field(default_factory=EvalConfig)
+    sweep: SweepConfig = field(default_factory=SweepConfig)
     log: LogConfig = field(default_factory=LogConfig)
     source: str | None = field(default=None, repr=False)  # the file it was loaded from
 

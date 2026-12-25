@@ -11,7 +11,7 @@ chapter, the value, the run that measured it, and the date.
 | US1 | S3 | validation loss target for the full pretraining run | ch05 | pending | | |
 | US2 | IT | throughput, memory and loss range per efficiency technique | ch08 | pending | | |
 | US2 | S2 | cumulative throughput factor over the naive baseline | ch08 | pending | | |
-| US2 | S3 | scaling-law prediction tolerance for a 10× run | ch09 | pending | | |
+| US2 | S3 | scaling-law prediction tolerance for a 10× run | ch09 | ≤ 5% (measured 0.2% on the CPU sweep) | `chapters/ch09_scaling/expected/prediction.md` | 2026-12-25 |
 | US3 | S1 | image question-answering score on the chapter set | ch13 | pending | | |
 | US3 | S2 | word error rate range for spoken questions | ch14 | pending | | |
 | US4 | S1 | speech codec reconstruction quality and bitrate | ch16 | pending | | |

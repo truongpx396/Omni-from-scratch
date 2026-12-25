@@ -1,0 +1,5 @@
+GPU benchmark pending: configs/full.toml (Chapter 05's 36M-parameter model, 300 steps per rung).
+Owner: maintainers (task T094). Needs one 24 GB GPU for about 30 minutes:
+  omni bench all --config chapters/ch08_efficiency/configs/full.toml --device cuda
+Target (SC-006): at least 3x the baseline's tokens per second at equal or better validation loss.
+When done: save the table as bench_table.md here, and log the run in dev/LOG.md.

@@ -1,0 +1,6 @@
+GPU sweep pending: configs/full.toml (widths 128 to 512, 6 layers, 20 tokens per parameter, on
+Chapter 07's cleaned FineWeb-Edu). Owner: maintainers (task T098, scale-up part). Needs one 24 GB
+GPU for about 2 hours, after Chapter 07's 1B cleaning run:
+  uv run python chapters/ch09_scaling/summary.py --config chapters/ch09_scaling/configs/full.toml --device cuda --check
+When done: save the sweep, the fit and the 10x check as prediction_gpu.md here, and log the run in
+dev/LOG.md. The CPU sweep and check (error 0.2%) are in prediction.md.

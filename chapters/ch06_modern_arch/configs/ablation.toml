@@ -1,0 +1,23 @@
+# Settings for the test drives in section 9: a short, fixed training run per upgrade.
+[run]
+name = "ch06-ablation"
+seed = 0
+tier = "smoke"
+
+[data]
+seq_len = 128
+
+[train]
+max_steps = 400
+batch_size = 16
+
+[optim]
+lr = 0.004
+warmup_steps = 20
+
+[eval]
+every_steps = 400
+iters = 20
+
+[log]
+every_steps = 1000

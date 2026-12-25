@@ -4,11 +4,12 @@ Recipes:
 - `fineweb-sample`: download FineWeb-Edu (sample-10BT) Parquet shards one at a time and write their
   text to `data.path`, until `data.max_bytes` bytes. Documents are separated by `<|eos|>` lines,
   the same format as the bundled sample. The pretrain stage tokenizes this file into shards.
-
-Needs the `data` dependency group: `uv sync --group data`. Chapter 07 adds filtering, deduplication
-and mixing recipes.
+  Needs the `data` dependency group: `uv sync --group data`.
+- `clean` (Chapter 07): filter, deduplicate and decontaminate the documents in `data.path`. Writes
+  `<name>.clean.txt` (same format) and `<name>.clean.report.json` next to it.
 """
 
+import json
 from pathlib import Path
 
 from omni.core.config import load_config
@@ -22,7 +23,9 @@ SEPARATOR = "\n<|eos|>\n"
 
 def add_arguments(parser) -> None:
     """Register `omni data` arguments."""
-    parser.add_argument("recipe", choices=["fineweb-sample"], help="which data recipe to run")
+    parser.add_argument(
+        "recipe", choices=["fineweb-sample", "clean"], help="which data recipe to run"
+    )
     parser.add_argument("--config", required=True, help="a TOML config with data.path")
     parser.add_argument("overrides", nargs="*", help="section.key=value overrides")
 
@@ -63,9 +66,30 @@ def fineweb_sample(out_path: Path, max_bytes: int) -> int:
     return total
 
 
+def clean_file(path: Path) -> tuple[Path, dict]:
+    """Clean the documents of a `<|eos|>`-separated text file; return the output path and report."""
+    from omni.data.pipeline.clean import clean_documents
+    from omni.data.pipeline.download import iter_text_documents
+
+    if not path.exists():
+        raise ConfigError(f"no such data file: {path}")
+    kept, report = clean_documents(list(iter_text_documents(path)))
+    out = path.with_name(path.stem + ".clean.txt")
+    out.write_text(SEPARATOR.join(kept) + SEPARATOR, encoding="utf-8")
+    report_path = path.with_name(path.stem + ".clean.report.json")
+    report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return out, report
+
+
 def run(args) -> int:
     """Run the chosen recipe."""
     cfg = load_config(args.config, args.overrides)
+    if args.recipe == "clean":
+        if not cfg.data.path:
+            raise ConfigError("set data.path (the text file to clean)")
+        out, report = clean_file(cfg.resolve(cfg.data.path))
+        print(f"kept {report['documents_out']} of {report['documents_in']} documents -> {out}")
+        return 0
     if not cfg.data.path or not cfg.data.max_bytes:
         raise ConfigError("set data.path (output file) and data.max_bytes (how much text)")
     out = cfg.resolve(cfg.data.path)

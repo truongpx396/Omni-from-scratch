@@ -56,7 +56,7 @@ uv run python chapters/ch13_vision/summary.py --config chapters/ch13_vision/conf
 ## V4. Efficiency is measured (US2, SC-006)
 
 ```bash
-omni bench all --config chapters/ch08_efficiency/configs/full.toml --steps 200   # GPU
+omni bench all --config chapters/ch08_efficiency/configs/full.toml --device cuda   # GPU
 ```
 
 **Expected**: a table of throughput, memory, and validation loss per technique vs. the naive
@@ -65,8 +65,11 @@ ch05 baseline. Cumulative speed-up ≥ 3× at equal-or-better loss on the refere
 ## V5. Scaling-law prediction (US2, SC-007)
 
 ```bash
-omni train pretrain --config chapters/ch09_scaling/configs/sweep.toml     # series of tiny runs
-uv run python chapters/ch09_scaling/summary.py --fit runs/sweep-*/ --predict 10x
+# five tiny runs, a power-law fit, a prediction for 10x the compute, then that run as a check
+uv run python chapters/ch09_scaling/summary.py --config chapters/ch09_scaling/configs/sweep.toml --check
+# or fit sweeps you already ran
+uv run python chapters/ch09_scaling/summary.py --config chapters/ch09_scaling/configs/sweep.toml \
+    --fit runs/ch09-sweep/sweep.jsonl --predict 10x
 ```
 
 **Expected**: the predicted loss of the 10× run is within 5% of the measured one (reference log

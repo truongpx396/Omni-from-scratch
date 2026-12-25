@@ -7,6 +7,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Part I chapters 06–09 (release R2, except Chapter 10):** 06 (modern architecture), 07 (data
+  at scale), 08 (efficiency on one GPU) and 09 (scaling laws), each with tests, exercises,
+  solutions, configs, expected outputs and bonus notes.
+- Library modules generated from these chapters: `omni/nn/modern/` (RoPE, RMSNorm, SwiGLU,
+  QK-norm, grouped-query and latent attention, mixture-of-experts, KV cache, `ModernGPT`),
+  `omni/train/stages/pretrain_modern.py`, `omni/data/pipeline/` (streaming, quality filters,
+  exact and MinHash deduplication, decontamination, mixing, packing, shards),
+  `omni/data/prefetch.py`, `omni/train/precision.py`, `omni/train/optim/` (Muon + AdamW in one
+  optimizer, optimizer builder), `omni/train/hooks.py` (`hooks_from_config`),
+  `omni/bench/harness.py` (efficiency ladder), `omni/scaling/` (sweeps, power-law fits, planner).
+- Commands: `omni train pretrain-modern`, `omni data clean`, `omni bench`, `omni plan`.
+- `omni train` passes Chapter 08's hooks (precision, compile, optimizer) and a CUDA device, when
+  available, to stages that accept them. Both pretrain stages take an optional `device`.
+- Config fields `optim.fused` and a `[sweep]` section (`widths`, `tokens_per_param`, `head_dim`,
+  `predict_factor`).
+- 29 new glossary terms.
+
 - **Part 0 and Part I up to Chapter 05 (release R1):** chapters 00 (setup), 01 (autograd), 02
   (tokenization), 04 (GPT) and 05 (pretraining), each with tests, exercises, solutions, configs
   and expected outputs. The pilot chapter 03 is closed: it uses the shared config loader and the
