@@ -655,26 +655,32 @@ chapter depends on.
 
 ### Chapter 10: Multi-GPU and distributed training
 
-- [ ] T148 [P] [US8] Write `chapters/ch10_distributed/tests/test_equivalence.py`, CPU `gloo` with 2 spawned processes:
+- [X] T148 [P] [US8] Write `chapters/ch10_distributed/tests/test_equivalence.py`, CPU `gloo` with 2 spawned processes:
   - DDP gradients equal single-process gradients;
   - an FSDP2-sharded state dict save→load equals the full state dict;
   - column/row-parallel linear (TP) equals dense;
   - a toy 1F1B pipeline schedule gives the same loss as sequential;
   - ring attention (CP) equals full attention;
   - expert-parallel all-to-all MoE equals local MoE.
-- [ ] T149 [P] [US8] Write `chapters/ch10_distributed/tests/test_multigpu.py` (`@pytest.mark.multigpu`: 2-GPU DDP/FSDP throughput ≥ 1.8× single GPU) and `tests/test_smoke.py` (`--simulate --world-size 4` on CPU)
-- [ ] T150 [US8] Write `chapters/ch10_distributed/main.py`:
+- [X] T149 [P] [US8] Write `chapters/ch10_distributed/tests/test_multigpu.py` (`@pytest.mark.multigpu`: 2-GPU DDP/FSDP throughput ≥ 1.8× single GPU) and `tests/test_smoke.py` (`--simulate --world-size 4` on CPU)
+  - *Note:* the smoke test runs `omni train pretrain --simulate 4` (the launcher's simulate mode is a flag of `omni train`, because chapter sources cannot have a `__main__` guard). The multi-GPU test is skipped without 2 GPUs.
+- [X] T150 [US8] Write `chapters/ch10_distributed/main.py`:
+  - *Note:* data parallelism is a minimal in-place implementation (broadcast + gradient hooks) rather than PyTorch's DDP wrapper, so parameter names and checkpoints stay unchanged. Each strategy ships a check function (`*_matches_*`) that the chapter and tests run through `simulate`. Expert parallelism is forward-only.
   - why parallelism; collectives (all-reduce, all-gather, reduce-scatter, all-to-all) with CPU demos;
   - DDP (export `omni/train/distributed/ddp.py`); FSDP2 with `fully_shard` (`omni/train/distributed/fsdp.py`);
   - TP (`omni/train/distributed/tp.py`), PP (`omni/train/distributed/pp.py`), CP (`omni/train/distributed/cp.py`), EP (`omni/train/distributed/ep.py`) as minimal picotron-style implementations;
   - the launcher with a `--simulate` mode (`omni/train/distributed/launch.py`); communication overlap; choosing a strategy.
-- [ ] T151 [US8] Export `distributed_hooks(config, base: TrainHooks) -> TrainHooks` in `omni/train/distributed/launch.py`. It returns `base` with `wrap_model` set for `parallel.strategy` in {ddp, fsdp, fsdp+ep} and unchanged for `single`. Use it from ch10's configs via `omni train pretrain --config chapters/ch10_distributed/configs/fsdp.toml`. Add `tests/test_hooks.py`: single → identical to `hooks_from_config`; ddp under 2-process gloo → same loss as single-process. No ch05 or ch08 module is edited
+- [X] T151 [US8] Export `distributed_hooks(config, base: TrainHooks) -> TrainHooks` in `omni/train/distributed/launch.py`. It returns `base` with `wrap_model` set for `parallel.strategy` in {ddp, fsdp, fsdp+ep} and unchanged for `single`. Use it from ch10's configs via `omni train pretrain --config chapters/ch10_distributed/configs/fsdp.toml`. Add `tests/test_hooks.py`: single → identical to `hooks_from_config`; ddp under 2-process gloo → same loss as single-process. No ch05 or ch08 module is edited
+  - *Note:* `distributed_hooks` supports `single`, `ddp` and `fsdp`; `fsdp+ep` raises a clear error (a differentiable all-to-all is bonus 02 territory). `omni train` uses it under `torchrun`; resuming distributed runs is not supported yet. The hooks test checks both ddp and fsdp against one process.
 - [ ] T152 [US8] Write `chapters/ch10_distributed/chapter.toml`, `configs/smoke.toml`, `configs/ddp.toml`, `configs/fsdp.toml`, exercises (warmup: measure all-reduce bandwidth; core: FSDP + activation checkpointing; stretch: 2-D parallel TP×DP) + solutions, and bonus `bonus/01_comm_overlap/`, `bonus/02_torchtitan_megatron_tour/`. Run on 2+ GPUs; save the scaling-efficiency table in `expected/outputs.md`
+  - *Done, except the GPU run:* `chapters/ch10_distributed/expected/PENDING` (2-GPU scaling table). `configs/full.toml` is the base that `ddp.toml` and `fsdp.toml` extend.
 
 ### Appendices for US8
 
-- [ ] T153 [P] [US8] Write `docs/hardware-and-cost.md` and `appendix/E_hardware_cost/README.md`: GPU memory/throughput table, cloud pricing method (with date), how to estimate with `omni plan`, worked examples for the baseline and pro tiers
+- [X] T153 [P] [US8] Write `docs/hardware-and-cost.md` and `appendix/E_hardware_cost/README.md`: GPU memory/throughput table, cloud pricing method (with date), how to estimate with `omni plan`, worked examples for the baseline and pro tiers
+  - *Note:* worked examples use `omni plan` output for the baseline (24 h on one 24 GB GPU), pro (8×H100 for 8 h at 90% scaling efficiency) and free-notebook budgets.
 - [ ] T154 [US8] Write `appendix/G_practitioner_finetune_open_omni/main.py` (chapter anatomy): when to build vs. fine-tune (decision guide), then fine-tuning a small open omni model with LoRA on a custom spoken-QA task using `transformers`/`peft`/`trl` (practitioner group only). Add `appendix/G_practitioner_finetune_open_omni/tests/test_smoke.py` (`@pytest.mark.net`, tiny random-weight model), configs, and expected outputs
+  - *Done, except the full run:* the smoke run fine-tunes `hf-internal-testing/tiny-random-LlamaForCausalLM` on spoken-instruction transcripts (0% → 13% exact). The full config names Qwen2.5-Omni-7B (card: Apache 2.0); its audio fine-tune is pending (`expected/PENDING`). Tests needing the Hub are marked `net`.
 
 **Checkpoint**: US8 is complete.
 

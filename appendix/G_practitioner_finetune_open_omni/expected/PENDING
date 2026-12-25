@@ -1,0 +1,7 @@
+Full run pending. Owner: maintainers (task T154). Needs one 24 GB GPU, about 2 hours.
+1. uv sync --group practitioner, and read the license file of Qwen/Qwen2.5-Omni-7B.
+2. Load the model's processor and Thinker; build prompts from the audio of
+   data/samples/audio/spoken_instruct (or a larger set from synth_speech.write_pairs).
+3. Fine-tune with configs/full.toml (LoRA rank 16, bf16, gradient checkpointing).
+When done: record held-out exact match before and after in expected/outputs.md, and log the run in
+dev/LOG.md.
