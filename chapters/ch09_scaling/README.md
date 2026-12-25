@@ -1,6 +1,8 @@
 <!-- GENERATED from main.py: edit main.py, not this file -->
 # Chapter 09: Scaling laws and experiment design
 
+[Open in Colab](https://colab.research.google.com/github/truongpx396/Omni-from-scratch/blob/main/chapters/ch09_scaling/main.ipynb) · [Open in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/truongpx396/Omni-from-scratch/blob/main/chapters/ch09_scaling/main.ipynb) (free GPU notebooks)
+
 **In one sentence:** you will train a few tiny models, fit a curve through their results, and
 predict the loss of a model ten times bigger before you train it.
 
@@ -172,8 +174,10 @@ from pathlib import Path
 import torch
 
 from omni.bench.harness import build_model
+from omni.core.checkpoint import find_checkpoint
+from omni.core.config import config_sha
 from omni.core.seed import seed_everything
-from omni.train.loop import batch_size, train
+from omni.train.loop import batch_size, evaluate, train
 
 
 def non_embedding_params(model):
@@ -199,31 +203,54 @@ def plan_point(cfg, data, d_model, tokens=None):
     return c, model, row
 ```
 
-Running a point trains the planned model and adds its validation loss to the row. A sweep runs
-every width and writes each row to a file as soon as it finishes, so a crash keeps them.
+Running a point trains the planned model and adds its validation loss to the row. On a GPU, a
+sweep can take hours, and it may stop halfway. Two habits make it safe to run again:
+
+- each point gets its own folder with checkpoints, so a stopped point continues where it was;
+- each finished row is written at once, tagged with a fingerprint of its exact settings. A rerun
+  skips the rows it already has, and redoes any whose settings changed.
+
+Here is one point.
 
 ```python
-def run_point(cfg, data, d_model, device="cpu"):
-    """Train one sweep model; return its row with val_loss and seconds added."""
+def run_point(cfg, data, d_model, device="cpu", run_dir=None):
+    """Train one sweep model, continuing from run_dir's checkpoint; return its row with val_loss."""
     c, model, row = plan_point(cfg, data, d_model)
+    resume = find_checkpoint(Path(run_dir) / "checkpoints" / "last") if run_dir else None
     start = time.perf_counter()
-    result = train(model, data, c, device=device)
-    return {**row, "val_loss": result["val_loss"], "seconds": round(time.perf_counter() - start, 1)}
+    result = train(model, data, c, run_dir=run_dir and Path(run_dir), resume=resume, device=device)
+    loss = result["val_loss"]
+    if loss is None:  # the checkpoint was already at the last step
+        loss = evaluate(model, data, c, device=device)
+    return {**row, "val_loss": loss, "seconds": round(time.perf_counter() - start, 1),
+            "settings": config_sha(c)}
+```
 
+The sweep runs every width. It starts by reading the rows that earlier runs saved, and keeps
+those whose fingerprint still matches.
 
-def run_sweep(cfg, data, out_file=None, device="cpu"):
-    """Run every width in sweep.widths; print and return the rows, and write them to out_file."""
-    rows = []
-    if out_file:
-        Path(out_file).unlink(missing_ok=True)  # a new sweep starts a new file
+```python
+def run_sweep(cfg, data, out_file=None, device="cpu", fresh=False):
+    """Run every width in sweep.widths, skipping rows already in out_file; print and return rows."""
+    out_file = Path(out_file) if out_file else None
+    plans = {d: config_sha(plan_point(cfg, data, d)[0]) for d in cfg.sweep.widths}
+    done = {} if fresh or not out_file or not out_file.exists() else {
+        r.get("settings"): r for r in load_rows([out_file])}
+    rows = [done[plans[d]] for d in cfg.sweep.widths if plans[d] in done]
+    if out_file:  # keep only rows that match today's settings
+        out_file.parent.mkdir(parents=True, exist_ok=True)
+        out_file.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
     for d_model in cfg.sweep.widths:
-        rows.append(run_point(cfg, data, d_model, device))
+        if plans[d_model] in done:
+            print(format_row(done[plans[d_model]]), "(saved earlier)")
+            continue
+        point_dir = out_file.parent / f"d{d_model}" if out_file else None
+        rows.append(run_point(cfg, data, d_model, device, point_dir))
         print(format_row(rows[-1]))
         if out_file:
-            Path(out_file).parent.mkdir(parents=True, exist_ok=True)
             with open(out_file, "a", encoding="utf-8") as f:
                 f.write(json.dumps(rows[-1]) + "\n")
-    return rows
+    return sorted(rows, key=lambda r: r["compute"])
 
 
 def format_row(row):
@@ -292,7 +319,7 @@ width = width_for_compute(cfg, data, target)
 planned = plan_point(cfg, data, width)[2]
 guess = float(predict(fit, planned["compute"]))
 print(f"plan: d_model {width}, compute {planned['compute']:.2e}, predicted loss {guess:.3f}")
-measured = run_point(cfg, data, width)["val_loss"]
+measured = run_point(cfg, data, width, run_dir=f"../../runs/{cfg.run.name}/check")["val_loss"]
 print(f"measured loss {measured:.3f}   error {abs(guess - measured) / measured:.1%}")
 ```
 
@@ -435,8 +462,8 @@ train the big one directly. Bonus 01 shows how.
 ## 10. The whole chapter in one command
 
 The function below runs a sweep, or reads finished sweep files, fits the law and predicts a
-bigger run. With `--check` it also trains that run and reports the error. It goes into
-`summary.py`.
+bigger run. With `--check` it also trains that run and reports the error. If it stops, run the
+same command again: it continues. Add `--fresh` to start over. It goes into `summary.py`.
 
 ```python
 def main(argv=None):
@@ -454,20 +481,21 @@ def main(argv=None):
     parser.add_argument("--fit", nargs="*", help="sweep.jsonl files to fit instead of running")
     parser.add_argument("--predict", default=None, help="compute factor to predict, like 10x")
     parser.add_argument("--check", action="store_true", help="also train the predicted run")
+    parser.add_argument("--fresh", action="store_true", help="ignore rows saved by earlier runs")
     parser.add_argument("--device", default="cpu", help="cpu or cuda")
     parser.add_argument("overrides", nargs="*", help="section.key=value overrides")
     args = parser.parse_args(argv)
     cfg = load_config(args.config, args.overrides)
     data = prepare_data(cfg)
     out = Path(cfg.run.out_dir) / cfg.run.name / "sweep.jsonl"
-    rows = load_rows(args.fit) if args.fit else run_sweep(cfg, data, out, args.device)
+    rows = load_rows(args.fit) if args.fit else run_sweep(cfg, data, out, args.device, args.fresh)
     fit = fit_power_law([r["compute"] for r in rows], [r["val_loss"] for r in rows])
     factor = float(args.predict.rstrip("x")) if args.predict else cfg.sweep.predict_factor
     width = width_for_compute(cfg, data, factor * rows[-1]["compute"])
     guess = float(predict(fit, plan_point(cfg, data, width)[2]["compute"]))
     print(f"fit {fit}; predicted loss of a {factor:g}x run (d_model {width}): {guess:.3f}")
     if args.check:
-        measured = run_point(cfg, data, width, args.device)["val_loss"]
+        measured = run_point(cfg, data, width, args.device, out.parent / "check")["val_loss"]
         print(f"measured {measured:.3f}, error {abs(guess - measured) / measured:.1%}")
 ```
 

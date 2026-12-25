@@ -49,7 +49,9 @@ def capabilities(device: torch.device) -> Capabilities:
             device="cuda",
             name=props.name,
             memory_gb=round(props.total_memory / 1e9, 1),
-            bf16=torch.cuda.is_bf16_supported(),
+            # Native bf16 needs Ampere (compute capability 8.0) or newer. Older GPUs such as the T4
+            # (7.5) on free Colab and Kaggle only emulate it: it works, but slowly.
+            bf16=major >= 8,
             fp8=major >= 9,  # Hopper (H100) and newer
             compile_supported=not on_windows,
             flash_sdpa=major >= 8,

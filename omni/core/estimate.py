@@ -28,6 +28,8 @@ class Hardware:
 
 HARDWARE = {
     "laptop-cpu": Hardware("laptop-cpu", 0.5, 16, 0.0, 0.3),
+    # Free on Colab and Kaggle. fp32 peak: the T4 has no fast bf16, and the loop does not use fp16.
+    "t4-16gb": Hardware("t4-16gb", 8.1, 16, 0.0, 0.3),
     "rtx4090-24gb": Hardware("rtx4090-24gb", 165, 24, 0.40, 0.35),
     "a10g-24gb": Hardware("a10g-24gb", 125, 24, 1.00, 0.35),
     "l4-24gb": Hardware("l4-24gb", 121, 24, 0.80, 0.35),

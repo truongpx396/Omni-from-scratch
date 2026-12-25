@@ -1,6 +1,8 @@
 <!-- GENERATED from main.py: edit main.py, not this file -->
 # Chapter 03: Attention from scratch
 
+[Open in Colab](https://colab.research.google.com/github/truongpx396/Omni-from-scratch/blob/main/chapters/ch03_attention/main.ipynb) · [Open in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/truongpx396/Omni-from-scratch/blob/main/chapters/ch03_attention/main.ipynb) (free GPU notebooks)
+
 **In one sentence:** attention lets every word in a sentence look at the other words and
 pull in the information it needs.
 

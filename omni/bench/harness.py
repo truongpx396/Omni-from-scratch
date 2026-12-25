@@ -1,13 +1,14 @@
 # GENERATED from chapters/ch08_efficiency/main.py: edit the chapter source, not this file.
 """Library code from chapters/ch08_efficiency (see its README for the explanation)."""
 
+import json
 import time
 from pathlib import Path
 
 import torch
 
 # The rest are for the ladder in section 12, which completes this file.
-from omni.core.config import load_config
+from omni.core.config import config_sha, load_config
 from omni.core.device import capabilities
 from omni.core.estimate import flops_per_token
 from omni.core.seed import seed_everything
@@ -115,9 +116,13 @@ def bench_config(cfg, data, device="cpu", warmup=2):
             "peak_gb": torch.cuda.max_memory_allocated() / 1e9 if on_gpu else None}
 
 
-def run_ladder(config_path, overrides=(), data=None, device="cpu", ladder=LADDER):
-    """Benchmark each rung with every earlier rung switched on; return one row per rung."""
+def run_ladder(config_path, overrides=(), data=None, device="cpu", ladder=LADDER, results=None):
+    """Benchmark each rung on top of the earlier ones; reuse rows already saved in `results`."""
     rows, active = [], list(overrides)
+    saved = {}
+    if results and Path(results).exists():
+        lines = Path(results).read_text(encoding="utf-8").splitlines()
+        saved = {r["key"]: r for r in map(json.loads, lines) if r.get("key")}
     data = data or prepare_data(load_config(config_path, active))
     for name, rung in ladder:
         reason = skip_reason(rung, device)
@@ -125,7 +130,14 @@ def run_ladder(config_path, overrides=(), data=None, device="cpu", ladder=LADDER
             rows.append({"name": name, "skipped": reason})
             continue
         active += rung
-        rows.append({"name": name, **bench_config(load_config(config_path, active), data, device)})
+        cfg = load_config(config_path, active)
+        key = f"{config_sha(cfg)}:{device}"  # the exact settings of this rung
+        rows.append(saved.get(key) or {"name": name, "key": key,
+                                       **bench_config(cfg, data, device)})
+        if results and key not in saved:  # save each finished rung at once
+            Path(results).parent.mkdir(parents=True, exist_ok=True)
+            with open(results, "a", encoding="utf-8") as f:
+                f.write(json.dumps(rows[-1]) + "\n")
     return rows
 
 

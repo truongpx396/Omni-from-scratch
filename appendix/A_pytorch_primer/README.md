@@ -1,6 +1,8 @@
 <!-- GENERATED from main.py: edit main.py, not this file -->
 # Appendix A: PyTorch primer
 
+[Open in Colab](https://colab.research.google.com/github/truongpx396/Omni-from-scratch/blob/main/appendix/A_pytorch_primer/main.ipynb) · [Open in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/truongpx396/Omni-from-scratch/blob/main/appendix/A_pytorch_primer/main.ipynb) (free GPU notebooks)
+
 **In one sentence:** you will learn the six PyTorch tools that every chapter uses, each in a
 few lines.
 

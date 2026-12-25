@@ -27,6 +27,7 @@ omni model. Every chapter runs on a laptop first and shows you how to scale up.
 | Track | Hardware | What you run |
 |---|---|---|
 | Laptop | 16 GB RAM, no GPU | Every chapter's smoke run (under 10 minutes each) |
+| Free cloud GPU | Colab or Kaggle (a T4) | Every chapter notebook: use the **Open in Colab / Kaggle** links on each chapter page ([setup](setup/cloud-notebooks.md)) |
 | Single-GPU | one 24 GB GPU | Full runs and the baseline capstone (≤ 24 h or ≤ US$50) |
 | Scale-up | up to one 8×H100 node | Distributed chapters and the pro capstone (≤ 8 h or ≤ US$300) |
 | Practitioner fast path | any | The chapters marked "required" for practitioners |

@@ -165,3 +165,37 @@ def test_plan_rejects_a_dollar_budget_on_a_free_device(capsys):
 
     assert cli_main.main(["plan", "--gpu", "laptop-cpu", "--usd", "5"]) == 2
     assert "no hourly price" in capsys.readouterr().err
+
+
+def test_bench_rerun_skips_rows_it_already_measured(tmp_path, capsys, monkeypatch):
+    """A second `omni bench` with the same settings reads the saved rows instead of training."""
+    from pathlib import Path
+
+    from omni.bench import harness
+    from omni.cli import main as cli_main
+
+    smoke = Path(__file__).resolve().parents[2] / "chapters/ch08_efficiency/configs/smoke.toml"
+    args = [
+        "bench",
+        "fused-adamw",
+        "--config",
+        str(smoke),
+        "--steps",
+        "3",
+        "--device",
+        "cpu",
+        f"run.out_dir={tmp_path}",
+        "data.max_bytes=200000",
+        "model.vocab_size=300",
+    ]
+    assert cli_main.main(args) == 0
+    first = capsys.readouterr().out
+
+    def no_training(*a, **k):
+        """Fail if the benchmark trains again."""
+        raise AssertionError("a saved row was measured again")
+
+    monkeypatch.setattr(harness, "bench_config", no_training)
+    assert cli_main.main(args) == 0
+    assert capsys.readouterr().out == first
+    assert (tmp_path / "ch08-smoke" / "bench-fused-adamw.jsonl").exists()

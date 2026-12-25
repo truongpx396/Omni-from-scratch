@@ -1,26 +1,69 @@
 # Setup in a free cloud notebook
 
-No computer of your own, or you want a free GPU for a few hours? Cloud notebooks such as Google
-Colab and Kaggle run every smoke run, and many full runs on their free GPUs.
+No computer of your own, or you want a free GPU for a few hours? Every chapter page has
+**Open in Colab** and **Open in Kaggle** links. The first code cell of each notebook fetches the
+course and moves into the chapter's folder. On your own computer that cell does nothing.
 
-1. Open a new notebook and choose a GPU runtime if one is offered.
-2. Run this in the first cell:
+## Which service
+
+Free tiers change often. These are the terms as of December 2026; check each site before you rely
+on them.
+
+| Service | Free GPU | Limits | Good for |
+|---|---|---|---|
+| **Kaggle Notebooks** | 2 × NVIDIA T4 (16 GB each) | about 30 GPU hours a week; sessions up to 12 hours | the most predictable free GPU; Chapter 10's two-GPU exercises |
+| **Google Colab** | usually 1 × T4 (16 GB), when one is free | sessions up to 12 hours, about 90 minutes idle timeout; no published weekly quota | the quickest start |
+| **Modal** (Starter plan) | modern GPUs such as L4, A10G and H100 | US$30 of compute a month | short runs on a GPU with fast bf16 |
+
+Kaggle needs a phone-verified account for GPUs and Internet access. Turn both on in the notebook's
+settings panel. Amazon SageMaker Studio Lab stopped taking new users in 2026.
+
+## What runs on a free T4
+
+- **Every smoke run and every chapter notebook.** The weekly GPU check runs them on Kaggle's T4
+  (see below).
+- **Some full runs, but slowly.** Full configs are sized for a 24 GB RTX 4090. A T4 is several times
+  slower, and it has no fast bf16: it only emulates it. Chapter 08's benchmark detects this and
+  leaves bf16 off. Plan a free session with `omni plan --gpu t4-16gb --hours 12`.
+- **Not the reference runs.** The numbers in each chapter's `expected/` folder come from the
+  reference GPU in [hardware and cost](../docs/hardware-and-cost.md).
+
+## Long runs on a free session
+
+Free sessions stop after a few hours and delete their files. Every long job in this course can
+continue where it stopped, so keep its folder somewhere that survives the session:
+
+1. **Colab:** mount Google Drive (`from google.colab import drive; drive.mount("/content/drive")`),
+   and pass `run.out_dir=/content/drive/MyDrive/omni-runs` to your command.
+   **Kaggle:** files in `/kaggle/working` are kept when you choose *Save Version*. Download the run
+   folder, or attach it as a dataset next time.
+2. Add `train.save_every=250` so a stopped run loses at most 250 steps.
+3. In the next session, run the same command with `--resume auto`:
 
    ```bash
-   !pip install -q uv
-   !git clone -q https://github.com/truongpx396/Omni-from-scratch.git
-   %cd Omni-from-scratch
-   !uv sync -q --group dev
+   !omni train pretrain-modern --config chapters/ch06_modern_arch/configs/full.toml \
+       run.out_dir=/content/drive/MyDrive/omni-runs train.save_every=250 --resume auto
    ```
 
-3. Run commands with `!uv run`, for example:
+Sweeps (`chapters/ch09_scaling/summary.py`), benchmarks (`omni bench`) and data recipes
+(`omni data clean`) continue the same way: run the same command again.
 
-   ```bash
-   !uv run omni doctor
-   !uv run python chapters/ch05_pretraining/summary.py --config chapters/ch05_pretraining/configs/smoke.toml
-   ```
+## Running commands in a cloud notebook
 
-4. To read a chapter as a notebook, open `chapters/<chapter>/main.ipynb` from the file browser.
+The notebook's first cell is enough to read and run a chapter. To use the `omni` command too:
 
-**Good to know:** free sessions stop after a few hours and delete their files. Save checkpoints you
-want to keep to your own storage before the session ends.
+```bash
+!pip install -q -e . --no-deps --ignore-requires-python && pip install -q safetensors tomli-w jsonschema
+!omni doctor
+```
+
+Run this from the repository folder, `Omni-from-scratch`. It keeps the service's own PyTorch, which
+is already built for its GPU. The project is developed on Python 3.12, but the code runs on 3.11 or
+newer, hence `--ignore-requires-python`. It also needs PyTorch 2.4 or newer. The first cell warns
+you if the service has older versions.
+
+## How the course checks this
+
+GitHub's test machines have no GPU. So once a week, a workflow
+(`.github/workflows/gpu-smoke.yml`) runs the GPU tests and every chapter's smoke tests on Kaggle's
+free T4, at the latest commit. Maintainers can also run it by hand from the Actions tab.

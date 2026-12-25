@@ -138,6 +138,7 @@ class TrainConfig:
     batch_size: int | None = None
     grad_accum: int = 1
     grad_checkpointing: bool = False
+    save_every: int = 0  # also save a checkpoint every N steps (0: only when evaluating)
     freeze: list = field(default_factory=list)
     init_from: str | None = None
 

@@ -8,6 +8,7 @@ expand it with worked examples.
 | Name in configs | Device | Memory | Approximate price |
 |---|---|---|---|
 | `laptop-cpu` | a modern laptop, no GPU | 16 GB RAM | free |
+| `t4-16gb` | the free GPU on Colab and Kaggle | 16 GB | free, with weekly limits ([cloud notebooks](https://github.com/truongpx396/Omni-from-scratch/blob/main/setup/cloud-notebooks.md)) |
 | `rtx4090-24gb` | consumer GPU | 24 GB | about US$0.40 per hour rented |
 | `a10g-24gb` | cloud GPU | 24 GB | about US$1.00 per hour |
 | `l4-24gb` | cloud GPU | 24 GB | about US$0.80 per hour |

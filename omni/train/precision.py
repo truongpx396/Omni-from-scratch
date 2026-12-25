@@ -21,6 +21,6 @@ def autocast_factory(dtype="fp32", device_type="cpu"):
 
 
 def fast_bf16(device):
-    """True where bf16 math is fast: CUDA GPUs that support it. Many CPUs emulate it slowly."""
+    """True where bf16 math is fast: CUDA GPUs of compute capability 8.0 (Ampere) or newer."""
     device = torch.device(device)
-    return device.type == "cuda" and torch.cuda.is_bf16_supported()
+    return device.type == "cuda" and torch.cuda.get_device_capability(device)[0] >= 8

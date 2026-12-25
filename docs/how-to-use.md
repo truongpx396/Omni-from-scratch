@@ -54,6 +54,27 @@ After every runnable step you see an **Expected output** block. Compare it with 
 
 If your output is far off, check the pitfalls table first. Then see [troubleshooting](troubleshooting.md).
 
+## Long runs: stop and continue
+
+Full runs take hours, and a laptop sleeps or a free cloud session ends. Every long job in the
+course can stop at any moment and continue later. Run the same command again:
+
+| Job | How to continue | What is kept |
+|---|---|---|
+| Training (`omni train ...`) | add `--resume auto` | checkpoints at each evaluation, and every `train.save_every` steps; the tokenizer and token shards |
+| Scaling sweep (Chapter 09 `summary.py`) | the same command | every finished point; each point's own checkpoints |
+| Benchmark (`omni bench`) | the same command | every finished row |
+| Cleaning (`omni data clean`) | the same command | every finished step (filters, exact copies, near copies, test leaks) |
+| Download (`omni data fineweb-sample`, `omni fetch`) | the same command | finished files, and partly downloaded artifacts |
+
+Saved work is reused only if its settings match. Change a setting, and that part runs again. To
+start over on purpose, delete the run folder or pass `--fresh` where a command offers it.
+Checkpoints are written to a temporary folder first and swapped in, so a run killed while saving
+keeps its previous checkpoint.
+
+Long test runs can continue too. `uv run pytest --sw` stops at the first failure, and the next
+`--sw` run starts from that test. `uv run pytest --lf` reruns only the tests that failed last time.
+
 ## Starting in the middle
 
 You do not have to read every chapter. Each chapter lists the checkpoints it needs in
