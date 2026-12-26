@@ -100,6 +100,7 @@ def _entry(rank, world, port, fn, args, results):
     """Join the process group, run fn, and report its result."""
     os.environ.update(MASTER_ADDR="127.0.0.1", MASTER_PORT=str(port), RANK=str(rank),
                       WORLD_SIZE=str(world))
+    torch.set_num_threads(1)  # several processes share the CPU: one thread each, no thrashing
     dist.init_process_group("gloo", rank=rank, world_size=world)
     try:
         results.put((rank, fn(rank, world, *args)))
@@ -370,7 +371,7 @@ import tempfile
 
 from omni.train.distributed.fsdp import fsdp_round_trip
 
-for world in (2, 4):
+for world in (2,) if SMOKE else (2, 4):
     with tempfile.TemporaryDirectory() as folder:
         results = simulate(fsdp_round_trip, world, folder)
     print(f"{world} ranks: checkpoint round trip exact: {all(r[0] for r in results)}; "
