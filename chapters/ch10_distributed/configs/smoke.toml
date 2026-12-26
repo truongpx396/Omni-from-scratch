@@ -1,0 +1,42 @@
+# Smoke config for Chapter 10: Chapter 06's small model, trained by 2 to 4 simulated CPU ranks.
+#   omni train pretrain --config chapters/ch10_distributed/configs/smoke.toml --simulate 2
+
+[run]
+name = "ch10-smoke"
+seed = 0
+tier = "smoke"
+
+[data]
+path = "data/samples/text/fineweb_edu_sample.txt"
+max_bytes = 400_000  # each rank prepares its own copy of the data; keep it quick
+seq_len = 128
+val_fraction = 0.05
+
+[model]
+arch = "gpt_modern"
+vocab_size = 512
+d_model = 64
+n_layers = 2
+n_heads = 4
+pos = "rope"
+norm = "rmsnorm"
+ffn = "swiglu"
+
+[train]
+stage = "pretrain"
+max_steps = 60
+batch_size = 16
+
+[optim]
+lr = 0.005
+warmup_steps = 10
+
+[parallel]
+strategy = "ddp"  # single | ddp | fsdp
+
+[eval]
+every_steps = 60
+iters = 2
+
+[log]
+every_steps = 20

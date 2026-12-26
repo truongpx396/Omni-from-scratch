@@ -1,0 +1,16 @@
+# Smoke config for Appendix G: a tiny random model from the Hub, LoRA on all linear layers.
+# Read with tomllib by main.py and summary.py (not an omni stage config).
+#   python summary.py --config configs/smoke.toml
+
+[model]
+id = "hf-internal-testing/tiny-random-LlamaForCausalLM"  # about 1M parameters, random weights
+
+[lora]
+r = 16
+alpha = 32
+modules_to_save = ["lm_head"]  # the tiny model's 16-wide layers need a trainable output layer
+
+[train]
+max_steps = 600
+batch_size = 16
+lr = 0.01

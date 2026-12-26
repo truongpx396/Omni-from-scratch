@@ -7,6 +7,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Chapter 10 (multi-GPU and distributed training):** the four collectives; data parallelism
+  with gradient hooks; FSDP2 with checkpoint-gathering hooks, so Chapter 05's unchanged loop saves
+  sharded models; tensor (column/row parallel with Megatron-style autograd functions), pipeline
+  (1F1B), context (ring attention with online softmax) and expert (all-to-all over Chapter 06's
+  MoE) parallelism. Every strategy is checked against one process on 2 and 4 simulated CPU ranks.
+- `omni train --simulate N` (N CPU processes joined by gloo); under `torchrun`, a config with
+  `parallel.strategy = "ddp"` or `"fsdp"` trains as one rank; `distributed_hooks(config, base)`.
+- **Appendix E** (hardware and cost, worked examples with `omni plan`) and an expanded
+  `docs/hardware-and-cost.md`.
+- **Appendix G** (practitioner path): build or fine-tune, then LoRA with peft and fine-tuning with
+  trl on spoken-instruction transcripts, measured before and after.
+
 - **Part V chapters 22–23:** 22 (evaluation done right) and 23 (inference, quantization and
   serving), with tests, exercises, solutions, configs, expected outputs and bonus notes.
   - ch22: a harness that loads any checkpoint, finds its kind and runs only the tasks that fit:

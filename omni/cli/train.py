@@ -2,9 +2,13 @@
 
 `--resume auto` continues from `runs/<run.name>/checkpoints/last` when it exists, and starts fresh
 otherwise. So the same command both starts a long run and continues it after a stop.
+
+Distributed training (Chapter 10): `--simulate N` runs N CPU processes joined by gloo; under
+`torchrun`, a config whose `parallel.strategy` is not `single` trains as one rank of the group.
 """
 
 import importlib.util
+import os
 from pathlib import Path
 
 from omni.core.checkpoint import find_checkpoint
@@ -20,6 +24,9 @@ def add_arguments(parser) -> None:
     parser.add_argument(
         "--resume", help="a checkpoint folder to continue from, or `auto` (this run's last one)"
     )
+    parser.add_argument(
+        "--simulate", type=int, metavar="N", help="train as N CPU processes joined by gloo"
+    )
     parser.add_argument("overrides", nargs="*", help="section.key=value overrides")
 
 
@@ -31,7 +38,39 @@ def run(args) -> int:
     cfg.train.stage = args.stage
     stage = stages.load_stage(args.stage)
     print_banner(cfg, args.config)
+    if args.simulate or cfg.parallel.strategy != "single":
+        return run_distributed(args, cfg)
     stage.run(cfg, resume=resolve_resume(args.resume, cfg), **stage_extras(stage, cfg))
+    return 0
+
+
+def run_distributed(args, cfg) -> int:
+    """Train as several ranks: simulated on the CPU, or as one rank started by torchrun."""
+    if not importlib.util.find_spec("omni.train.distributed.launch"):
+        raise ConfigError("distributed training is added in Chapter 10")
+    import torch
+    import torch.distributed as dist
+
+    from omni.train.distributed.launch import run_rank, simulate
+
+    overrides = [*args.overrides, f"train.stage={args.stage}"]
+    if args.resume:
+        raise ConfigError("--resume is not supported for distributed runs yet")
+    if args.simulate:
+        losses = simulate(run_rank, args.simulate, args.config, overrides, timeout=24 * 3600)
+    elif "RANK" in os.environ:  # started by torchrun
+        dist.init_process_group("nccl" if torch.cuda.is_available() else "gloo")
+        try:
+            losses = [run_rank(dist.get_rank(), dist.get_world_size(), args.config, overrides)]
+        finally:
+            dist.destroy_process_group()
+    else:
+        raise ConfigError(
+            f"parallel.strategy = {cfg.parallel.strategy!r} needs several processes: add "
+            "--simulate N (CPU), or start with "
+            "torchrun --nproc-per-node N -m omni.cli.main train ..."
+        )
+    print(f"final loss by rank: {[round(x, 4) for x in losses]}")
     return 0
 
 

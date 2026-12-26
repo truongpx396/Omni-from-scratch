@@ -1,22 +1,31 @@
 # Hardware and cost
 
-This page says what each track needs and roughly what it costs. Chapter 09 and appendix E will
-expand it with worked examples.
+This page says what each track needs and roughly what it costs, how to estimate a run before you
+start it, and how to read the numbers. [Appendix E](appendix/E_hardware_cost.md) works through the
+capstone budgets step by step.
 
 ## Reference hardware
 
-| Name in configs | Device | Memory | Approximate price |
-|---|---|---|---|
-| `laptop-cpu` | a modern laptop, no GPU | 16 GB RAM | free |
-| `t4-16gb` | the free GPU on Colab and Kaggle | 16 GB | free, with weekly limits ([cloud notebooks](https://github.com/truongpx396/Omni-from-scratch/blob/main/setup/cloud-notebooks.md)) |
-| `rtx4090-24gb` | consumer GPU | 24 GB | about US$0.40 per hour rented |
-| `a10g-24gb` | cloud GPU | 24 GB | about US$1.00 per hour |
-| `l4-24gb` | cloud GPU | 24 GB | about US$0.80 per hour |
-| `a100-80gb` | data-center GPU | 80 GB | about US$1.80 per hour |
-| `h100-80gb` | data-center GPU | 80 GB | about US$2.50 per hour |
+| Name in configs | Device | Memory | Peak speed (trillion operations per second) | Approximate price |
+|---|---|---|---|---|
+| `laptop-cpu` | a modern laptop, no GPU | 16 GB RAM | 0.5 | free |
+| `t4-16gb` | the free GPU on Colab and Kaggle | 16 GB | 8.1 (fp32) | free, with weekly limits ([cloud notebooks](https://github.com/truongpx396/Omni-from-scratch/blob/main/setup/cloud-notebooks.md)) |
+| `rtx4090-24gb` | consumer GPU | 24 GB | 165 (bf16) | about US$0.40 per hour rented |
+| `a10g-24gb` | cloud GPU | 24 GB | 125 (bf16) | about US$1.00 per hour |
+| `l4-24gb` | cloud GPU | 24 GB | 121 (bf16) | about US$0.80 per hour |
+| `a100-80gb` | data-center GPU | 80 GB | 312 (bf16) | about US$1.80 per hour |
+| `h100-80gb` | data-center GPU | 80 GB | 989 (bf16) | about US$2.50 per hour |
 
-Prices are rough on-demand prices from December 2026. They change often. The same table lives in
-`omni/core/estimate.py`, so update both together.
+The same table lives in `omni/core/estimate.py`; update both together. "Peak speed" is the
+maker's dense number; real training reaches 30% to 45% of it, which the estimates assume. That
+share is called the **utilization**; `omni plan --mfu` sets it.
+
+### How the prices were set
+
+Prices are rough on-demand rental prices per GPU-hour, read in December 2026 from the public price
+pages of several cloud and GPU-rental providers, rounded to a typical value. They change often, and
+spot or reserved prices are lower. Check today's price before a long run, and pass your own with
+`omni plan --usd`.
 
 ## Capstone budgets
 
@@ -30,5 +39,21 @@ A run passes its tier if it meets the time limit or the cost limit.
 
 ## Estimate before you run
 
-Every `omni train` run prints an estimate at the start. It shows the minutes, memory and dollars it
-expects. Chapter 09 adds `omni plan`, which turns a budget into a model size and a token count.
+Every `omni train` run prints an estimate at the start: minutes, memory and dollars. `omni plan`
+goes the other way: from a budget to a model size and a number of training tokens, using
+Chapter 09's compute-optimal rule (about 20 tokens per parameter).
+
+```bash
+omni plan --gpu rtx4090-24gb --hours 24      # what fits in a day on one 24 GB GPU
+omni plan --gpu h100-80gb --usd 300          # what US$300 of one H100 buys
+```
+
+Training compute is about 6 × parameters × tokens floating-point operations. Divide by the peak
+speed times the utilization to get seconds. Memory for weights, gradients and AdamW state is about 16
+bytes per parameter in mixed precision, before activations.
+
+## Several GPUs
+
+`omni plan` budgets one device. For N GPUs, multiply the hours by N and by the **scaling
+efficiency**: throughput on N GPUs over N times one GPU's. Chapter 10 measures it; on one machine,
+data parallelism usually reaches 85% to 95%.
