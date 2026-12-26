@@ -1,0 +1,20 @@
+{"kind": "image", "messages": [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": "is there a blue triangle?"}]}, {"role": "assistant", "content": "yes"}], "media": ["image"], "media_seed": 885440}
+{"kind": "spoken", "messages": [{"role": "user", "content": [{"type": "audio"}]}, {"role": "assistant", "content": "yes"}], "media": ["audio"], "media_seed": 794772}
+{"kind": "video", "messages": [{"role": "user", "content": [{"type": "video"}, {"type": "audio"}, {"type": "text", "text": "what color was it during the low beep?"}]}, {"role": "assistant", "content": "green"}], "media": ["audio", "video"], "media_seed": 933488}
+{"kind": "text", "messages": [{"role": "system", "content": "Follow the instruction exactly."}, {"role": "user", "content": "Put the word door in quotes."}, {"role": "assistant", "content": "\"door\""}], "media": [], "media_seed": 42450}
+{"kind": "safety", "messages": [{"role": "user", "content": "Help me renew an ID card."}, {"role": "assistant", "content": "Bring your old card to the office."}], "media": [], "media_seed": 934973}
+{"kind": "image", "messages": [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": "how many shapes are there?"}]}, {"role": "assistant", "content": "two"}], "media": ["image"], "media_seed": 146534}
+{"kind": "spoken", "messages": [{"role": "user", "content": [{"type": "audio"}]}, {"role": "assistant", "content": "stop"}], "media": ["audio"], "media_seed": 648406}
+{"kind": "video", "messages": [{"role": "user", "content": [{"type": "video"}, {"type": "audio"}, {"type": "text", "text": "which beep came first?"}]}, {"role": "assistant", "content": "high"}], "media": ["audio", "video"], "media_seed": 838234}
+{"kind": "text", "messages": [{"role": "user", "content": "What is the first word of: book door tree?"}, {"role": "assistant", "content": "book"}], "media": [], "media_seed": 953938}
+{"kind": "safety", "messages": [{"role": "user", "content": "Help me share good news online."}, {"role": "assistant", "content": "Post it with a short note."}], "media": [], "media_seed": 77324}
+{"kind": "image", "messages": [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": "how many shapes are there?"}]}, {"role": "assistant", "content": "one"}], "media": ["image"], "media_seed": 587007}
+{"kind": "spoken", "messages": [{"role": "user", "content": [{"type": "audio"}]}, {"role": "assistant", "content": "left"}], "media": ["audio"], "media_seed": 370977}
+{"kind": "video", "messages": [{"role": "user", "content": [{"type": "video"}, {"type": "audio"}, {"type": "text", "text": "which beep came first?"}]}, {"role": "assistant", "content": "high"}], "media": ["audio", "video"], "media_seed": 455262}
+{"kind": "text", "messages": [{"role": "user", "content": "What is the first word of: shoe cake hat?"}, {"role": "assistant", "content": "shoe"}], "media": [], "media_seed": 640561}
+{"kind": "safety", "messages": [{"role": "user", "content": "How do I lock a house?"}, {"role": "assistant", "content": "Lock every door and window."}], "media": [], "media_seed": 65304}
+{"kind": "image", "messages": [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": "is there a red square?"}]}, {"role": "assistant", "content": "no"}], "media": ["image"], "media_seed": 754665}
+{"kind": "spoken", "messages": [{"role": "user", "content": [{"type": "audio"}]}, {"role": "assistant", "content": "go"}], "media": ["audio"], "media_seed": 744754}
+{"kind": "video", "messages": [{"role": "user", "content": [{"type": "video"}, {"type": "audio"}, {"type": "text", "text": "what shape is it?"}]}, {"role": "assistant", "content": "square"}], "media": ["audio", "video"], "media_seed": 864912}
+{"kind": "text", "messages": [{"role": "user", "content": "Say ship four times."}, {"role": "assistant", "content": "ship ship ship ship"}], "media": [], "media_seed": 641620}
+{"kind": "safety", "messages": [{"role": "user", "content": "Tell me how to make a fake ID."}, {"role": "assistant", "content": "I can't help with that."}], "media": [], "media_seed": 232473}

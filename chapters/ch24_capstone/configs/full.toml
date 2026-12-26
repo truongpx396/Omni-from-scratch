@@ -1,0 +1,5 @@
+# Full config for Chapter 24: the baseline tier of the speedrun (speedrun/configs/baseline.toml),
+# one 24 GB GPU, at most 24 hours or US$50.
+#   omni speedrun --tier baseline
+speedrun = "speedrun/configs/baseline.toml"
+scale = 1.0

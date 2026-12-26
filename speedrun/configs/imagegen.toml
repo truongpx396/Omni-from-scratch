@@ -1,0 +1,4 @@
+# The "imagegen" add-on on the smoke tier: the main stages, then Chapter 19's imagegen stage.
+#   omni speedrun --tier smoke --addons imagegen
+
+extends = "smoke.toml"

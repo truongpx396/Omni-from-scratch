@@ -1,0 +1,8 @@
+Reference runs pending. Owner: maintainers (tasks T175, T176, T177).
+1. Baseline (T175): omni speedrun --tier baseline on one 24 GB GPU; confirm at most 24 hours or
+   US$50 and first audio under 1 s. Publish speedrun/baseline/S0 ... S5 and submit the report.
+2. Pro (T176): torchrun --nproc-per-node 8 -m omni.cli.main speedrun --tier pro on 8 x H100;
+   confirm at most 8 hours or US$300 and scores above the baseline on every modality.
+3. All from scratch (T177): omni speedrun --tier baseline --from-scratch; record its time, cost
+   and scores against the default run in expected/outputs.md.
+When done: save the reports here and in leaderboard/entries/, and log every run in dev/LOG.md.

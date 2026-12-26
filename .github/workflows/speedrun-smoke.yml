@@ -1,0 +1,21 @@
+name: Weekly speedrun smoke
+
+# The slow tests (marked `slow`), such as the whole smoke-tier speedrun (stages S0 to S6 on a CPU
+# in under 30 minutes), run here once a week instead of on every pull request.
+on:
+  schedule:
+    - cron: "0 4 * * 0"   # 04:00 UTC every Sunday
+  workflow_dispatch:
+
+jobs:
+  slow-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --group dev --group data
+      - name: Slow tests (CPU)
+        run: uv run pytest -m "slow and not gpu and not multigpu and not net"

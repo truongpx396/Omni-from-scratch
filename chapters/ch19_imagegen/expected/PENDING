@@ -1,0 +1,5 @@
+Full run pending. Owner: maintainers (task T158). Needs one 24 GB GPU, about 6 hours.
+1. Publish ch06/modern-base first (task T083): the backbone starts from it.
+2. omni train imagegen --config chapters/ch19_imagegen/configs/full.toml --resume auto
+When done: record faithfulness with and without guidance in expected/outputs.md, save
+reference_log.jsonl, publish ch19/imagegen, and log the run in dev/LOG.md.

@@ -1,0 +1,5 @@
+Full run pending. Owner: maintainers (task T167). Needs one 24 GB GPU, about 6 hours.
+1. Publish ch20/omni-base first (task T163): fine-tuning starts from it.
+2. omni train omni-sft --config chapters/ch21_omni_posttrain/configs/full.toml --resume auto
+When done: record every kind's score before and after, and the text regression, in
+expected/outputs.md; save reference_log.jsonl, publish ch21/omni-sft, and log the run in dev/LOG.md.

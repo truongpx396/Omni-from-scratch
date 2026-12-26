@@ -1,0 +1,39 @@
+# Smoke config for Chapter 21: omni instruction tuning of Chapter 20's smoke Thinker on an even
+# mixture of image, spoken, video, text and safety conversations, on a laptop CPU in about 5 minutes.
+#   omni train omni-sft --config chapters/ch21_omni_posttrain/configs/smoke.toml
+
+[run]
+name = "ch21-smoke"
+seed = 0
+tier = "smoke"
+
+[data]
+seq_len = 256
+mixture = [  # dataset cards (data/cards/): one per conversation kind
+  { card = "shapes-synthetic", weight = 0.2 },
+  { card = "spoken-instruct-en", weight = 0.2 },
+  { card = "av-shapes-synthetic", weight = 0.2 },
+  { card = "ifeval-mini-dialogues", weight = 0.2 },
+  { card = "safety-mini", weight = 0.2 },
+]
+
+[model]
+arch = "gpt_modern"  # the shape comes from the starting Thinker
+
+[train]
+stage = "omni-sft"
+init_from = "runs/ch20-smoke/checkpoints/last"  # relative to the repository root
+max_steps = 800
+batch_size = 16
+
+[optim]
+lr = 0.001
+weight_decay = 0.0
+warmup_steps = 30
+
+[eval]
+every_steps = 800
+iters = 2
+
+[log]
+every_steps = 200

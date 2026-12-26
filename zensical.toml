@@ -45,8 +45,12 @@ nav = [
     { "16: Discrete tokenizers for images and audio" = "chapters/ch16_tokenizers_vq_codec.md" },
     { "17: Speaking: streaming speech output" = "chapters/ch17_speech_out.md" },
     { "18: Full-duplex conversation" = "chapters/ch18_duplex.md" },
+    { "19: Generating images inside the model" = "chapters/ch19_imagegen.md" },
+    { "20: Unified omni architecture and curriculum" = "chapters/ch20_omni.md" },
+    { "21: Omni post-training and safety" = "chapters/ch21_omni_posttrain.md" },
     { "22: Evaluation done right" = "chapters/ch22_eval.md" },
     { "23: Inference, quantization and serving" = "chapters/ch23_inference_serving.md" },
+    { "24: The omni speedrun" = "chapters/ch24_capstone.md" },
   ] },
   { "Appendices" = [
     { "A: PyTorch primer" = "chapters/A_pytorch_primer.md" },

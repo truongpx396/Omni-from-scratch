@@ -1,0 +1,25 @@
+# Speedrun tier "pro": one node of 8 x H100, at most 8 hours or US$300.
+#   torchrun --nproc-per-node 8 -m omni.cli.main speedrun --tier pro
+# A ~0.8B mixture-of-experts Thinker (~0.2B active, 8 experts, top-2), a ~120M Talker; fully
+# sharded data parallel with expert parallelism (Chapter 10), optional fp8.
+
+extends = "baseline.toml"
+shared = ["model.arch=gpt_modern", "model.vocab_size=32768", "model.d_model=1024",
+          "model.n_layers=16", "model.n_heads=16", "model.n_kv_heads=4", "model.pos=rope",
+          "model.qk_norm=true", "model.ffn=swiglu", "model.norm=rmsnorm",
+          "model.moe={enabled=true, n_experts=8, top_k=2}", "run.seed=0", "run.tier=pro",
+          "precision.dtype=bf16", "parallel.strategy=fsdp", "parallel.world_size=8"]
+
+[speedrun]
+tier = "pro"
+hardware = "h100-80gb"
+gpu_count = 8
+
+[stages.S1]
+overrides = ["train.max_steps=30000", "train.batch_size=64", "data.seq_len=2048"]
+
+[stages.S3]
+overrides = ["train.max_steps=16000", "train.init_from="]
+
+[stages.S5]
+overrides = ["train.max_steps=20000", "talker.d_model=768", "talker.n_layers=12"]

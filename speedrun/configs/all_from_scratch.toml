@@ -1,0 +1,18 @@
+# Speedrun "all from scratch" (FR-042): the baseline with no reused component. Chapter 13's ViT,
+# Chapter 14's audio encoder and Chapter 16's codec replace SigLIP2, Whisper and Mimi.
+#   omni speedrun --tier baseline --from-scratch
+
+extends = "baseline.toml"
+
+[stages.S2]
+overrides = ["train.max_steps=3000", 'train.freeze=["lm"]', "train.init_from=",
+             "vision.encoder=scratch:ch13/vit-tiny", "audio.encoder=scratch:ch14/audio-enc",
+             'data.mixture=[{card="captions-open", weight=0.6}, {card="librispeech", weight=0.4}]']
+
+[stages.S3]
+overrides = ["train.max_steps=8000", "train.init_from=", "vision.encoder=scratch:ch13/vit-tiny",
+             "audio.encoder=scratch:ch14/audio-enc"]
+
+[stages.S5]
+overrides = ["train.max_steps=12000", "talker.codec=scratch:ch16/rvq-codec"]
+codec_overrides = ["train.max_steps=20000"]

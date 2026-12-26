@@ -40,9 +40,11 @@ def test_doctor_exits_zero(capsys):
     assert "Recommended track" in out
 
 
-def test_unimplemented_command_names_its_chapter(capsys):
-    assert cli.main(["speedrun"]) == 2
-    assert "Chapter 24" in capsys.readouterr().err
+def test_unimplemented_command_names_its_chapter(capsys, monkeypatch):
+    commands = {**cli.COMMANDS, "teleport": ("teleport_not_written", "99", "a future command")}
+    monkeypatch.setattr(cli, "COMMANDS", commands)
+    assert cli.main(["teleport"]) == 2
+    assert "Chapter 99" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(
@@ -85,7 +87,7 @@ def test_train_unknown_stage_lists_available(tmp_path, capsys):
     path.write_text("[run]\nseed = 1\n", encoding="utf-8")
     assert cli.main(["train", "warp-drive", "--config", str(path)]) == 2
     err = capsys.readouterr().err
-    assert "pretrain        available" in err and "Chapter 19" in err
+    assert "pretrain        available" in err and "omni-sft        available" in err
 
 
 def test_train_bad_override_is_usage_error(tmp_path, capsys):

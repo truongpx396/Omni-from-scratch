@@ -1,0 +1,40 @@
+# Full config for Chapter 21: omni instruction tuning of Chapter 20's full Thinker.
+# Reference hardware: one 24 GB GPU, about 6 hours.
+#   omni train omni-sft --config chapters/ch21_omni_posttrain/configs/full.toml --resume auto
+
+[run]
+name = "ch21-full"
+seed = 0
+
+[data]
+seq_len = 1024
+mixture = [  # dataset cards (data/cards/): one per conversation kind
+  { card = "shapes-synthetic", weight = 0.25 },
+  { card = "spoken-instruct-en", weight = 0.15 },
+  { card = "tone-speech-synthetic", weight = 0.05 },  # transcripts, so recognition is kept
+  { card = "av-shapes-synthetic", weight = 0.15 },
+  { card = "ifeval-mini-dialogues", weight = 0.3 },
+  { card = "safety-mini", weight = 0.1 },
+]
+
+[model]
+arch = "gpt_modern"
+
+[train]
+stage = "omni-sft"
+init_from = "artifact:ch20/omni-base"
+max_steps = 8000
+batch_size = 16
+save_every = 250
+
+[optim]
+lr = 0.00005
+weight_decay = 0.0
+warmup_steps = 200
+
+[eval]
+every_steps = 1000
+iters = 20
+
+[log]
+every_steps = 50

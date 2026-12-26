@@ -1,0 +1,42 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch24"
+slug = "capstone"
+title = "The omni speedrun"
+part = "V"
+order = 24
+objectives = [
+  "Read a speedrun config: chapter configs, shared settings, and tiers that differ only by config",
+  "Run the stages S0 to S6 with one command, timing each and resuming after a stop",
+  "Estimate a tier against its limits before paying for it",
+  "Compare default and all-from-scratch runs, and add image generation or full duplex",
+  "Read a report card and submit it to the leaderboard",
+]
+prerequisites = ["ch02", "ch06", "ch16", "ch17", "ch20", "ch21", "ch22", "ch23"]
+reading_minutes = 60
+exports = [
+  "omni/speedrun/orchestrate.py",
+  "omni/speedrun/stages.py",
+]
+boundary_in = []
+boundary_out = []
+references = [
+  "docs/resources.md#2-minimal-from-scratch-codebases-read-every-line",
+  "docs/resources.md#8-omni-any-to-any-models-study-these-architectures",
+  "docs/resources.md#11-evaluation",
+]
+reused_components = ["vision_encoder", "audio_encoder", "speech_codec"]
+status = "drafted"
+last_verified = "2026-12-26"
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "optional"
+
+[compute]
+full = { hardware = "rtx4090-24gb", hours = 24.0, memory_gb = 22.0, cost_usd = 9.6 }
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 8.0

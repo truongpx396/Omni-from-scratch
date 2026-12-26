@@ -1,0 +1,56 @@
+# Full config for Chapter 20: the baseline Thinker (stage S3) with reused encoders, starting from
+# Chapter 15's audio-video model. Reference hardware: one 24 GB GPU, about 12 hours.
+#   omni train omni-pretrain --config chapters/ch20_omni/configs/full.toml --resume auto
+
+[run]
+name = "ch20-full"
+seed = 0
+
+[data]
+seq_len = 1024
+mixture = [  # dataset cards; their data files are prepared before the run (expected/PENDING)
+  { card = "smoltalk-en", weight = 0.35 },
+  { card = "captions-open", weight = 0.3 },  # open; finevision-sub is non-commercial
+  { card = "librispeech", weight = 0.2 },
+  { card = "av-shapes-synthetic", weight = 0.15 },  # open; avqa-sub is non-commercial
+]
+
+[model]
+arch = "gpt_modern"
+vocab_size = 32768
+d_model = 640
+n_layers = 10
+n_heads = 10
+n_kv_heads = 5
+pos = "rope"
+
+[vision]
+encoder = "reused:vision_encoder"
+image_size = 224
+token_compress = "pixel_shuffle_2x2"
+
+[audio]
+encoder = "reused:audio_encoder"
+window_seconds = 30.0
+
+[video]
+fps = 2.0
+max_frames = 16
+
+[train]
+stage = "omni-pretrain"
+init_from = "artifact:ch15/av-tiny"
+max_steps = 20000
+batch_size = 32
+save_every = 500
+
+[optim]
+lr = 0.0002
+warmup_steps = 500
+
+[eval]
+every_steps = 1000
+iters = 20
+
+[log]
+every_steps = 50

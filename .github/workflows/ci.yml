@@ -51,5 +51,7 @@ jobs:
         if: hashFiles('tools/check_chapters.py') != ''
         run: uv run python tools/check_chapters.py
 
+      - name: Leaderboard entries are valid report cards
+        run: uv run python tools/build_leaderboard.py --check
       - name: Tests (CPU)
-        run: uv run pytest -m "not gpu and not multigpu and not net"
+        run: uv run pytest -m "not gpu and not multigpu and not net and not slow"

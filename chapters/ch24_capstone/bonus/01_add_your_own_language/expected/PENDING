@@ -1,0 +1,6 @@
+Spanish reference run pending. Owner: maintainers (task T180).
+1. Smoke: omni speedrun --config speedrun/configs/spanish_smoke.toml --run-id spanish-smoke
+   (a laptop, under 30 minutes); save runs/spanish-smoke/report.json here as report_smoke.json.
+2. Baseline: prepare data/fineweb2_es/text.txt and MLS Spanish (cards fineweb2-es, mls-es), then
+   omni speedrun --config speedrun/configs/spanish.toml on one 24 GB GPU.
+Translate the instruction-following and safety prompts first, so the report scores Spanish too.
