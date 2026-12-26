@@ -64,6 +64,7 @@ import torch
 
 torch.manual_seed(0)
 SMOKE = bool(os.environ.get("OMNI_SMOKE"))  # the chapter's tests set this to keep runs short
+WORLDS = (2,) if SMOKE else (2, 4)  # rank counts to try; quick runs start fewer processes
 print(f"PyTorch {torch.__version__}; gloo available: {torch.distributed.is_gloo_available()}")
 
 # %% [markdown]
@@ -257,7 +258,7 @@ def ddp_matches_single(rank, world):
 # %%
 from omni.train.distributed.ddp import ddp_matches_single
 
-for world in (2, 4):
+for world in WORLDS:
     print(f"{world} ranks: data-parallel gradients equal one process's:",
           all(simulate(ddp_matches_single, world)))
 
@@ -383,7 +384,7 @@ import tempfile
 
 from omni.train.distributed.fsdp import fsdp_round_trip
 
-for world in (2,) if SMOKE else (2, 4):
+for world in WORLDS:
     with tempfile.TemporaryDirectory() as folder:
         results = simulate(fsdp_round_trip, world, folder)
     print(f"{world} ranks: checkpoint round trip exact: {all(r[0] for r in results)}; "
@@ -505,7 +506,7 @@ def tp_matches_dense(rank, world):
 # %%
 from omni.train.distributed.tp import tp_matches_dense
 
-for world in (2, 4):
+for world in WORLDS:
     print(f"{world} ranks: tensor parallel equals dense (outputs and gradients):",
           all(simulate(tp_matches_dense, world)))
 
@@ -683,7 +684,7 @@ def cp_matches_full(rank, world):
 # %%
 from omni.train.distributed.cp import cp_matches_full
 
-for world in (2, 4):
+for world in WORLDS:
     print(f"{world} ranks: ring attention equals full attention:", all(simulate(cp_matches_full,
                                                                               world)))
 
@@ -763,7 +764,7 @@ def ep_matches_local(rank, world):
 # %%
 from omni.train.distributed.ep import ep_matches_local
 
-for world in (2, 4):
+for world in WORLDS:
     print(f"{world} ranks: expert parallel equals the whole layer:",
           all(simulate(ep_matches_local, world)))
 
@@ -957,10 +958,10 @@ def main(argv=None):
     print(f"final loss by rank: {[round(x, 3) for x in losses]}")
 
 # %% [markdown]
-# Run it here with 4 simulated ranks and fully sharded data parallelism.
+# Run it here with 4 simulated ranks (2 in a quick run) and fully sharded data parallelism.
 
 # %%
-main(["--world-size", "4", "run.out_dir=../../runs", "run.name=ch10-summary",
+main(["--world-size", str(WORLDS[-1]), "run.out_dir=../../runs", "run.name=ch10-summary",
       "parallel.strategy=fsdp", f"train.max_steps={6 if SMOKE else 40}", "eval.every_steps=1000"])
 
 # %% [markdown]

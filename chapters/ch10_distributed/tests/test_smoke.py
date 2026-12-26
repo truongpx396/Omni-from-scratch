@@ -38,7 +38,7 @@ def test_chapter_runs():
     out, seconds = run([sys.executable, "main.py"], CHAPTER_DIR)
     assert seconds < 600
     assert "False" not in out.split("ddp: final loss")[0], out[-2000:]
-    assert out.count(": True") >= 12
+    assert out.count(": True") >= 9  # every check, on 2 ranks in a quick run
 
 
 @pytest.mark.smoke
