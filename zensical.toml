@@ -24,6 +24,7 @@ nav = [
     { "Hardware and cost" = "hardware-and-cost.md" },
     { "Diagram style" = "diagram-style.md" },
     { "Targets" = "targets.md" },
+    { "Contributing a chapter" = "contributing-a-chapter.md" },
   ] },
   { "Chapters" = [
     { "00: Setup" = "chapters/ch00_setup.md" },

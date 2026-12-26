@@ -7,6 +7,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Contributor guide:** `CONTRIBUTING.md` (setup, the chapter anatomy, single-source rules,
+  module ownership, test kinds, the Definition of Done, style, licenses, responsible use, bonus
+  topics); a pull request template with the Definition of Done and a check against the
+  constitution's seven principles; issue templates for bugs, chapter proposals and content errors;
+  `docs/contributing-a-chapter.md`, a walkthrough from `tools/new_chapter.py` to a passing pull
+  request; and a test that a new chapter names what it is missing and passes once complete.
 - **Chapter 19 (generating images inside the model):** two ways to draw from a language model:
   autoregressive codes from Chapter 16's VQ tokenizer, and a tiny VAE with a flow-matching head on
   the shared backbone, sampled with Euler steps and classifier-free guidance. A colour-and-position
