@@ -97,6 +97,21 @@ def test_interrupt_stops_audio_within_200_ms():
     assert time.perf_counter() - sent < 1.0 and done["audio_chunks"] < 10
 
 
+def test_interrupt_after_generation_finished_still_cuts_playback():
+    """A short answer is fully made at once but plays for about a second: cutting it still counts."""
+    with client(speaks=True, pace=1.0, max_frames=12).websocket_connect("/v1/realtime") as ws:
+        ws.send_json({"type": "session.start", "speak": True})
+        ws.send_json({"type": "input.text", "text": "hello"})
+        ws.send_json({"type": "input.end"})
+        while ws.receive().get("bytes") is None:
+            pass
+        time.sleep(0.2)  # long enough for the worker to finish every frame
+        ws.send_json({"type": "interrupt"})
+        messages, audio = receive_turn(ws)
+    done = messages[-1]
+    assert done["interrupted"] and done["stopped_after_ms"] < 200
+
+
 def test_local_only_by_default_and_no_voice_uploads():
     import argparse
 
