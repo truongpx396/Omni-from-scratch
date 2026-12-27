@@ -36,6 +36,7 @@ nav = [
     { "07: Data at scale" = "chapters/ch07_data.md" },
     { "08: Efficiency on one GPU" = "chapters/ch08_efficiency.md" },
     { "09: Scaling laws and experiment design" = "chapters/ch09_scaling.md" },
+    { "10: Multi-GPU and distributed training" = "chapters/ch10_distributed.md" },
     { "11: Instruction tuning and LoRA" = "chapters/ch11_sft_lora.md" },
     { "12: Preferences and reinforcement learning" = "chapters/ch12_pref_rl.md" },
     { "13: Vision: images as tokens" = "chapters/ch13_vision.md" },
@@ -52,7 +53,9 @@ nav = [
     { "B: Math refresher" = "appendix/B_math.md" },
     { "C: References by chapter" = "appendix/C_references.md" },
     { "D: Troubleshooting by chapter" = "appendix/D_troubleshooting.md" },
+    { "E: Hardware and cost, worked examples" = "appendix/E_hardware_cost.md" },
     { "F: Glossary" = "appendix/F_glossary.md" },
+    { "G: Fine-tune an open omni model" = "chapters/G_practitioner_finetune_open_omni.md" },
   ] },
   { "Resources" = "resources.md" },
 ]

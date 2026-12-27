@@ -13,6 +13,23 @@ Use this format:
 - **Decision:** what you will do next, and why.
 ```
 
+## 2026-12-26: chapter 10 and appendices E and G on a laptop CPU
+
+- **Question:** can every parallelism strategy be taught and checked without GPUs?
+- **Change:** CPU processes joined by gloo (PyTorch 2.16.0, Apple Silicon laptop).
+- **Result:**
+  - gloo supports all-reduce, all-gather, reduce-scatter, all-to-all and point-to-point; FSDP2
+    works on the CPU with an explicit device mesh (without one, device detection fails on macOS).
+  - Data, fully sharded, tensor, pipeline, context and expert parallelism all match one process on
+    2 and 4 ranks; FSDP gives the same losses as data parallelism.
+  - Two traps found: saving a sharded model must gather on every rank (rank 0 alone hangs), and a
+    tied weight must be gathered once or the checkpoint holds it twice. Spawned processes re-run a
+    guard-less script, so `simulate` hides `__main__.__file__` while starting them.
+  - Appendix G: LoRA alone does not move a tiny random Hub model (16-wide layers, 32,000-word
+    vocabulary; loss stays near ln 32,000); with a trainable output layer, exact answers go from 0%
+    to 13% in 25 s.
+- **Decision:** ready, except the 2-GPU scaling measurement (T152) and the omni fine-tune (T154).
+
 ## 2026-12-25: chapters 22–23 on a laptop CPU (evaluation and serving)
 
 - **Question:** do one harness and one server work across every model the earlier chapters made?

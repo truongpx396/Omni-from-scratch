@@ -11,6 +11,12 @@ optimization, its reward minus its group's mean, divided by the group's spread. 
 **Alignment stage.** Training only the projector of a multimodal model, with the encoder and the
 language model frozen, so image or sound features learn to look like words. [13]
 
+**All-reduce.** A collective that sums (or averages) a tensor across all ranks and gives every rank
+the result. [10]
+
+**All-to-all.** A collective where each rank sends a different piece of its data to every other
+rank. [10]
+
 **Attention.** A layer that lets each token gather information from other tokens, weighted by how
 well they match. [03]
 
@@ -49,6 +55,9 @@ you start that chapter without doing the earlier ones.
 **Broadcasting.** Combining tensors of different shapes by repeating the smaller one, such as a
 column plus a row giving a table. [01]
 
+**Bubble.** The idle time at the start and end of a pipeline-parallel step, while stages wait for
+work. [10]
+
 **Byte-pair encoding (BPE).** A tokenizer that starts from bytes and repeatedly merges the most
 frequent neighboring pair into a new token. [02]
 
@@ -73,6 +82,9 @@ nearest entry. [16]
 **Codec (neural).** An autoencoder with a quantizer that turns sound into a few codes per frame and
 back. [16]
 
+**Collective.** An operation that every process of a group calls together, such as all-reduce or
+all-gather. [10]
+
 **Commitment loss.** A loss that pulls an encoder's outputs toward their codebook entries, so they
 do not drift away. [16]
 
@@ -89,6 +101,9 @@ model predicts a label or a blank per frame, and every spelling that reads as th
 **Contamination.** Test data that leaked into training, which inflates scores; found by shared word
 sequences. [22]
 
+**Context parallelism.** Splitting a long sequence across devices; attention passes key-value chunks
+around a ring. [10]
+
 **Continuous batching.** Letting finished requests leave a running batch and new ones join at once,
 so no row idles. [23]
 
@@ -97,6 +112,9 @@ cosine wave. [05]
 
 **Cross-entropy loss.** The negative log of the probability the model gave to the true answer,
 averaged over examples. [01]
+
+**Data parallelism.** Every device holds the whole model and a slice of the batch; gradients are
+averaged across devices. [10]
 
 **Dead code.** A codebook entry that no input picks; quantizers restart such entries on real inputs.
 [16]
@@ -108,6 +126,9 @@ test scores stay honest. [07]
 codebooks at each step while finer ones still see coarser ones. [17]
 
 **Derivative.** How much a result moves when one input is nudged a little. [01]
+
+**Device mesh.** A grid of devices with named dimensions, such as data and tensor parallel, for
+combining strategies. [10]
 
 **Direct preference optimization (DPO).** Training on pairs of a better and a worse answer, raising
 the better one relative to a frozen reference model. [12]
@@ -127,6 +148,9 @@ a packed row. [07]
 **Evaluation harness.** Code that loads a model, runs a set of tasks on it, and reports the scores
 the same way every time. [22]
 
+**Expert parallelism.** Placing different experts of a mixture-of-experts layer on different
+devices, and routing tokens to them with all-to-all. [10]
+
 **Feed-forward block.** The part of a transformer block that widens each vector, applies a smooth
 curve, and narrows it back. [04]
 
@@ -143,6 +167,9 @@ sound tokens per second. The time version of pixel shuffle. [14]
 
 **Full run.** The real-size version of a chapter's training. It needs the hardware listed in the
 chapter.
+
+**Fully sharded data parallel (FSDP).** Data parallelism that also splits the weights, gradients and
+optimizer state across devices, gathering weights only when needed. [10]
 
 **Fused kernel.** One GPU program that does several operations in a row, without writing the results
 in between to memory. [08]
@@ -277,6 +304,9 @@ wasted on padding. [07]
 **Patch.** A small square of an image, such as 16 × 16 pixels, flattened into one row of numbers. A
 Vision Transformer reads patches like words. [13]
 
+**Pipeline parallelism.** Splitting a model's layers into stages on different devices, fed with
+micro-batches. [10]
+
 **Pixel shuffle.** Merging each 2 × 2 block of neighboring patch vectors into one wider vector, so
 an image costs four times fewer tokens. [13]
 
@@ -311,6 +341,11 @@ it offers as a label, and what it hands over. [03]
 **Query-key normalization (QK-norm).** Normalizing queries and keys before attention, which keeps
 attention scores from growing too large. [06]
 
+**Rank.** A process's number within a distributed job, from 0 to the world size minus one. [10]
+
+**Reduce-scatter.** A collective that sums tensors across ranks and leaves each rank one slice of
+the result. [10]
+
 **Reference model.** A frozen copy of the starting model, used by DPO and GRPO to measure and limit
 how far training moves. [12]
 
@@ -335,6 +370,8 @@ that grows with the position. [06]
 
 **Sampling.** Picking the next token at random, following the model's probabilities. Greedy,
 temperature, top-k and top-p are different ways to do it. [04]
+
+**Scaling efficiency.** Throughput on N devices divided by N times the throughput on one. [10]
 
 **Scaling law.** A fitted power law that predicts the loss of a bigger run from smaller ones. [09]
 
@@ -372,6 +409,9 @@ conversations. [11]
 speaking half of a Thinker–Talker model. [17]
 
 **Tensor.** A grid of numbers with a shape. [01]
+
+**Tensor parallelism.** Splitting each layer's matrices across devices: column parallel, then row
+parallel, with one all-reduce. [10]
 
 **Thinker.** The language model that reads the input and writes the answer, in a Thinker–Talker
 model. [17]
@@ -424,3 +464,5 @@ into floats for each matrix product. [23]
 
 **Word error rate (WER).** The fewest word substitutions, deletions and insertions that turn a
 transcript into the reference, divided by the reference's word count. [14]
+
+**World size.** The number of processes in a distributed job. [10]

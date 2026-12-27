@@ -706,8 +706,9 @@ def send_turn(ws, turn, rate, pace, clock):
             kind, data = event
             if kind == "turn.done":
                 stopped = turn.interrupted_at and 1000 * (clock() - turn.interrupted_at)
-                await ws.send_json({"type": "turn.done", **data, "stopped_after_ms": stopped,
-                                    "audio_chunks": chunks})
+                cut = data["interrupted"] or turn.stop.is_set()  # cut while it was still playing
+                await ws.send_json({"type": "turn.done", **data, "interrupted": cut,
+                                    "stopped_after_ms": stopped, "audio_chunks": chunks})
             elif turn.stop.is_set():
                 continue  # interrupted: nothing more reaches the speaker
             elif kind == "text.delta":

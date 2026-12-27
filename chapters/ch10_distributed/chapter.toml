@@ -1,0 +1,47 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch10"
+slug = "distributed"
+title = "Multi-GPU and distributed training"
+part = "I"
+order = 10
+objectives = [
+  "Use all-reduce, all-gather, reduce-scatter and all-to-all across processes",
+  "Build data parallelism and fully sharded training, and save sharded checkpoints",
+  "Write tensor, pipeline, context and expert parallelism from scratch",
+  "Check every strategy against a single process, on a laptop",
+  "Choose a strategy for a model and a cluster, and measure scaling efficiency",
+]
+prerequisites = ["ch05", "ch06", "ch08"]
+reading_minutes = 90
+exports = [
+  "omni/train/distributed/cp.py",
+  "omni/train/distributed/ddp.py",
+  "omni/train/distributed/ep.py",
+  "omni/train/distributed/fsdp.py",
+  "omni/train/distributed/launch.py",
+  "omni/train/distributed/pp.py",
+  "omni/train/distributed/tp.py",
+]
+boundary_in = []
+boundary_out = []
+references = [
+  "docs/resources.md#4-pretraining-frameworks-scale-up",
+  "docs/resources.md#1-courses-books-playbooks",
+  "docs/resources.md#2-minimal-from-scratch-codebases-read-every-line",
+]
+reused_components = []
+status = "drafted"
+last_verified = "2026-12-26"
+
+[tracks]
+laptop = "optional"
+single_gpu = "optional"
+scale_up = "required"
+practitioner = "optional"
+
+[compute]
+full = { hardware = "rtx4090-24gb", hours = 1.0, memory_gb = 20.0, cost_usd = 0.8 }  # 2 GPUs
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 2.0

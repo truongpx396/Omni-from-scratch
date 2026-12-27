@@ -1,0 +1,10 @@
+# ddp config for Chapter 10: Chapter 06's full model on 2 GPUs.
+#   torchrun --nproc-per-node 2 -m omni.cli.main train pretrain --config chapters/ch10_distributed/configs/ddp.toml
+extends = "full.toml"
+
+[run]
+name = "ch10-ddp"
+
+[parallel]
+strategy = "ddp"
+world_size = 2

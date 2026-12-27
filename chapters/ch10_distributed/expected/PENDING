@@ -1,0 +1,8 @@
+Full run pending. Owner: maintainers (task T152). Needs 2 GPUs (24 GB each), about 1 hour.
+1. omni train pretrain --config chapters/ch06_modern_arch/configs/full.toml train.max_steps=200
+   on one GPU, and note the tokens per second in its log.
+2. torchrun --nproc-per-node 2 -m omni.cli.main train pretrain --config chapters/ch10_distributed/configs/ddp.toml train.max_steps=200
+3. The same with configs/fsdp.toml.
+4. pytest -m multigpu chapters/ch10_distributed (checks throughput >= 1.8x one GPU).
+When done: record the scaling-efficiency table in expected/outputs.md, save reference_log.jsonl,
+and log the run in dev/LOG.md.

@@ -1,0 +1,38 @@
+# Appendix metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "appG"
+slug = "practitioner_finetune_open_omni"
+title = "Fine-tune an open omni model"
+part = "appendix"
+order = 106
+objectives = [
+  "Decide when to build a model and when to fine-tune an open one",
+  "Format task data as prompts and completions so only answers are learned",
+  "Add LoRA adapters with peft and fine-tune with trl",
+  "Measure before and after on held-out examples, then merge and save",
+  "Check a model's license before using it",
+]
+prerequisites = ["ch11"]
+reading_minutes = 40
+exports = []
+boundary_in = []
+boundary_out = []
+references = [
+  "docs/resources.md#6-fine-tuning-and-post-training-sft-dpo-rl",
+  "docs/resources.md#8-omni-any-to-any-models-study-these-architectures",
+]
+reused_components = []
+status = "drafted"
+last_verified = "2026-12-26"
+
+[tracks]
+laptop = "optional"
+single_gpu = "optional"
+scale_up = "optional"
+practitioner = "required"
+
+[compute]
+full = { hardware = "rtx4090-24gb", hours = 2.0, memory_gb = 22.0, cost_usd = 0.8 }
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 2.0

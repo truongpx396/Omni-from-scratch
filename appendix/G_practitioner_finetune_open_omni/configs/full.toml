@@ -1,0 +1,15 @@
+# Full config for Appendix G: an open omni model's Thinker, LoRA, on one 24 GB GPU (about 2 hours).
+# Read the model repository's license file before use. The audio path needs the model's processor
+# (see "Fine-tuning a real omni model" in main.py); the run is pending (expected/PENDING).
+
+[model]
+id = "Qwen/Qwen2.5-Omni-7B"  # model card: Apache 2.0
+
+[lora]
+r = 16
+alpha = 32
+
+[train]
+max_steps = 2000
+batch_size = 4
+lr = 0.0001
