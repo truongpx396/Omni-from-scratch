@@ -82,7 +82,8 @@ print(f"PyTorch {torch.__version__}; gloo available: {torch.distributed.is_gloo_
 #
 # Every collective must be called by every rank, in the same order, or the program waits forever.
 # `simulate` starts the processes on the CPU with the `gloo` backend; `torchrun` does the same on
-# GPUs with `nccl`, and the code inside does not change. This becomes
+# GPUs with `nccl`, and the code inside does not change. Simulated ranks share one machine, so they
+# meet through a small file (a `FileStore`) instead of a network address. This becomes
 # `omni/train/distributed/launch.py`.
 
 # %% tags=["export=omni/train/distributed/launch.py"]
@@ -90,8 +91,9 @@ import contextlib
 import dataclasses
 import os
 import queue
-import socket
+import shutil
 import sys
+import tempfile
 
 import torch
 import torch.distributed as dist
@@ -100,21 +102,14 @@ import torch.multiprocessing as mp
 from omni.core.errors import ConfigError
 
 
-def free_port():
-    """A free local port for the processes to meet on."""
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
-
-def _entry(rank, world, port, fn, args, results):
+def _entry(rank, world, store_path, fn, args, results):
     """Join the process group, run fn, and report its result."""
-    os.environ.update(MASTER_ADDR="127.0.0.1", MASTER_PORT=str(port), RANK=str(rank),
-                      WORLD_SIZE=str(world))
+    os.environ.update(RANK=str(rank), WORLD_SIZE=str(world))
     torch.set_num_threads(1)  # several processes share the CPU: one thread each, no thrashing
-    if sys.platform != "win32":  # meet on loopback: a hostname lookup can stall for minutes
+    if sys.platform != "win32":  # talk over loopback: a hostname lookup can stall for minutes
         os.environ.setdefault("GLOO_SOCKET_IFNAME", "lo0" if sys.platform == "darwin" else "lo")
-    dist.init_process_group("gloo", rank=rank, world_size=world)
+    store = dist.FileStore(store_path, world)  # a network store waits on name lookups too
+    dist.init_process_group("gloo", store=store, rank=rank, world_size=world)
     try:
         results.put((rank, fn(rank, world, *args)))
     finally:
@@ -141,9 +136,9 @@ def main_script_hidden():
 
 def simulate(fn, world_size=2, *args, timeout=300):
     """Run fn(rank, world_size, *args) in CPU processes joined by gloo; results by rank."""
-    ctx = mp.get_context("spawn")
-    results, port = ctx.Queue(), free_port()
-    procs = [ctx.Process(target=_entry, args=(r, world_size, port, fn, args, results))
+    ctx, folder = mp.get_context("spawn"), tempfile.mkdtemp(prefix="omni-simulate-")
+    results, store = ctx.Queue(), os.path.join(folder, "store")
+    procs = [ctx.Process(target=_entry, args=(r, world_size, store, fn, args, results))
              for r in range(world_size)]
     with main_script_hidden():  # a script such as this chapter's main.py has no main guard
         for p in procs:
@@ -152,9 +147,13 @@ def simulate(fn, world_size=2, *args, timeout=300):
         out = dict(results.get(timeout=timeout) for _ in procs)
     except queue.Empty:
         codes = [p.exitcode for p in procs]
+        for p in procs:
+            p.kill()
         raise RuntimeError(f"a process failed or hung: exit codes {codes}") from None
-    for p in procs:
-        p.join()
+    finally:
+        for p in procs:
+            p.join(timeout=60)
+        shutil.rmtree(folder, ignore_errors=True)
     return [out[r] for r in range(world_size)]
 
 # %% [markdown]
