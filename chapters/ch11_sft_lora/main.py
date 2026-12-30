@@ -513,7 +513,7 @@ print("by kind:", {k: f"{v:.0%}" for k, v in by_kind.items()})
 #
 # Here $A$ is $r \times d_{in}$ and $B$ is $d_{out} \times r$, with a small rank $r$ such as 8.
 # $B$ starts at zero, so at first the model is exactly the base model. After training, we can
-# **merge** the change into $W$, and the model runs as fast as before. **Unmerge** subtracts it
+# *merge* the change into $W$, and the model runs as fast as before. *Unmerge* subtracts it
 # again, so one base model can switch between adapters.
 
 # %% tags=["export=omni/train/lora.py"]
@@ -885,5 +885,8 @@ main(["--config", "configs/smoke.toml", "run.out_dir=../../runs", "run.name=ch11
 #
 # ## Feedback
 #
-# How clear was this chapter? The 4-question form (1 minute) arrives with the public repository.
-# It asks about clarity, the exercises, your time, and how often you re-read.
+# How clear was this chapter? [Answer 4 questions][feedback] (1 minute): clarity, the exercises,
+# your time, and how often you re-read. Name the chapter in the form; your answers shape the
+# next release.
+#
+# [feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

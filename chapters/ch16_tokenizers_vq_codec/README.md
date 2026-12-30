@@ -27,8 +27,8 @@ flowchart LR
     class D,G out
 ```
 
-Chapters 13 to 15 fed images and sound **into** a language model as vectors. To make a model
-**produce** speech or images, it needs something it can predict one step at a time: discrete
+Chapters 13 to 15 fed images and sound *into* a language model as vectors. To make a model
+*produce* speech or images, it needs something it can predict one step at a time: discrete
 tokens. A **tokenizer** for media is an autoencoder with a quantizer in the middle. The encoder
 compresses, the quantizer snaps each vector to the nearest entry of a learned **codebook**, and the
 decoder rebuilds the input from those entries alone.
@@ -71,7 +71,7 @@ A language model ends in a softmax over a vocabulary: it picks one of a few thou
 each step. Pixels and audio samples are continuous, and there are far too many of them. A second
 of 16 kHz audio is 16,000 numbers; a model cannot write 16,000 steps per second.
 
-A tokenizer fixes both problems. It turns a second of speech into, say, 12.5 **frames**, each a
+A tokenizer fixes both problems. It turns a second of speech into, say, 12.5 *frames*, each a
 few whole numbers from codebooks of 1,024 entries. Its **bitrate** says how much it keeps:
 
 bits per second = codebooks per frame × log2(codebook size) × frames per second
@@ -836,5 +836,8 @@ Open `exercises/exercises.py`. Try each one before you look at `solutions/soluti
 
 ## Feedback
 
-How clear was this chapter? The 4-question form (1 minute) arrives with the public repository.
-It asks about clarity, the exercises, your time, and how often you re-read.
+How clear was this chapter? [Answer 4 questions][feedback] (1 minute): clarity, the exercises,
+your time, and how often you re-read. Name the chapter in the form; your answers shape the
+next release.
+
+[feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

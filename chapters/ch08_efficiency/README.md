@@ -245,7 +245,7 @@ speed-ups below matter far more on a GPU, where the gap between naive and tuned 
 
 Chapter 03's attention builds the full grid of scores, of size tokens × tokens, for every head.
 It writes that grid to memory and reads it back several times. PyTorch's
-`scaled_dot_product_attention` does the same math in one **fused** kernel. On a GPU it uses
+`scaled_dot_product_attention` does the same math in one fused kernel. On a GPU it uses
 FlashAttention, which never stores the grid at all. Our model switches with `fused_attention`.
 
 ```python
@@ -339,7 +339,7 @@ switches bf16 on only where it is fast. Always measure on the hardware you will 
 ## 6. torch.compile
 
 Normally PyTorch runs one operation at a time, and each one reads and writes memory. The
-`torch.compile` function traces the model once, then **fuses** chains of small operations into
+`torch.compile` function traces the model once, then *fuses* chains of small operations into
 bigger kernels. The first step is slow, because compiling takes time. Later steps are faster. Call
 `model.compile()` so the parameter names stay the same and checkpoints still load.
 
@@ -416,7 +416,7 @@ Set `train.grad_checkpointing = true` or `train.grad_accum = 4` in a config to u
 ## 8. A fused optimizer
 
 AdamW updates every parameter with a few small operations. By default PyTorch groups them per
-operation over all tensors. The **fused** version does the whole update in one kernel. Set
+operation over all tensors. The fused version does the whole update in one kernel. Set
 `optim.fused = true`. The numbers are the same; only the speed changes.
 
 ```python
@@ -447,7 +447,7 @@ same loss in fewer steps than AdamW.
 
 Making a matrix orthogonal means setting all its **singular values** to 1. A singular value
 measures how much the matrix stretches one direction. Exact methods are slow. Muon uses five
-rounds of a cheap polynomial, the **Newton–Schulz** iteration. It does not reach exactly 1; it
+rounds of a cheap polynomial, the **Newton–Schulz iteration**. It does not reach exactly 1; it
 lands every value between about 0.7 and 1.1, which works as well.
 
 ```python
@@ -724,7 +724,7 @@ processes instead, such as PyTorch's `DataLoader` with `num_workers`.
 
 ## 12. The benchmark ladder
 
-Now put it together. The **ladder** switches the speed-ups on one after another, each on top of
+Now put it together. The *ladder* switches the speed-ups on one after another, each on top of
 the ones before. For every rung it trains a fresh model for the same number of steps and reports
 speed and validation loss. A rung is skipped, with the reason, where the device cannot benefit.
 This is the rest of `omni/bench/harness.py`.
@@ -853,7 +853,7 @@ overrides = [f"train.max_steps={steps}", "run.out_dir=../../runs"]
 print(format_table(run_ladder("configs/smoke.toml", overrides, data=data)))
 ```
 
-**Expected output** on a laptop CPU (timings depend on your machine)
+**Expected output** (on a laptop CPU; timings depend on your machine)
 
 ```text
 | Rung | Tokens/s | Speed-up | Val loss | Peak memory |
@@ -968,5 +968,8 @@ Open `exercises/exercises.py`. Try each one before you look at `solutions/soluti
 
 ## Feedback
 
-How clear was this chapter? The 4-question form (1 minute) arrives with the public repository.
-It asks about clarity, the exercises, your time, and how often you re-read.
+How clear was this chapter? [Answer 4 questions][feedback] (1 minute): clarity, the exercises,
+your time, and how often you re-read. Name the chapter in the form; your answers shape the
+next release.
+
+[feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

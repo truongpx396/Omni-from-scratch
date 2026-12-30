@@ -8,6 +8,7 @@ import queue
 import shutil
 import sys
 import tempfile
+import time
 
 import torch
 import torch.distributed as dist
@@ -51,13 +52,18 @@ def simulate(fn, world_size=2, *args, timeout=300):
     with main_script_hidden():  # a script such as this chapter's main.py has no main guard
         for p in procs:
             p.start()
+    out, deadline = {}, time.monotonic() + timeout
     try:
-        out = dict(results.get(timeout=timeout) for _ in procs)
-    except queue.Empty:
-        codes = [p.exitcode for p in procs]
-        for p in procs:
-            p.kill()
-        raise RuntimeError(f"a process failed or hung: exit codes {codes}") from None
+        while len(out) < world_size:
+            try:
+                rank, value = results.get(timeout=1.0)
+                out[rank] = value
+            except queue.Empty:  # stop at once if a rank crashed, instead of waiting out timeout
+                if any(p.exitcode not in (None, 0) for p in procs) or time.monotonic() > deadline:
+                    codes = [p.exitcode for p in procs]
+                    for p in procs:
+                        p.kill()
+                    raise RuntimeError(f"a process failed or hung: exit codes {codes}") from None
     finally:
         for p in procs:
             p.join(timeout=60)

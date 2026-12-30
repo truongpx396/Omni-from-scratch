@@ -25,7 +25,7 @@ recommended track, and exits 0.
 ```bash
 python tools/build_chapters.py --check    # notebooks/READMEs/summaries/library match sources
 python tools/check_chapters.py            # anatomy, ownership, licenses, references, freshness
-uv run pytest -m "not gpu and not multigpu and not net"
+uv run pytest -m "not gpu and not multigpu and not net and not slow"   # slow: weekly workflow
 ```
 
 **Expected**: all three exit 0. Any missing anatomy part is named explicitly (US9, FR-038,
@@ -37,7 +37,7 @@ SC-002).
 uv run python chapters/ch01_autograd/summary.py --config chapters/ch01_autograd/configs/smoke.toml
 uv run python chapters/ch02_tokenization/summary.py --config chapters/ch02_tokenization/configs/smoke.toml
 uv run python chapters/ch05_pretraining/summary.py --config chapters/ch05_pretraining/configs/smoke.toml
-omni chat --ckpt runs/<ch05-run>/checkpoints/last
+omni chat --ckpt runs/ch05-smoke/checkpoints/last --prompt "The history of"
 ```
 
 **Expected**: each run finishes in < 10 min on CPU. The tokenizer round-trip test passes.
@@ -87,6 +87,9 @@ omni serve --ckpt artifact:ch17/thinker-talker --port 8000                # open
 **Expected**: correct text answer to the spoken question, and a transcript with WER within the
 documented range. In the demo, the spoken answer streams, the `turn.done` event reports
 `first_audio_ms` < 1000 on the reference GPU, and barge-in stops playback within 200 ms.
+Until those artifacts are published (tasks T110, T124), use the chapters' smoke checkpoints:
+`runs/ch14-speech-lm/checkpoints/last` with a spoken command, and `runs/ch17-smoke/checkpoints/last`
+with `--speak` and the trained phrasing ("opposite of up").
 
 ## V7. Capstone speedrun (US5, SC-003, SC-004)
 
@@ -125,13 +128,16 @@ omni serve --ckpt runs/<quant-run>/ --quant int4
 
 **Expected**: memory drops by the documented factor, quality loss stays within tolerance, and the
 demo works on a laptop (CPU/MPS) at reduced speed.
+Until `speedrun/baseline/S5` is published (task T175), quantize a smoke checkpoint instead, such
+as `runs/ch06-smoke/checkpoints/last`, and evaluate it with `--tasks core-mini`.
 
 ## V10. Scale-up (US8)
 
 ```bash
-torchrun --nproc_per_node=2 -m omni.cli train pretrain --config chapters/ch10_distributed/configs/fsdp.toml
-uv run python chapters/ch10_distributed/summary.py --simulate --world-size 4   # CPU walkthrough
-omni plan --gpu h100 --hours 8
+torchrun --nproc_per_node=2 -m omni.cli.main train pretrain --config chapters/ch10_distributed/configs/fsdp.toml
+uv run python chapters/ch10_distributed/summary.py \
+    --config chapters/ch10_distributed/configs/smoke.toml --world-size 4      # CPU walkthrough
+omni plan --gpu h100-80gb --hours 8
 ```
 
 **Expected**: scaling efficiency is at or above the documented value on 2+ GPUs. The CPU

@@ -119,7 +119,7 @@ grows with its position. Pair the numbers of a vector into 2-D points, and turn 
 
 **By hand:** take a single pair (1, 0) and an angle of 90° per position. At position 1 it becomes
 (0, 1). At position 2 it becomes (−1, 0). The dot product of two rotated vectors depends only on
-the **difference** of their angles, so only relative distance matters.
+the *difference* of their angles, so only relative distance matters.
 
 Each pair spins at its own speed, from fast to very slow. Fast pairs track nearby words. Slow
 pairs track far-away ones. This cell becomes `omni/nn/modern/rope.py`.
@@ -722,15 +722,15 @@ experts (4, top 2)       val loss 5.436     29,071 tok/s   2.43M params   1,024 
 
 The baseline ended at 5.788. How to read the table:
 
-- **Rotary positions** give the one clear gain: 5.79 down to 5.40.
-- **RMSNorm, SwiGLU, grouped queries and QK-norm** all land within ±0.15 of each other. We ran
+- *Rotary positions* give the one clear gain: 5.79 down to 5.40.
+- *RMSNorm, SwiGLU, grouped queries and QK-norm* all land within ±0.15 of each other. We ran
   grouped queries with two seeds and got 5.54 and 5.35, so these gaps are noise at this size.
   Their benefits show up at scale: cheaper norms, stabler training, and a cache half the size.
-- **Latent attention** came out ahead on two seeds (4.96 and 5.02), with the smallest cache. Do
+- *Latent attention* came out ahead on two seeds (4.96 and 5.02), with the smallest cache. Do
   not over-read it. Its keys and values start near zero, because they are the product of two small
   matrices, and that speeds up the first few hundred steps of a tiny model. At large scale,
   DeepSeek reports quality close to standard attention, not far better.
-- **Experts** add parameters but did not help in 400 steps; they need more data to pay off.
+- *Experts* add parameters but did not help in 400 steps; they need more data to pay off.
 
 The lesson matters more than any row: **small, short runs can mislead.** Repeat each comparison
 with two or three seeds, train longer, and trust only gaps larger than the seed-to-seed spread.
@@ -854,5 +854,8 @@ Open `exercises/exercises.py`. Try each one before you look at `solutions/soluti
 
 ## Feedback
 
-How clear was this chapter? The 4-question form (1 minute) arrives with the public repository.
-It asks about clarity, the exercises, your time, and how often you re-read.
+How clear was this chapter? [Answer 4 questions][feedback] (1 minute): clarity, the exercises,
+your time, and how often you re-read. Name the chapter in the form; your answers shape the
+next release.
+
+[feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

@@ -31,7 +31,7 @@ references = [
 ]
 reused_components = []
 status = "drafted"
-last_verified = "2026-12-25"
+last_verified = "2026-12-31"
 
 [tracks]
 laptop = "required"

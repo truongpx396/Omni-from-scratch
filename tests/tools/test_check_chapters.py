@@ -154,3 +154,27 @@ def test_notebook_code_must_not_use_dunder_file(repo):
 def test_notebook_runtime_is_required(repo):
     edit(chapter_toml(repo), 'notebook = "cpu"', 'notebook = "tpu"')
     assert any("compute.notebook" in p for p in problems(repo))
+
+
+def test_chapter_needs_the_feedback_link(repo):
+    main = repo / "chapters" / "ch99_demo" / "main.py"
+    main.write_text(main.read_text(encoding="utf-8").split("# ## Feedback")[0], encoding="utf-8")
+    problems = check_chapters.run_checks(repo, ["ch99"])
+    assert any("[n]" in p and "feedback form" in p for p in problems), problems
+
+
+def test_bold_terms_need_a_glossary_entry(repo):
+    main = repo / "chapters" / "ch99_demo" / "main.py"
+    text = main.read_text(encoding="utf-8").replace(
+        "you will add two numbers", "you will add two **integers** and two **sums**")
+    main.write_text(text, encoding="utf-8")
+    (repo / "docs" / "glossary.md").write_text(
+        "# Glossary\n\nIntro.\n\n**Integer (int).** A whole number. [99]\n", encoding="utf-8")
+    problems = [p for p in check_chapters.run_checks(repo, ["ch99"]) if "[o]" in p]
+    assert problems == ["ch99: [o] bold term 'sums' is missing from docs/glossary.md"], problems
+
+
+def test_term_keys_match_plurals_hyphens_and_abbreviations():
+    keys = check_chapters.term_keys("Key-value (KV) cache")
+    assert {"key value cache", "kv"} <= keys
+    assert check_chapters.term_keys("micro-batches") & check_chapters.term_keys("Micro-batch")

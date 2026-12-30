@@ -75,7 +75,7 @@ WORK.mkdir(parents=True, exist_ok=True)
 ## 1. The next-token loss, by hand
 
 At every position the model gives a probability to each possible next token. The loss looks
-only at the true next token: **loss = −ln(probability of the true token)**.
+only at the true next token: *loss = −ln(probability of the true token)*.
 
 Say the vocabulary is three tokens and the model says [0.7, 0.2, 0.1]. If the true token is the
 first one, the loss is −ln 0.7 = 0.357. If it is the third one, the loss is −ln 0.1 = 2.303.
@@ -610,5 +610,8 @@ Open `exercises/exercises.py`. Try each one before you look at `solutions/soluti
 
 ## Feedback
 
-How clear was this chapter? The 4-question form (1 minute) arrives with the public repository.
-It asks about clarity, the exercises, your time, and how often you re-read.
+How clear was this chapter? [Answer 4 questions][feedback] (1 minute): clarity, the exercises,
+your time, and how often you re-read. Name the chapter in the form; your answers shape the
+next release.
+
+[feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

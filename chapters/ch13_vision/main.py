@@ -324,7 +324,7 @@ print(patches.shape, "round trip exact:", torch.equal(unpatchify(patches, 8, 64,
 # A **Vision Transformer (ViT)** is the transformer from Chapter 04, with three changes:
 #
 # - each patch goes through one linear layer instead of an embedding lookup;
-# - attention has **no causal mask**: every patch may look at every other patch, because an image
+# - attention has *no causal mask*: every patch may look at every other patch, because an image
 #   has no "future";
 # - an extra learned vector, the **classification (CLS) token**, sits in front. It gathers a
 #   summary of the whole image.
@@ -778,7 +778,7 @@ def build_encoder(v, pretrained=True):
     return vit
 
 # %% [markdown]
-# The builder also freezes parts. During **alignment**, the encoder and the language model stay
+# The builder also freezes parts. During the **alignment stage**, the encoder and the language model stay
 # fixed and only the projector learns, so it cannot damage what they already know.
 
 # %% tags=["export=omni/vision/vlm.py"]
@@ -1086,7 +1086,7 @@ print(f"full size: {sum(p.numel() for p in full.parameters()) / 1e6:.1f}M parame
 #
 # With a reused encoder and a pretrained language model, training runs in two stages:
 #
-# 1. **Alignment** (`omni train align`): encoder and language model frozen; only the projector
+# 1. Alignment (`omni train align`): encoder and language model frozen; only the projector
 #    learns, from captions. It learns to translate image features into the model's "words".
 # 2. **Instruction tuning** (`omni train vlm-sft`): the projector and the language model learn to
 #    answer questions. The encoder usually stays frozen.
@@ -1244,5 +1244,8 @@ main(["--config", "configs/smoke.toml", "run.out_dir=../../runs", "run.name=ch13
 #
 # ## Feedback
 #
-# How clear was this chapter? The 4-question form (1 minute) arrives with the public repository.
-# It asks about clarity, the exercises, your time, and how often you re-read.
+# How clear was this chapter? [Answer 4 questions][feedback] (1 minute): clarity, the exercises,
+# your time, and how often you re-read. Name the chapter in the form; your answers shape the
+# next release.
+#
+# [feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

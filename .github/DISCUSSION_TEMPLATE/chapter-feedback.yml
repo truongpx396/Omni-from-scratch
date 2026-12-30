@@ -1,0 +1,48 @@
+title: "Feedback: "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! Four questions, about a minute. Answers shape the next release
+        (pilot-testing protocol: `dev/LOG.md`, "pilot-testing protocol").
+  - type: input
+    id: chapter
+    attributes:
+      label: Chapter
+      description: The chapter id, for example ch05 or appendix G.
+      placeholder: ch05
+    validations:
+      required: true
+  - type: dropdown
+    id: clarity
+    attributes:
+      label: How clear was the chapter? (1 = lost, 5 = crystal clear)
+      options: ["1", "2", "3", "4", "5"]
+    validations:
+      required: true
+  - type: dropdown
+    id: exercises
+    attributes:
+      label: Did you finish the exercises without opening the solutions more than once?
+      options: ["yes", "no, I opened them more than once", "I did not finish them"]
+    validations:
+      required: true
+  - type: input
+    id: time
+    attributes:
+      label: About how long did the chapter take you, in hours (reading, running and exercises)?
+      placeholder: "2.5"
+    validations:
+      required: true
+  - type: dropdown
+    id: rereads
+    attributes:
+      label: How often did you re-read a paragraph to understand it?
+      options: ["never", "rarely", "sometimes", "often"]
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything that confused you, or that you would change? (optional)

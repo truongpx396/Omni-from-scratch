@@ -73,3 +73,9 @@ def main(argv=None):
 # ## Exercises
 #
 # Open `exercises/exercises.py`. Try each one before you look at `solutions/solutions.py`.
+#
+# ## Feedback
+#
+# How clear was this chapter? [Answer 4 questions][feedback] (1 minute).
+#
+# [feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

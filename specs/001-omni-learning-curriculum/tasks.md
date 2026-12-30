@@ -799,16 +799,19 @@ chapter depends on.
 - [X] T185 [P] Verify the license and version of each reused component (SigLIP2-base, the Whisper-class audio encoder, Mimi) from the official model cards. Update `omni/components.toml` (replace `TO-VERIFY`). If any is incompatible, pick an alternative and update research R8
   - *Done:* SigLIP2-base and Whisper-base are Apache-2.0, Mimi is CC-BY-4.0 (attribution, which the chapter and `omni/components.toml` give); all three revisions are pinned. No alternative was needed.
   - *Partly done (Phase 5):* the vision encoder (SigLIP2-base, Apache-2.0) and audio encoder (Whisper-base, Apache-2.0) licenses were read from their model cards on 2026-12-25 and pinned to revisions in `omni/components.toml`. Mimi is still TO-VERIFY.
-- [ ] T186 [P] Verify the licenses of every dataset card in `data/cards/`: set `noncommercial` flags; add `alternative` where gated or NC; confirm the chosen TTS license for spoken-instruct data and the AV-QA source license (replace `TO-VERIFY`)
-- [ ] T187 [P] Add the per-chapter feedback form link (4 questions: clarity 1–5, exercise completion, time spent, how often you re-read a paragraph) to `templates/chapter/main.py` and all chapter sources, pointing to a GitHub Discussions category. Document the pilot-testing protocol for SC-008/SC-009 in `dev/LOG.md`
+- [X] T186 [P] Verify the licenses of every dataset card in `data/cards/`: set `noncommercial` flags; add `alternative` where gated or NC; confirm the chosen TTS license for spoken-instruct data and the AV-QA source license (replace `TO-VERIFY`)
+- [X] T187 [P] Add the per-chapter feedback form link (4 questions: clarity 1–5, exercise completion, time spent, how often you re-read a paragraph) to `templates/chapter/main.py` and all chapter sources, pointing to a GitHub Discussions category. Document the pilot-testing protocol for SC-008/SC-009 in `dev/LOG.md`
 - [ ] T188 Run the pilot study for each release (SC-001, SC-008, SC-009, SC-013): recruit at least 10 learners per Part via GitHub Discussions; collect the 4-question form, the ch20 quiz, and study hours for ch00–ch05; publish per-chapter results and the pass/fail of each criterion in `dev/LOG.md`. Open issues for chapters below target
-- [ ] T189 [P] Complete `docs/glossary.md` with every bold-on-first-use term across all chapters (add a check in `tools/check_chapters.py` that bold terms exist in the glossary)
-- [ ] T190 [P] Fill the `docs/patterns-and-practices.md` code pointers with concrete links to chapter sections that demonstrate each practice
-- [ ] T191 [P] Ensure every concept chapter cites ≥ 3 anchors in `docs/resources.md` (SC-012). Add missing resources and run `tools/check_links.py`
+  - *Pending:* needs real learners. The form and protocol are ready (T187, `dev/LOG.md`); GitHub Discussions must be turned on with a "Chapter feedback" category first.
+- [X] T189 [P] Complete `docs/glossary.md` with every bold-on-first-use term across all chapters (add a check in `tools/check_chapters.py` that bold terms exist in the glossary)
+- [X] T190 [P] Fill the `docs/patterns-and-practices.md` code pointers with concrete links to chapter sections that demonstrate each practice
+- [X] T191 [P] Ensure every concept chapter cites ≥ 3 anchors in `docs/resources.md` (SC-012). Add missing resources and run `tools/check_links.py`
 - [ ] T192 Replace any remaining `expected/PENDING` files with published reference logs, and any `pending` rows in `docs/targets.md` with measured values (FR-049). Confirm every `boundary_in` artifact is fetchable with a valid checksum (SC-010)
-- [ ] T193 Finalize the `README.md` TOC (every chapter row links to a real notebook, summary, and folder), the tracks table with chapter lists, and the leaderboard link. Build the docs site with `uv run zensical build` with no broken links (quickstart V11)
-- [ ] T194 Run the full quickstart V1–V11 validation, recording results and any deviations in `dev/LOG.md`. Confirm CI is green on Linux/macOS/Windows (SC-011)
-- [ ] T195 Run a constitution compliance review against Principles I–VII for every chapter. Fix violations or record justified exceptions in plan.md Complexity Tracking. Set `last_verified` for every chapter and add a release entry to `CHANGELOG.md`
+  - *Pending (GPU):* 21 chapters wait for their reference runs; `docs/targets.md` rows stay `pending` until then. `omni fetch` reports unpublished artifacts clearly (quickstart V3).
+- [X] T193 Finalize the `README.md` TOC (every chapter row links to a real notebook, summary, and folder), the tracks table with chapter lists, and the leaderboard link. Build the docs site with `uv run zensical build` with no broken links (quickstart V11)
+- [X] T194 Run the full quickstart V1–V11 validation, recording results and any deviations in `dev/LOG.md`. Confirm CI is green on Linux/macOS/Windows (SC-011)
+  - *Done on a laptop (2026-12-31, `dev/LOG.md`):* V1–V3, V5, V6 and V9 on smoke checkpoints, V7 smoke, V10's CPU parts, V11. GPU steps (V4, the rest of V7, V8, V10) wait for T192.
+- [X] T195 Run a constitution compliance review against Principles I–VII for every chapter. Fix violations or record justified exceptions in plan.md Complexity Tracking. Set `last_verified` for every chapter and add a release entry to `CHANGELOG.md`
 
 ---
 

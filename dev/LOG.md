@@ -13,6 +13,65 @@ Use this format:
 - **Decision:** what you will do next, and why.
 ```
 
+## 2026-12-31: quickstart V1–V11 and the constitution review, release 0.1.0
+
+- **Question:** does every quickstart step work as written, and does every chapter meet the
+  constitution's seven principles?
+- **Change:** ran the quickstart on an Apple Silicon laptop CPU (PyTorch 2.16.0); reviewed all 27
+  chapters and appendices.
+- **Result:**
+  - Prerequisites: `omni doctor` recommends the laptop track (26 GB RAM).
+  - V1: `build_chapters --check` and `check_chapters` pass (27 chapters); 612 tests pass in 17 min.
+  - V2: ch01 accuracy 0.996 (2 s); ch02 round trip exact, 3.29 bytes per token (1 s); ch05 loss
+    7.64 to 4.81, validation 4.91 (30 s); `omni chat` writes English-like nonsense, as expected.
+  - V3: `omni fetch ch06/modern-base` reports it pending (task T083); ch13 runs on its own: loss
+    5.97 to 0.20, held-out question accuracy 77% (35 s).
+  - V4 and the GPU halves of V8 and V10: not run (they need GPUs; see each `expected/PENDING`).
+  - V5: the 10× prediction 3.561 against a measured 3.570, an error of 0.2% (220 s).
+  - V6, on smoke checkpoints (the artifacts are pending): speech in transcribes a spoken "up"
+    correctly; speech out streams its first audio after 9–14 ms on the CPU.
+  - V7: the smoke speedrun ran S0–S6 in 4.1 min (logged 2026-12-26); `omni submit` validates its
+    report and writes an entry.
+  - V9, on ch06's smoke model: int4 shrinks the checkpoint from 2.32 to 1.44 MB with core-mini
+    unchanged at 0.225 (the tiny model's unquantized embeddings limit the saving).
+  - V10: 4 simulated ranks train in 4 s; `omni plan --gpu h100-80gb --hours 8` gives 308M
+    parameters on 6.16B tokens.
+  - V11: the docs site builds with no issues; 152 resource links checked, none broken.
+  - Deviations, now fixed in the quickstart: Chapter 10's summary has no `--simulate` flag (it
+    always simulates); the planner's hardware id is `h100-80gb`; `torchrun` needs
+    `-m omni.cli.main`; the test command also skips `slow` tests. Running Chapter 10's summary
+    from the wrong folder made a rank crash, and `simulate` then waited out its full timeout; it
+    now stops at once.
+  - Constitution review: every chapter passes Principles I–VII. Appendix G lacked a scale-up path
+    (added). One recorded exception: 21 chapters still wait for their GPU reference runs (plan.md
+    Complexity Tracking).
+- **Decision:** release 0.1.0. Next: the GPU reference runs (T192), then the first pilot (T188).
+
+## 2026-12-31: pilot-testing protocol (SC-001, SC-008, SC-009, SC-013)
+
+- **Question:** how will each release measure whether learners find the chapters clear?
+- **Change:** a 4-question form, `.github/DISCUSSION_TEMPLATE/chapter-feedback.yml`, linked from
+  every chapter's "Feedback" section (task T187). It needs GitHub Discussions turned on, with a
+  "Chapter feedback" category.
+- **Protocol:**
+  1. Per release, recruit at least 10 learners per Part in GitHub Discussions, from at least two
+     tracks (laptop and free cloud). Note each learner's starting level (basic Python only, or more).
+  2. Learners answer the form after every chapter: clarity (1–5), exercises finished without
+     opening the solutions more than once, hours spent, and how often they re-read a paragraph.
+  3. After Chapter 20, learners take its 10-question quiz (`chapters/ch20_omni/quiz.md`) without
+     the answer key; a maintainer marks it with `solutions/quiz_answers.md`.
+  4. For SC-001, learners with only basic Python log study hours for ch00–ch05 and say whether
+     their model writes readable sentences.
+- **Pass marks, per chapter unless noted:**
+  - SC-008: at least 90% answer 4 or 5 for clarity, and at least 80% answer "yes" for exercises.
+  - SC-009: at least 85% pass the Chapter 20 quiz (8 of 10 or better).
+  - SC-013: learners answer "never" or "rarely" for re-reading in at least 80% of chapters.
+  - SC-001: the median learner with only basic Python finishes ch00–ch05 in 16 hours or less.
+- **Reporting:** a log entry per release with each chapter's numbers and each criterion's pass
+  or fail; an issue for every chapter below a mark (task T188).
+- **Decision:** run the first pilot once Discussions is on and the GPU reference runs are
+  published, so learners can fetch every boundary artifact.
+
 ## 2026-12-31: safety refusals that hold on new phrasings (Chapter 21)
 
 - **Question:** why did Chapter 21's smoke test fail on Windows (safety 57%, then 50%)?

@@ -45,3 +45,15 @@ def test_ring_attention_equals_full_attention(world):
 @pytest.mark.parametrize("world", [2, 4])
 def test_expert_parallel_moe_equals_local_moe(world):
     assert all(simulate(ep_matches_local, world))
+
+
+def test_a_crashed_rank_fails_fast(tmp_path):
+    """A rank that raises stops the whole run within seconds, not after the timeout."""
+    import time
+
+    from omni.train.distributed.launch import run_rank
+
+    start = time.perf_counter()
+    with pytest.raises(RuntimeError, match="failed or hung"):
+        simulate(run_rank, 2, str(tmp_path / "missing.toml"), timeout=600)
+    assert time.perf_counter() - start < 60

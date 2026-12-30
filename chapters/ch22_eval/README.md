@@ -33,7 +33,7 @@ flowchart LR
     class H,I,J out
 ```
 
-Every chapter so far measured its own model in its own way. A **harness** puts that in one place.
+Every chapter so far measured its own model in its own way. An **evaluation harness** puts that in one place.
 It loads a checkpoint, works out what kind of model it is, and runs every task that fits. Then it
 merges the scores into the report card that the capstone's speedrun submits (`report.json`).
 
@@ -108,7 +108,7 @@ you can repeat. For an omni model that means one or two tasks per ability:
 | Speaking | `tts-intelligibility`: transcribe what the model says | WER of its speech | speech out |
 | Audio and video | `avqa-mini`: questions about clips | accuracy | audio-video |
 
-Next to the scores go **latency** (time to the first token and the first audio) and **memory**,
+Next to the scores go **latency** (time to the first token and the first audio) and *memory*,
 and a check that the test data did not leak into training.
 
 ## 2. The harness
@@ -119,7 +119,7 @@ card its numbers go to (`GROUP`). Chapter 11 and 12's chat tasks have no `run`: 
 scores them the way Chapter 11's `task_score` does, so they plug in unchanged.
 
 A **bundle** is a loaded checkpoint and everything needed to use it: the model, the tokenizer,
-the config, and its **kind**. `load_bundle` works the kind out from the checkpoint itself, reusing
+the config, and its *kind*. `load_bundle` works the kind out from the checkpoint itself, reusing
 `omni chat`'s loader. Two kinds need care: a speech recognizer from Chapter 14 has no tokenizer,
 and audio-video models load with Chapter 15's builder. This becomes `omni/eval/harness.py`.
 
@@ -292,7 +292,7 @@ for name, bundle in bundles.items():
 
 For code, the honest test is to run it. HumanEval gives a function's signature and docstring; the
 model writes the body; hidden tests decide. Running code a model wrote is risky, so we run each
-attempt in a **separate Python process**, in an empty temporary folder, with Python's isolated
+attempt in a *separate Python process*, in an empty temporary folder, with Python's isolated
 mode (`-I`) and a time limit. That stops infinite loops and accidental damage to your files, but
 it is not a security boundary. For untrusted models, run evaluations in a container or virtual
 machine with no network.
@@ -401,7 +401,7 @@ print("base model pass@1:", run_task(bundles["base"], "humaneval-mini", n=2 if S
 ## 5. Seeing: answers and captions
 
 Visual question answering (VQA) looks easy to score: compare the answer with the right one. But
-"Two." and "two" should both count, so the standard VQA scorer **normalizes** answers first: lower
+"Two." and "two" should both count, so the standard VQA scorer *normalizes* answers first: lower
 case, no punctuation, no "a", "an" or "the".
 
 Captions are harder: many different sentences describe the same picture. **CIDEr** compares the
@@ -505,7 +505,7 @@ if "ch13-smoke" in OTHERS:
 
 ## 6. Hearing and speaking
 
-**Speech in** is scored with the word error rate (WER) from Chapter 14: substitutions, deletions and
+*Speech in* is scored with the word error rate (WER) from Chapter 14: substitutions, deletions and
 insertions over the number of reference words. The task works for both kinds of Chapter 14 model:
 the speech-in language model and the speech recognizer. The smoke run uses held-out tone
 utterances; the full run reads a LibriSpeech test subset through the same function. This becomes
@@ -536,7 +536,7 @@ def run(bundle, n=None, path=None):
     return {"wer": speech_wer(bundle.model, bundle.tok, records, window)[0]}
 ```
 
-**Speech out** is harder to score: there is no single right waveform. A common proxy is
+*Speech out* is harder to score: there is no single right waveform. A common proxy is
 **intelligibility**: let a speech recognizer transcribe what the model said, and compute the WER
 against the text it meant to say. The number mixes the two models' errors. So the task also
 transcribes the clean reference voice: `asr_wer_reference` is the recognizer's own floor. If the
@@ -937,5 +937,8 @@ Open `exercises/exercises.py`. Try each one before you look at `solutions/soluti
 
 ## Feedback
 
-How clear was this chapter? The 4-question form (1 minute) arrives with the public repository.
-It asks about clarity, the exercises, your time, and how often you re-read.
+How clear was this chapter? [Answer 4 questions][feedback] (1 minute): clarity, the exercises,
+your time, and how often you re-read. Name the chapter in the form; your answers shape the
+next release.
+
+[feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

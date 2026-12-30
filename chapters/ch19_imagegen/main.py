@@ -221,8 +221,8 @@ print(f"trained in {time.perf_counter() - start:.0f} s; "
 #
 # $$\mathcal{L} = \lVert v(x_t, t) - (x_1 - x_0) \rVert^2$$
 #
-# To generate, start from noise and follow the predicted velocity in small steps (the **Euler**
-# method): $x \leftarrow x + v(x, t)\,\Delta t$. Averaged over many lines, the learned velocity
+# To generate, start from noise and follow the predicted velocity in small steps
+# (the **Euler method**): $x \leftarrow x + v(x, t)\,\Delta t$. Averaged over many lines, the learned velocity
 # carries the whole noise distribution onto the data distribution. Here it is on a toy: four
 # clusters in the plane. The functions become `omni/imagegen/sampler.py`.
 
@@ -282,7 +282,7 @@ print(f"loss {loss:.3f}; {(distance < 0.5).float().mean():.0%} of samples within
 #
 # - the noisy latents, one token per grid position, plus a position embedding;
 # - the time $t$, as sine and cosine features;
-# - the caption, as the **language model's hidden states**: the same backbone that writes text.
+# - the caption, as the language model's hidden states: the same backbone that writes text.
 #
 # The caption's hidden states sit in front of the latent tokens, so every latent can attend to
 # every word. Their average is also added to every latent token: a strong global signal that made
@@ -822,5 +822,8 @@ main(["--config", "configs/smoke.toml", "run.out_dir=../../runs", "run.name=ch19
 #
 # ## Feedback
 #
-# How clear was this chapter? The 4-question form (1 minute) arrives with the public repository.
-# It asks about clarity, the exercises, your time, and how often you re-read.
+# How clear was this chapter? [Answer 4 questions][feedback] (1 minute): clarity, the exercises,
+# your time, and how often you re-read. Name the chapter in the form; your answers shape the
+# next release.
+#
+# [feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

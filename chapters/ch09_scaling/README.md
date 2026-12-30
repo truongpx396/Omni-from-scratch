@@ -159,7 +159,7 @@ A sweep is a series of runs where one thing grows and everything else stays fixe
   same, and every attention head keeps the same size.
 - **data grows with the model:** each run trains on a fixed number of tokens per parameter.
 - **count the right parameters:** the token table is a lookup, not compute. Scaling laws use the
-  **non-embedding** parameters.
+  **non-embedding parameters**.
 - **spread the sizes:** space them so the compute grows by a similar factor each time.
 
 Planning a point needs no training: build the model, count its parameters, and work out the
@@ -308,7 +308,7 @@ d_model  128       377k params    1.89M tokens   compute 4.27e+12   val loss 4.0
 ## 5. Predict a 10x run, then check
 
 Fit the law to the five points. Then plan a run with 10 times the compute of the biggest one,
-and write down the predicted loss **before** training it. Only then train it.
+and write down the predicted loss *before* training it. Only then train it.
 
 ```python
 from omni.scaling.sweep import plan_point, run_point, width_for_compute
@@ -341,7 +341,7 @@ prediction close by, but do not read E as the true limit of the data.
 
 For a fixed budget C = 6 N D, you can train a big model on few tokens or a small model on many.
 The Chinchilla study fitted laws like ours over hundreds of runs. Its answer: grow both together,
-with about **20 tokens per parameter**. Our sweep used 5, because the sample holds only about 2
+with about *20 tokens per parameter*. Our sweep used 5, because the sample holds only about 2
 million tokens. Fewer tokens per parameter is still a fair sweep, as long as every point uses
 the same ratio.
 
@@ -561,5 +561,8 @@ Open `exercises/exercises.py`. Try each one before you look at `solutions/soluti
 
 ## Feedback
 
-How clear was this chapter? The 4-question form (1 minute) arrives with the public repository.
-It asks about clarity, the exercises, your time, and how often you re-read.
+How clear was this chapter? [Answer 4 questions][feedback] (1 minute): clarity, the exercises,
+your time, and how often you re-read. Name the chapter in the form; your answers shape the
+next release.
+
+[feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

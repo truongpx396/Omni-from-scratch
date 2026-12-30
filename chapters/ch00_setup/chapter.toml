@@ -19,7 +19,7 @@ boundary_out = []
 references = []
 reused_components = []
 status = "drafted"
-last_verified = "2026-12-24"
+last_verified = "2026-12-31"
 
 [tracks]
 laptop = "required"
