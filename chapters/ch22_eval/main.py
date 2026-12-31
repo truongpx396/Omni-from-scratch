@@ -249,12 +249,13 @@ def run_tasks(bundle, names=None, n=None, **options):
 
 # %% tags=["export=omni/eval/tasks/core_mini.py"]
 import json
-from pathlib import Path
 
 import torch
 
+from omni.core.paths import REPO_ROOT
+
 MODEL_KINDS, GROUP = {"text", "chat"}, "text"
-DATA = Path(__file__).resolve().parents[3] / "data" / "samples" / "text" / "core_mini.jsonl"
+DATA = REPO_ROOT / "data" / "samples" / "text" / "core_mini.jsonl"
 
 
 @torch.no_grad()
@@ -559,9 +560,10 @@ from pathlib import Path
 import torch
 
 from omni.audio.wer import wer
+from omni.core.paths import REPO_ROOT
 
 MODEL_KINDS, GROUP = {"speech-out"}, "speech_out"
-DEFAULT_ASR = Path(__file__).resolve().parents[3] / "runs" / "ch14-smoke" / "checkpoints" / "last"
+DEFAULT_ASR = REPO_ROOT / "runs" / "ch14-smoke" / "checkpoints" / "last"
 
 
 @torch.no_grad()

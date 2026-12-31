@@ -543,6 +543,8 @@ fit {...}; predicted loss of a 3x run (d_model ...): ...
 
 ## Exercises
 
+[Open the exercises in Colab](https://colab.research.google.com/github/truongpx396/Omni-from-scratch/blob/main/chapters/ch09_scaling/exercises/exercises.ipynb) · [Open them in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/truongpx396/Omni-from-scratch/blob/main/chapters/ch09_scaling/exercises/exercises.ipynb)
+
 Open `exercises/exercises.py`. Try each one before you look at `solutions/solutions.py`.
 
 1. **Warm-up:** read numbers off a scaling law.

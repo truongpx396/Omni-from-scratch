@@ -1029,6 +1029,8 @@ loss 13.51 -> 0.107, held-out word error rate 6.5%
 
 ## Exercises
 
+[Open the exercises in Colab](https://colab.research.google.com/github/truongpx396/Omni-from-scratch/blob/main/chapters/ch14_audio/exercises/exercises.ipynb) · [Open them in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/truongpx396/Omni-from-scratch/blob/main/chapters/ch14_audio/exercises/exercises.ipynb)
+
 Open `exercises/exercises.py`. Try each one before you look at `solutions/solutions.py`.
 
 1. **Warm-up:** find the loudest frequency in a tone from its spectrogram.

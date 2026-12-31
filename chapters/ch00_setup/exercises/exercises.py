@@ -14,9 +14,9 @@
 # Setup: the paths these exercises use.
 
 # %%
-from pathlib import Path
+from omni.core.paths import REPO_ROOT
 
-CHAPTERS = Path(__file__).resolve().parents[2]
+CHAPTERS = REPO_ROOT / "chapters"
 PILOT_CONFIG = CHAPTERS / "ch03_attention" / "configs" / "smoke.toml"
 
 # %% [markdown]

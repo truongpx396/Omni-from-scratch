@@ -558,6 +558,8 @@ a multi-byte character. The next chapter teaches the model which order makes sen
 
 ## Exercises
 
+[Open the exercises in Colab](https://colab.research.google.com/github/truongpx396/Omni-from-scratch/blob/main/chapters/ch04_gpt/exercises/exercises.ipynb) · [Open them in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/truongpx396/Omni-from-scratch/blob/main/chapters/ch04_gpt/exercises/exercises.ipynb)
+
 Open `exercises/exercises.py`. Try each one before you look at `solutions/solutions.py`.
 
 1. **Warm-up:** change the number of blocks and recount the parameters.

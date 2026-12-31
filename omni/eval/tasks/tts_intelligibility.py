@@ -7,9 +7,10 @@ from pathlib import Path
 import torch
 
 from omni.audio.wer import wer
+from omni.core.paths import REPO_ROOT
 
 MODEL_KINDS, GROUP = {"speech-out"}, "speech_out"
-DEFAULT_ASR = Path(__file__).resolve().parents[3] / "runs" / "ch14-smoke" / "checkpoints" / "last"
+DEFAULT_ASR = REPO_ROOT / "runs" / "ch14-smoke" / "checkpoints" / "last"
 
 
 @torch.no_grad()

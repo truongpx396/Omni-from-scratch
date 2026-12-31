@@ -707,6 +707,8 @@ loss 8.27 -> 0.076; replies right 89%; median stop after a cut 240 ms
 
 ## Exercises
 
+[Open the exercises in Colab](https://colab.research.google.com/github/truongpx396/Omni-from-scratch/blob/main/chapters/ch18_duplex/exercises/exercises.ipynb) · [Open them in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/truongpx396/Omni-from-scratch/blob/main/chapters/ch18_duplex/exercises/exercises.ipynb)
+
 Open `exercises/exercises.py`. Try each one before you look at `solutions/solutions.py`.
 
 1. **Warm-up:** tune the detector's thresholds for a quiet and a noisy recording.

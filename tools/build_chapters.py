@@ -118,12 +118,34 @@ def notebook_json(cells: list[dict], rel: str | None = None) -> str:
     return nbformat.writes(nb) + "\n"
 
 
+def cloud_urls(notebook: str) -> tuple[str, str]:
+    """(Colab URL, Kaggle URL) that open the repository notebook `notebook` from main."""
+    colab = f"https://colab.research.google.com/github/{REPO_SLUG}/blob/main/{notebook}"
+    kaggle = f"https://kaggle.com/kernels/welcome?src={GITHUB_URL}/blob/main/{notebook}"
+    return colab, kaggle
+
+
 def open_links(rel: str) -> str:
     """'Open in Colab' and 'Open in Kaggle' links for the chapter notebook at `rel`."""
-    notebook = f"{GITHUB_URL}/blob/main/{rel}/main.ipynb"
-    colab = f"https://colab.research.google.com/github/{REPO_SLUG}/blob/main/{rel}/main.ipynb"
-    kaggle = f"https://kaggle.com/kernels/welcome?src={notebook}"
+    colab, kaggle = cloud_urls(f"{rel}/main.ipynb")
     return f"[Open in Colab]({colab}) · [Open in Kaggle]({kaggle}) (free GPU notebooks)"
+
+
+def with_exercise_links(cells: list[dict], rel: str) -> list[dict]:
+    """Cells with links to the exercises notebook under the `## Exercises` heading.
+
+    A learner who reaches the end of the chapter in Colab or Kaggle opens the exercises in one
+    click, already set up, instead of hunting for the file.
+    """
+    colab, kaggle = cloud_urls(f"{rel}/exercises/exercises.ipynb")
+    links = f"[Open the exercises in Colab]({colab}) · [Open them in Kaggle]({kaggle})"
+    out = []
+    for cell in cells:
+        if cell["kind"] == "markdown" and cell["source"].startswith("## Exercises"):
+            heading, _, rest = cell["source"].partition("\n")
+            cell = {**cell, "source": f"{heading}\n\n{links}\n{rest}"}
+        out.append(cell)
+    return out
 
 
 def readme_markdown(cells: list[dict], rel: str | None = None) -> str:
@@ -177,6 +199,9 @@ def render(chapter: Path, root: Path) -> dict[Path, str]:
     """Every generated file for one chapter: {absolute path: content}."""
     rel = chapter.relative_to(root).as_posix()
     cells = read_cells(chapter / "main.py")
+    exercises = chapter / "exercises" / "exercises.py"
+    if exercises.exists():
+        cells = with_exercise_links(cells, rel)
     out = {
         chapter / "main.ipynb": notebook_json(cells, rel),
         chapter / "README.md": readme_markdown(cells, rel),
@@ -186,7 +211,6 @@ def render(chapter: Path, root: Path) -> dict[Path, str]:
         out[chapter / "summary.py"] = summary
     for module, text in exports(cells, rel).items():
         out[root / module] = text
-    exercises = chapter / "exercises" / "exercises.py"
     if exercises.exists():
         out[exercises.with_suffix(".ipynb")] = notebook_json(read_cells(exercises), rel)
     return out

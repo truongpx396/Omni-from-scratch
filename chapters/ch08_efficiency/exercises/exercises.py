@@ -20,11 +20,12 @@ import torch
 
 from omni.bench.harness import bench_config, prepare_data, time_steps  # noqa: F401
 from omni.core.config import load_config
+from omni.core.paths import REPO_ROOT
 from omni.data.prefetch import Prefetcher  # noqa: F401
 from omni.nn.gpt import GPTConfig
 
-CONFIG = "configs/smoke.toml"
-data = prepare_data(load_config(CONFIG, ["run.out_dir=../../runs"]))
+CONFIG = REPO_ROOT / "chapters/ch08_efficiency/configs/smoke.toml"
+data = prepare_data(load_config(CONFIG, [f"run.out_dir={REPO_ROOT / 'runs'}"]))
 TINY = GPTConfig(vocab_size=data.meta["vocab_size"], seq_len=64, d_model=128, n_layers=2,
                  n_heads=4)
 

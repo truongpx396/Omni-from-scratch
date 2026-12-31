@@ -721,6 +721,8 @@ speech needs every code right in a row: one early mistake throws off the rest.
 
 ## Exercises
 
+[Open the exercises in Colab](https://colab.research.google.com/github/truongpx396/Omni-from-scratch/blob/main/chapters/ch17_speech_out/exercises/exercises.ipynb) · [Open them in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/truongpx396/Omni-from-scratch/blob/main/chapters/ch17_speech_out/exercises/exercises.ipynb)
+
 Open `exercises/exercises.py`. Try each one before you look at `solutions/solutions.py`.
 
 1. **Warm-up:** draw the delay pattern for a few frames, and count its steps.

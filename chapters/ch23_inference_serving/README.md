@@ -567,15 +567,15 @@ import json
 import threading
 import time
 import wave
-from pathlib import Path
 
 import numpy as np
 import torch
 
 from omni.audio.vad import EnergyVAD, frame_db
+from omni.core.paths import REPO_ROOT
 from omni.infer.streaming import stream_turn
 
-STATIC = Path(__file__).resolve().parent / "static"
+STATIC = REPO_ROOT / "omni" / "infer" / "static"
 VOICES = ("tone",)  # built-in synthetic voices only: there is no way to upload one
 
 
@@ -941,6 +941,8 @@ saves on a tiny model. Real kernels unpack inside the matrix product, so large m
 - A local server must pace audio, stop on barge-in, and bind to your own computer only.
 
 ## Exercises
+
+[Open the exercises in Colab](https://colab.research.google.com/github/truongpx396/Omni-from-scratch/blob/main/chapters/ch23_inference_serving/exercises/exercises.ipynb) · [Open them in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/truongpx396/Omni-from-scratch/blob/main/chapters/ch23_inference_serving/exercises/exercises.ipynb)
 
 Open `exercises/exercises.py`. Try each one before you look at `solutions/solutions.py`.
 

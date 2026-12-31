@@ -8,15 +8,15 @@ import json
 import threading
 import time
 import wave
-from pathlib import Path
 
 import numpy as np
 import torch
 
 from omni.audio.vad import EnergyVAD, frame_db
+from omni.core.paths import REPO_ROOT
 from omni.infer.streaming import stream_turn
 
-STATIC = Path(__file__).resolve().parent / "static"
+STATIC = REPO_ROOT / "omni" / "infer" / "static"
 VOICES = ("tone",)  # built-in synthetic voices only: there is no way to upload one
 
 

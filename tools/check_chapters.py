@@ -19,6 +19,7 @@ Checks (letters match task T031):
     k  verified/published chapters have measured values in docs/targets.md
     l  --staleness-only: only report chapters not re-verified in 6 months
     m  no unfilled template markers (TODO(fill))
+    p  notebook code (main.py, exercises.py) does not use __file__: notebooks do not define it
 
 Each problem names the chapter and what is missing. Exit code 3 when anything fails.
 Standard library only, so it runs without installing the project.
@@ -409,6 +410,28 @@ def check_unfilled(ch: Chapter) -> list[str]:
     return [f"[m] unfilled template content in {h}" for h in hits]
 
 
+def check_notebook_paths(ch: Chapter) -> list[str]:
+    """(p) No `__file__` in code that runs as a notebook: Colab, Kaggle and Jupyter lack it."""
+    problems = []
+    for path in (ch.path / "main.py", ch.path / "exercises" / "exercises.py"):
+        if not path.exists():
+            continue
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+        except SyntaxError:
+            continue  # the tests report broken code more clearly
+        lines = sorted(
+            {n.lineno for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id == "__file__"}
+        )
+        where = path.relative_to(ch.path).as_posix()
+        problems += [
+            f"[p] {where}:{n} uses __file__, which notebooks do not define: "
+            "use REPO_ROOT from omni.core.paths"
+            for n in lines
+        ]
+    return problems
+
+
 # --------------------------------------------------------------------------------------------
 # Driver
 # --------------------------------------------------------------------------------------------
@@ -453,7 +476,7 @@ def run_checks(root: Path, ids: list[str] | None = None) -> list[str]:
             problems += check_entry_point(ch)
         if ch.meta.get("status") in ("verified", "published") and pending.get(ch.id):
             problems.append(f"[k] {pending[ch.id]} row(s) in docs/targets.md are still pending")
-        problems += check_unfilled(ch)
+        problems += check_unfilled(ch) + check_notebook_paths(ch)
         out += [f"{ch.id}: {p}" for p in problems]
     if not ids:
         out += [f"repo: {p}" for p in check_cards(root)]

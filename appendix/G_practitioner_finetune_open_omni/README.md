@@ -267,6 +267,8 @@ main(["--steps", "10" if SMOKE else "100"])
 
 ## Exercises
 
+[Open the exercises in Colab](https://colab.research.google.com/github/truongpx396/Omni-from-scratch/blob/main/appendix/G_practitioner_finetune_open_omni/exercises/exercises.ipynb) · [Open them in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/truongpx396/Omni-from-scratch/blob/main/appendix/G_practitioner_finetune_open_omni/exercises/exercises.ipynb)
+
 Open `exercises/exercises.py`. Try each one before you look at `solutions/solutions.py`.
 
 1. **Warm-up:** turn a question and answer into the prompt-completion format.

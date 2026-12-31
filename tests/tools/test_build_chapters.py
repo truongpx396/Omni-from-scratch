@@ -39,6 +39,20 @@ def test_readme_links_to_colab_and_kaggle(repo):
     assert "kaggle.com/kernels/welcome?src=https://github.com/" in links
 
 
+def test_exercises_section_links_to_the_exercises_notebook(repo):
+    """In Colab or Kaggle, the end of a chapter opens its exercises in one click."""
+    exercises = "chapters/ch99_demo/exercises/exercises.ipynb"
+    readme = (chapter(repo) / "README.md").read_text(encoding="utf-8")
+    nb = json.loads((chapter(repo) / "main.ipynb").read_text(encoding="utf-8"))
+    cell = next(
+        "".join(c["source"]) for c in nb["cells"] if "".join(c["source"]).startswith("## Exercises")
+    )
+    for text in (readme.split("## Exercises", 1)[1], cell):
+        links = text.split("\n")[2]
+        assert links.startswith("[Open the exercises in Colab](https://colab.research.google.com/")
+        assert exercises in links and "kaggle.com/kernels/welcome?src=https://github.com/" in links
+
+
 def test_readme_is_marked_generated(repo):
     text = (chapter(repo) / "README.md").read_text(encoding="utf-8")
     assert text.startswith("<!-- GENERATED from main.py")

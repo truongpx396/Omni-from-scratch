@@ -812,6 +812,8 @@ loss 3.17 -> 1.75; spectral loss: silence 4.52, codec 1.20 (1 codebook 1.24, all
 
 ## Exercises
 
+[Open the exercises in Colab](https://colab.research.google.com/github/truongpx396/Omni-from-scratch/blob/main/chapters/ch16_tokenizers_vq_codec/exercises/exercises.ipynb) · [Open them in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/truongpx396/Omni-from-scratch/blob/main/chapters/ch16_tokenizers_vq_codec/exercises/exercises.ipynb)
+
 Open `exercises/exercises.py`. Try each one before you look at `solutions/solutions.py`.
 
 1. **Warm-up:** compute the bitrate and sequence length of several codecs.
