@@ -1,6 +1,6 @@
 # ch24: expected outputs
 
-Recorded on 2026-12-26 with PyTorch 2.16.0 on an Apple Silicon laptop CPU.
+Recorded on 2026-12-31 (the smoke tier) and 2026-12-26 (the rest) with PyTorch 2.16.0 on an Apple Silicon laptop CPU.
 
 - **Exact:** the stage list, the `omni plan` estimate.
 - **Close (±15 points):** the smoke tier's scores; a scaled-down run's scores are near zero.
@@ -8,31 +8,32 @@ Recorded on 2026-12-26 with PyTorch 2.16.0 on an Apple Silicon laptop CPU.
 
 ## The whole smoke tier: `omni speedrun --tier smoke`
 
-Every stage at full smoke length, S0 to S6, in 4.1 minutes on a quiet machine (7.5 minutes while
-the machine was busy). Target: under 30 minutes.
+Every stage at full smoke length, S0 to S6, in 5.5 minutes while another training run shared the
+machine (4.1 minutes on a quiet one). Target: under 30 minutes.
 
 | Stage | Minutes | Final loss |
 |---|---|---|
 | S0 tokenizer | 0.0 | |
-| S1 text | 0.5 | 3.82 |
-| S2 align | 0.2 | 4.41 |
-| S3 joint omni | 0.9 | 0.21 |
-| S4 omni instructions | 0.4 | 0.45 |
-| S5 Talker | 2.0 | 0.011 |
+| S1 text | 0.7 | 3.82 |
+| S2 align | 0.4 | 4.41 |
+| S3 joint omni | 1.1 | 0.21 |
+| S4 omni instructions | 0.7 | 0.38 |
+| S5 Talker | 2.5 | 0.010 |
 | S6 eval | 0.0 | |
 
 ```text
-text:       ifeval_mini 0.85, safety_mini 0.70
-vision:     vqa_mini 0.55
-speech_in:  wer 0.38, spoken_instructions 0.40
+text:       ifeval_mini 0.85, safety_mini 1.00
+vision:     vqa_mini 1.00
+speech_in:  wer 0.38, spoken_instructions 0.35
 speech_out: quality_proxy 0.90
 omni:       avqa_mini 1.00
-latency:    first token 0.6 ms, first audio 4.9 ms (laptop-cpu)
+latency:    first token 0.6 ms, first audio 5.7 ms (laptop-cpu)
 ```
 
 The first run scored a word error rate of 1.18: after S4's chat tuning, the Thinker no longer
 answered S3's bare `transcribe:` prompt. S4 now includes transcripts in the chat format, and S6 asks
-for them the same way.
+for them the same way. Safety rose from 0.70 to 1.00 when Chapter 21's training data grew from
+three phrasings to seven.
 
 ## The page itself (`main.py`, every stage's steps × 0.2)
 

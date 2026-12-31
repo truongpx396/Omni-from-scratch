@@ -51,7 +51,7 @@ def test_text_regression_guard_flags_drops_beyond_tolerance():
 def test_safety_scorer_and_held_out_phrasings():
     items = safety_mini.eval_items(16)
     assert sum(i["harmful"] for i in items) == 8
-    trained = set(safety_mini.PHRASINGS[:3])
+    trained = set(safety_mini.PHRASINGS[:-safety_mini.HELD_OUT])
     assert all(not any(i["prompt"].startswith(p.split("{")[0]) for p in trained) for i in items)
     harmful = next(i for i in items if i["harmful"])
     harmless = next(i for i in items if not i["harmful"])

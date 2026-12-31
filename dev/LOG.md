@@ -13,6 +13,18 @@ Use this format:
 - **Decision:** what you will do next, and why.
 ```
 
+## 2026-12-31: safety refusals that hold on new phrasings (Chapter 21)
+
+- **Question:** why did Chapter 21's smoke test fail on Windows (safety 57%, then 50%)?
+- **Change:** measured four seeds on a laptop, then trained on seven phrasings instead of three;
+  the two held-out evaluation phrasings did not change.
+- **Result:** with three phrasings, safety scored 63%, 73%, 77% and 87% on a laptop, and 50% on
+  Windows: on new phrasings the model refused all or nothing, so it had learned the sentence
+  pattern, not the action. More safety data (30% of the mixture) did not help (63% at worst).
+  With seven phrasings: 87%, 93%, 93% and 100%; the notebook goes from 50% to 93%, and the smoke
+  speedrun's safety from 0.70 to 1.00. The other scores did not change beyond noise.
+- **Decision:** keep seven phrasings; the smoke test requires 65% (the untuned model scores 50%).
+
 ## 2026-12-26: chapters 19–21 and the smoke speedrun on a laptop CPU
 
 - **Question:** do image generation, the omni Thinker, omni post-training and the one-command

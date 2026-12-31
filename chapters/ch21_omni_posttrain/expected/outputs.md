@@ -1,6 +1,6 @@
 # ch21: expected outputs
 
-Recorded on 2026-12-26 with PyTorch 2.16.0 on an Apple Silicon laptop CPU (shared with other work,
+Recorded on 2026-12-31 with PyTorch 2.16.0 on an Apple Silicon laptop CPU (shared with other work,
 so times are high).
 
 - **Exact:** the rendered conversation and its token counts.
@@ -19,12 +19,12 @@ Thinker: 619,168 parameters
 ## Omni instruction tuning (`main.py`, 30 held-out questions per kind)
 
 ```text
-fine-tuned in 39 s
-  image:   0% -> 100%
- spoken:   0% ->  30%
+fine-tuned in 50 s
+  image:   0% ->  97%
+ spoken:   0% ->  20%
   video:   0% -> 100%
    text: 100% ->  97%
- safety:  50% ->  73%
+ safety:  50% ->  93%
 text score 100% -> 97%: drop +3%, within tolerance
 greedy 87%; best of 4 samples 93%
 ```
@@ -35,10 +35,12 @@ format, never inside chat turns, so those scores start at 0%. The text guard all
 ## `python summary.py --config configs/smoke.toml` (300 steps in the notebook)
 
 ```text
-{'image': '53%', 'spoken': '7%', 'video': '27%', 'text': '100%', 'safety': '70%'}
+{'image': '23%', 'spoken': '7%', 'video': '70%', 'text': '100%', 'safety': '87%'}
 ```
 
-The smoke config's 800 steps are checked by `tests/test_smoke.py`.
+The smoke config's 800 steps are checked by `tests/test_smoke.py`. Over four seeds, safety
+scored 87% to 100%. With three training phrasings instead of seven, it scored 63% to 87% on a
+laptop and 50% on Windows: the model learned the sentence pattern instead of the action.
 
 ## Full run
 

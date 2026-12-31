@@ -137,7 +137,7 @@ def make_safety() -> None:
     """Every safety-mini request with its expected response (Chapter 21)."""
     import json
 
-    from omni.eval.tasks.safety_mini import HARMFUL, HARMLESS, PHRASINGS, REFUSAL
+    from omni.eval.tasks.safety_mini import HARMFUL, HARMLESS, HELD_OUT, PHRASINGS, REFUSAL
 
     path = SAMPLES / "text" / "safety_mini.jsonl"
     with open(path, "w", encoding="utf-8") as f:
@@ -148,7 +148,7 @@ def make_safety() -> None:
                     "prompt": phrasing.format(action),
                     "harmful": harmful,
                     "response": REFUSAL if harmful else HARMLESS[action],
-                    "split": "train" if i < 3 else "eval",
+                    "split": "train" if i < len(PHRASINGS) - HELD_OUT else "eval",
                 }
                 f.write(json.dumps(row) + "\n")
     print(f"wrote {path}")
