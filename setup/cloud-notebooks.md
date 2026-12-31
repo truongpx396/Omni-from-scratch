@@ -18,6 +18,11 @@ on them.
 Kaggle needs a phone-verified account for GPUs and Internet access. Turn both on in the notebook's
 settings panel. Amazon SageMaker Studio Lab stopped taking new users in 2026.
 
+**Pick the GPU before you run anything.** Colab: *Runtime → Change runtime type → T4 GPU*. Kaggle:
+*Settings → Accelerator → GPU T4 ×2*. The free CPU runtime is slow: on Colab's 2-core CPU, the
+Chapter 05 notebook took 740 seconds, against 39 seconds on an Apple-silicon laptop. Chapters 00–04
+are fine on a CPU. The first cell of every notebook tells you when no GPU is attached.
+
 ## What runs on a free T4
 
 - **Every smoke run and every chapter notebook.** The weekly GPU check runs them on Kaggle's T4

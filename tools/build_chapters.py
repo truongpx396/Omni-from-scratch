@@ -65,6 +65,9 @@ if ON_CLOUD and not os.path.exists("chapter.toml"):
 
     print("PyTorch", torch.__version__, "| GPU:",
           torch.cuda.get_device_name(0) if torch.cuda.is_available() else "none")
+    if not torch.cuda.is_available():
+        print("No GPU: training runs much slower. Colab: Runtime > Change runtime type > T4 GPU."
+              " Kaggle: Settings > Accelerator > GPU T4.")
     if sys.version_info < (3, 11) or tuple(map(int, torch.__version__.split(".")[:2])) < (2, 4):
         print("This course needs Python 3.11+ and PyTorch 2.4+: run  pip install -U torch")"""
 
