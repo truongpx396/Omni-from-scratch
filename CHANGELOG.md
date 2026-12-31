@@ -88,6 +88,8 @@ chapter's `expected/PENDING` names the task, the hardware and the command.
 ### Fixed
 
 - `simulate` (Chapter 10) stops at once when a rank crashes, instead of waiting out its timeout.
+- Chapter 21's refusals now hold on phrasings never seen in training: it trains on seven
+  phrasings instead of three (safety 87–100% over four seeds, up from 63–87%).
 - Outdated commands in the quickstart; a broken resource link (MINT-1T).
 - Quick (smoke-mode) notebook runs of chapters 13–18 saved over the shared `runs/*-smoke`
   checkpoints with 20- to 60-step models, so later chapters evaluated half-trained models. They now
