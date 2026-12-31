@@ -10,10 +10,16 @@ For each `chapters/*/main.py` and `appendix/*/main.py` (Jupytext percent format)
 | `omni/<path>.py` | cells tagged `export=omni/<path>.py`, in order (the library) |
 | `exercises/exercises.ipynb` | the exercises notebook |
 
+Diagrams: notebooks show each ```mermaid block as a picture, because Colab and Kaggle do not
+draw Mermaid. The pictures live in `<chapter>/diagrams/<hash>.svg` and are embedded in the
+notebook, so viewing it needs no network. After adding or changing a diagram, run
+`--render-diagrams` once (it asks mermaid.ink to draw the new ones) and commit the files.
+
 Usage:
     python tools/build_chapters.py              # write everything
     python tools/build_chapters.py ch03         # only chapter 03
     python tools/build_chapters.py --check      # fail (exit 3) if any generated file is stale
+    python tools/build_chapters.py --render-diagrams   # draw new diagrams (needs the network)
 
 Never edit generated files: edit `main.py` and run this tool.
 """
@@ -21,8 +27,10 @@ Never edit generated files: edit `main.py` and run this tool.
 import argparse
 import base64
 import difflib
+import hashlib
 import re
 import sys
+import urllib.request
 from pathlib import Path
 
 import jupytext
@@ -36,7 +44,8 @@ REPO_SLUG = "truongpx396/Omni-from-scratch"
 GITHUB_URL = f"https://github.com/{REPO_SLUG}"
 
 # Google Colab and Kaggle show a ```mermaid block as raw code, not as a diagram. In notebooks the
-# block becomes a picture drawn by mermaid.ink; GitHub and the docs site draw the README's blocks.
+# block becomes a picture (an SVG drawn once by mermaid.ink, stored in the chapter's diagrams/
+# folder and embedded); GitHub and the docs site draw the README's blocks themselves.
 MERMAID_BLOCK = re.compile(r"```mermaid\n(.*?)\n```", re.S)
 MERMAID_LABEL = re.compile(r"\[([^\]]+)\]")
 MERMAID_INK = "https://mermaid.ink/svg/"
@@ -103,19 +112,76 @@ def cloud_cell(rel: str) -> str:
     return CLOUD_CELL.replace("{url}", GITHUB_URL + ".git").replace("{rel}", rel)
 
 
-def mermaid_as_picture(markdown: str) -> str:
-    """Replace each ```mermaid block with a picture of it; the alt text lists the boxes."""
+def diagram_file(diagrams: Path, code: str) -> Path:
+    """Where the picture of one diagram is stored: named by a hash of its Mermaid code."""
+    return diagrams / f"{hashlib.sha256(code.encode()).hexdigest()[:12]}.svg"
+
+
+def mermaid_as_picture(markdown: str, diagrams: Path | None = None) -> str:
+    """Replace each ```mermaid block with a picture of it; the alt text lists the boxes.
+
+    The stored SVG is embedded when it exists; otherwise the picture is a mermaid.ink link.
+    """
 
     def picture(m: re.Match) -> str:
         code = m.group(1)
         labels = list(dict.fromkeys(MERMAID_LABEL.findall(code)))
         alt = "Diagram: " + ", ".join(labels) if labels else "Diagram"
+        svg = diagram_file(diagrams, code) if diagrams is not None else None
+        if svg is not None and svg.exists():
+            data = base64.b64encode(svg.read_bytes()).decode()
+            return f"![{alt}](data:image/svg+xml;base64,{data})"
         return f"![{alt}]({MERMAID_INK}{base64.urlsafe_b64encode(code.encode()).decode()})"
 
     return MERMAID_BLOCK.sub(picture, markdown)
 
 
-def notebook_json(cells: list[dict], rel: str | None = None) -> str:
+def diagram_codes(chapter: Path) -> list[str]:
+    """The Mermaid code of every diagram in a chapter's main.py."""
+    return [
+        code
+        for cell in read_cells(chapter / "main.py")
+        if cell["kind"] == "markdown"
+        for code in MERMAID_BLOCK.findall(cell["source"])
+    ]
+
+
+def missing_diagrams(root: Path, ids: list[str] | None = None) -> list[tuple[Path, str]]:
+    """(picture file, Mermaid code) for every diagram whose picture is not stored yet."""
+    return [
+        (diagram_file(chapter / "diagrams", code), code)
+        for chapter in find_chapters(root, ids)
+        for code in diagram_codes(chapter)
+        if not diagram_file(chapter / "diagrams", code).exists()
+    ]
+
+
+def fetch_svg(code: str) -> bytes:
+    """Ask mermaid.ink to draw one diagram; refuse anything that is not a plain SVG picture."""
+    url = MERMAID_INK + base64.urlsafe_b64encode(code.encode()).decode()
+    request = urllib.request.Request(url, headers={"User-Agent": "omni-from-scratch-build"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        svg = response.read()
+    if not svg.lstrip().startswith(b"<svg") or re.search(rb"<script|\son\w+=", svg, re.I):
+        raise SystemExit(f"error: mermaid.ink did not return a plain SVG picture for:\n{code}")
+    return svg
+
+
+def render_diagrams(root: Path, ids: list[str] | None = None, fetch=fetch_svg) -> int:
+    """Store a picture for every new diagram; delete pictures no diagram uses any more."""
+    missing = missing_diagrams(root, ids)
+    for path, code in missing:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(fetch(code))
+    for chapter in find_chapters(root, ids):
+        used = {diagram_file(chapter / "diagrams", code) for code in diagram_codes(chapter)}
+        for old in (chapter / "diagrams").glob("*.svg"):
+            if old not in used:
+                old.unlink()
+    return len(missing)
+
+
+def notebook_json(cells: list[dict], rel: str | None = None, diagrams: Path | None = None) -> str:
     """A deterministic notebook: fixed cell ids, minimal metadata, no outputs.
 
     With `rel`, the cloud setup cell (id `cloud-setup`) follows the first markdown cell.
@@ -131,7 +197,7 @@ def notebook_json(cells: list[dict], rel: str | None = None) -> str:
             )
         meta = {"tags": cell["tags"]} if cell["tags"] else {}
         if cell["kind"] == "markdown":
-            source = mermaid_as_picture(cell["source"])
+            source = mermaid_as_picture(cell["source"], diagrams)
             nb.cells.append(nbformat.v4.new_markdown_cell(source, id=f"cell-{i}", metadata=meta))
         else:
             nb.cells.append(
@@ -225,7 +291,7 @@ def render(chapter: Path, root: Path) -> dict[Path, str]:
     if exercises.exists():
         cells = with_exercise_links(cells, rel)
     out = {
-        chapter / "main.ipynb": notebook_json(cells, rel),
+        chapter / "main.ipynb": notebook_json(cells, rel, chapter / "diagrams"),
         chapter / "README.md": readme_markdown(cells, rel),
     }
     summary = summary_py(cells, rel)
@@ -310,11 +376,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("ids", nargs="*", help="chapter ids such as ch03 (default: all)")
     parser.add_argument("--check", action="store_true", help="only check; exit 3 if stale")
     parser.add_argument("--root", type=Path, default=REPO_ROOT, help="repository root")
+    parser.add_argument(
+        "--render-diagrams", action="store_true", help="draw new diagrams with mermaid.ink first"
+    )
     args = parser.parse_args(argv)
     root = args.root.resolve()
+    if args.render_diagrams:
+        print(f"build_chapters: drew {render_diagrams(root, args.ids or None)} new diagram(s)")
     outputs = render_all(root, args.ids or None)
     if args.check:
-        problems = check(outputs, root)
+        problems = check(outputs, root) + [
+            f"missing diagram picture: {path.relative_to(root).as_posix()} "
+            "(run: python tools/build_chapters.py --render-diagrams)"
+            for path, _ in missing_diagrams(root, args.ids or None)
+        ]
         for p in problems:
             print(p)
         if problems:

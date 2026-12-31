@@ -54,12 +54,45 @@ def test_exercises_section_links_to_the_exercises_notebook(repo):
         assert exercises in links and "kaggle.com/kernels/welcome?src=https://github.com/" in links
 
 
-def test_notebook_diagrams_are_pictures():
+DIAGRAM = "## Plan\n\n```mermaid\nflowchart LR\n    A[Text] --> B[Model]\n```\n\nDone."
+CODE = "flowchart LR\n    A[Text] --> B[Model]"
+SVG = b'<svg xmlns="http://www.w3.org/2000/svg"><text>Text, Model</text></svg>'
+
+
+def test_notebook_diagrams_are_pictures(tmp_path):
     """Colab shows ```mermaid as code, so notebooks get a picture; the alt text names the boxes."""
-    markdown = "## Plan\n\n```mermaid\nflowchart LR\n    A[Text] --> B[Model]\n```\n\nDone."
-    out = build_chapters.mermaid_as_picture(markdown)
-    code = base64.urlsafe_b64encode(b"flowchart LR\n    A[Text] --> B[Model]").decode()
-    assert out == f"## Plan\n\n![Diagram: Text, Model](https://mermaid.ink/svg/{code})\n\nDone."
+    linked = build_chapters.mermaid_as_picture(DIAGRAM, tmp_path)
+    code = base64.urlsafe_b64encode(CODE.encode()).decode()
+    assert linked == f"## Plan\n\n![Diagram: Text, Model](https://mermaid.ink/svg/{code})\n\nDone."
+
+    build_chapters.diagram_file(tmp_path, CODE).write_bytes(SVG)
+    embedded = build_chapters.mermaid_as_picture(DIAGRAM, tmp_path)
+    data = base64.b64encode(SVG).decode()
+    picture = f"![Diagram: Text, Model](data:image/svg+xml;base64,{data})"
+    assert embedded == f"## Plan\n\n{picture}\n\nDone."
+
+
+def test_render_diagrams_stores_new_pictures_and_drops_old_ones(repo, capsys):
+    source = chapter(repo) / "main.py"
+    source.write_text(
+        source.read_text(encoding="utf-8")
+        + "\n# %% [markdown]\n# ## Plan\n#\n# ```mermaid\n# flowchart LR\n"
+        "#     A[Text] --> B[Model]\n# ```\n",
+        encoding="utf-8",
+    )
+    stale = chapter(repo) / "diagrams" / "000000000000.svg"
+    stale.parent.mkdir()
+    stale.write_bytes(SVG)
+    assert build_chapters.main(["--root", str(repo), "--check"]) == 3
+    assert "missing diagram picture: chapters/ch99_demo/diagrams/" in capsys.readouterr().out
+
+    assert build_chapters.render_diagrams(repo, fetch=lambda code: SVG) == 1
+    assert not stale.exists()
+    assert build_chapters.diagram_file(chapter(repo) / "diagrams", CODE).read_bytes() == SVG
+    build_chapters.write(build_chapters.render_all(repo), repo)
+    assert build_chapters.main(["--root", str(repo), "--check"]) == 0
+    notebook = (chapter(repo) / "main.ipynb").read_text(encoding="utf-8")
+    assert "data:image/svg+xml;base64," in notebook
 
 
 def test_readme_is_marked_generated(repo):
