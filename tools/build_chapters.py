@@ -4,7 +4,7 @@ For each `chapters/*/main.py` and `appendix/*/main.py` (Jupytext percent format)
 
 | Output | What |
 |---|---|
-| `main.ipynb` | the notebook, without outputs |
+| `main.ipynb` | the notebook, without outputs; diagrams become pictures (see below) |
 | `README.md` | the chapter page (markdown + code blocks), also copied to `docs/chapters/` |
 | `summary.py` | cells tagged `summary`, then `if __name__ == "__main__": main()` |
 | `omni/<path>.py` | cells tagged `export=omni/<path>.py`, in order (the library) |
@@ -19,7 +19,9 @@ Never edit generated files: edit `main.py` and run this tool.
 """
 
 import argparse
+import base64
 import difflib
+import re
 import sys
 from pathlib import Path
 
@@ -32,6 +34,12 @@ EXPORT_PREFIX = "export="
 KERNEL = {"display_name": "Python 3", "language": "python", "name": "python3"}
 REPO_SLUG = "truongpx396/Omni-from-scratch"
 GITHUB_URL = f"https://github.com/{REPO_SLUG}"
+
+# Google Colab and Kaggle show a ```mermaid block as raw code, not as a diagram. In notebooks the
+# block becomes a picture drawn by mermaid.ink; GitHub and the docs site draw the README's blocks.
+MERMAID_BLOCK = re.compile(r"```mermaid\n(.*?)\n```", re.S)
+MERMAID_LABEL = re.compile(r"\[([^\]]+)\]")
+MERMAID_INK = "https://mermaid.ink/svg/"
 
 # The first code cell of every generated notebook. It makes a notebook opened straight from GitHub
 # in Google Colab or Kaggle work: it fetches the repository, installs the few small packages those
@@ -92,6 +100,18 @@ def cloud_cell(rel: str) -> str:
     return CLOUD_CELL.replace("{url}", GITHUB_URL + ".git").replace("{rel}", rel)
 
 
+def mermaid_as_picture(markdown: str) -> str:
+    """Replace each ```mermaid block with a picture of it; the alt text lists the boxes."""
+
+    def picture(m: re.Match) -> str:
+        code = m.group(1)
+        labels = list(dict.fromkeys(MERMAID_LABEL.findall(code)))
+        alt = "Diagram: " + ", ".join(labels) if labels else "Diagram"
+        return f"![{alt}]({MERMAID_INK}{base64.urlsafe_b64encode(code.encode()).decode()})"
+
+    return MERMAID_BLOCK.sub(picture, markdown)
+
+
 def notebook_json(cells: list[dict], rel: str | None = None) -> str:
     """A deterministic notebook: fixed cell ids, minimal metadata, no outputs.
 
@@ -108,9 +128,8 @@ def notebook_json(cells: list[dict], rel: str | None = None) -> str:
             )
         meta = {"tags": cell["tags"]} if cell["tags"] else {}
         if cell["kind"] == "markdown":
-            nb.cells.append(
-                nbformat.v4.new_markdown_cell(cell["source"], id=f"cell-{i}", metadata=meta)
-            )
+            source = mermaid_as_picture(cell["source"])
+            nb.cells.append(nbformat.v4.new_markdown_cell(source, id=f"cell-{i}", metadata=meta))
         else:
             nb.cells.append(
                 nbformat.v4.new_code_cell(cell["source"], id=f"cell-{i}", metadata=meta)

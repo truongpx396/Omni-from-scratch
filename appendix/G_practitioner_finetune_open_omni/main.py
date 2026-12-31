@@ -36,7 +36,21 @@
 #
 # Every idea here was built by hand in Chapter 11: chat templates, loss masking, LoRA. Hugging Face's
 # `transformers` loads the model, `peft` adds the adapters, and `trl` runs the training loop. This
-# appendix is for the practitioner group: install it with `uv sync --group practitioner`.
+# appendix is for the practitioner group. On your computer, install it with
+# `uv sync --group practitioner`. On Colab or Kaggle, the next cell installs it.
+
+# %%
+import importlib.util
+import os
+import subprocess
+import sys
+
+PRACTITIONER = ["transformers>=4.45", "peft>=0.12", "trl>=0.11"]
+missing = [n for n in ("transformers", "peft", "trl") if importlib.util.find_spec(n) is None]
+if missing and ("google.colab" in sys.modules or "KAGGLE_KERNEL_RUN_TYPE" in os.environ):
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", *PRACTITIONER], check=True)
+elif missing:
+    print("Missing", ", ".join(missing), "- run: uv sync --group practitioner")
 
 # %% [markdown]
 # ## At a glance

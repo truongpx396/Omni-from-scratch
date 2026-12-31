@@ -1,5 +1,6 @@
 """Tests for tools/build_chapters.py (task T015)."""
 
+import base64
 import json
 import subprocess
 import sys
@@ -51,6 +52,14 @@ def test_exercises_section_links_to_the_exercises_notebook(repo):
         links = text.split("\n")[2]
         assert links.startswith("[Open the exercises in Colab](https://colab.research.google.com/")
         assert exercises in links and "kaggle.com/kernels/welcome?src=https://github.com/" in links
+
+
+def test_notebook_diagrams_are_pictures():
+    """Colab shows ```mermaid as code, so notebooks get a picture; the alt text names the boxes."""
+    markdown = "## Plan\n\n```mermaid\nflowchart LR\n    A[Text] --> B[Model]\n```\n\nDone."
+    out = build_chapters.mermaid_as_picture(markdown)
+    code = base64.urlsafe_b64encode(b"flowchart LR\n    A[Text] --> B[Model]").decode()
+    assert out == f"## Plan\n\n![Diagram: Text, Model](https://mermaid.ink/svg/{code})\n\nDone."
 
 
 def test_readme_is_marked_generated(repo):
