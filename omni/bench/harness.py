@@ -9,7 +9,7 @@ import torch
 
 # The rest are for the ladder in section 12, which completes this file.
 from omni.core.config import config_sha, load_config
-from omni.core.device import capabilities
+from omni.core.device import DEVICE, capabilities
 from omni.core.estimate import flops_per_token
 from omni.core.seed import seed_everything
 from omni.data.prepare_text import prepare_shards
@@ -27,7 +27,7 @@ def sync(device):
         torch.cuda.synchronize()
 
 
-def time_steps(step, n_steps, warmup=2, device="cpu"):
+def time_steps(step, n_steps, warmup=2, device=DEVICE):
     """Seconds per call of step(), over n_steps calls after `warmup` calls that are not timed."""
     for _ in range(warmup):
         step()
@@ -44,7 +44,7 @@ def mfu(tokens_per_second, flops_per_token, peak_flops):
     return tokens_per_second * flops_per_token / peak_flops
 
 
-def matmul_flops(device="cpu", n=1024, repeats=10):
+def matmul_flops(device=DEVICE, n=1024, repeats=10):
     """FLOPs per second of a large fp32 matrix multiply: a practical peak for this device."""
     a, b = torch.randn(n, n, device=device), torch.randn(n, n, device=device)
     return 2 * n**3 / time_steps(lambda: a @ b, repeats, warmup=2, device=device)
@@ -90,7 +90,7 @@ def build_model(cfg):
     return GPT(GPTConfig.from_config(cfg))
 
 
-def bench_config(cfg, data, device="cpu", warmup=2):
+def bench_config(cfg, data, device=DEVICE, warmup=2):
     """Train a fresh model for train.max_steps steps; return its speed and validation loss."""
     seed_everything(cfg.run.seed)
     cfg.model.vocab_size = data.meta["vocab_size"]
@@ -116,7 +116,7 @@ def bench_config(cfg, data, device="cpu", warmup=2):
             "peak_gb": torch.cuda.max_memory_allocated() / 1e9 if on_gpu else None}
 
 
-def run_ladder(config_path, overrides=(), data=None, device="cpu", ladder=LADDER, results=None):
+def run_ladder(config_path, overrides=(), data=None, device=DEVICE, ladder=LADDER, results=None):
     """Benchmark each rung on top of the earlier ones; reuse rows already saved in `results`."""
     rows, active = [], list(overrides)
     saved = {}

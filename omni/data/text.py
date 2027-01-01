@@ -7,6 +7,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from omni.core.device import DEVICE
+
 
 class TokenData:
     """Random training windows from train.bin / val.bin, read through a memory map."""
@@ -17,7 +19,7 @@ class TokenData:
         self.splits = {s: np.memmap(self.dir / f"{s}.bin", dtype=np.uint16, mode="r")
                        for s in ("train", "val")}
 
-    def get_batch(self, split, batch_size, seq_len, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len, device=DEVICE):
         """Return x, y of shape (batch_size, seq_len); y is x shifted left by one token."""
         tokens = self.splits[split]
         starts = torch.randint(len(tokens) - seq_len - 1, (batch_size,))

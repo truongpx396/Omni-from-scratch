@@ -4,6 +4,8 @@
 import torch
 import torch.nn as nn
 
+from omni.core.device import DEVICE
+
 
 def quantize_int8(w):
     """(int8 weights, scale per row): w is close to q * scale."""
@@ -62,7 +64,7 @@ def quantize_model(model, mode="int8", group=128, skip=("head",)):
     return model
 
 
-def load_quantized(ckpt, cfg, device="cpu"):
+def load_quantized(ckpt, cfg, device=DEVICE):
     """A Chapter 22 bundle from a folder written by `omni quantize` (quant.json: mode, group)."""
     import json
 

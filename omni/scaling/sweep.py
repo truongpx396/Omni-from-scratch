@@ -11,6 +11,7 @@ import torch
 from omni.bench.harness import build_model
 from omni.core.checkpoint import find_checkpoint
 from omni.core.config import config_sha
+from omni.core.device import DEVICE
 from omni.core.seed import seed_everything
 from omni.train.loop import batch_size, evaluate, train
 
@@ -38,7 +39,7 @@ def plan_point(cfg, data, d_model, tokens=None):
     return c, model, row
 
 
-def run_point(cfg, data, d_model, device="cpu", run_dir=None):
+def run_point(cfg, data, d_model, device=DEVICE, run_dir=None):
     """Train one sweep model, continuing from run_dir's checkpoint; return its row with val_loss."""
     c, model, row = plan_point(cfg, data, d_model)
     resume = find_checkpoint(Path(run_dir) / "checkpoints" / "last") if run_dir else None
@@ -51,7 +52,7 @@ def run_point(cfg, data, d_model, device="cpu", run_dir=None):
             "settings": config_sha(c)}
 
 
-def run_sweep(cfg, data, out_file=None, device="cpu", fresh=False):
+def run_sweep(cfg, data, out_file=None, device=DEVICE, fresh=False):
     """Run every width in sweep.widths, skipping rows already in out_file; print and return rows."""
     out_file = Path(out_file) if out_file else None
     plans = {d: config_sha(plan_point(cfg, data, d)[0]) for d in cfg.sweep.widths}

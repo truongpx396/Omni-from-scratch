@@ -295,6 +295,7 @@ import torch
 
 from omni.core.checkpoint import load_checkpoint
 from omni.core.config import load_config
+from omni.core.device import DEVICE
 from omni.core.errors import ConfigError
 from omni.core.logging import make_run_dir
 from omni.core.seed import seed_everything
@@ -323,7 +324,7 @@ def base_folder(cfg):
 ```python
 
 
-def load_base(cfg, device="cpu"):
+def load_base(cfg, device=DEVICE):
     """(model, tokenizer) from train.init_from; cfg.model takes on the base model's shape."""
     folder = base_folder(cfg)
     base_cfg = load_config(folder / "config.resolved.toml")
@@ -426,7 +427,7 @@ class ChatData:
             pools = {"val": chats[:n_val], "train": chats[n_val:]}
             self.draw = lambda split: rngs[split].choice(pools[split])
 
-    def get_batch(self, split, batch_size, seq_len, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len, device=DEVICE):
         """(ids, labels), each (B, T), with T the longest conversation (at most seq_len)."""
         rows = []
         for _ in range(batch_size):
@@ -465,7 +466,7 @@ def chat_data(cfg, tok):
     return ChatData(tok, source, cfg.data.val_fraction, cfg.run.seed)
 
 
-def train_sft(cfg, model=None, tok=None, resume=None, hooks=None, device="cpu"):
+def train_sft(cfg, model=None, tok=None, resume=None, hooks=None, device=DEVICE):
     """Fine-tune train.init_from (or the given model) on conversations; returns 4 things."""
     seed_everything(cfg.run.seed)
     if model is None:
@@ -507,12 +508,12 @@ again, so one base model can switch between adapters.
 
 ```python
 import copy
-import math
 
 import torch
 import torch.nn as nn
 
 from omni.core.checkpoint import save_checkpoint
+from omni.core.device import DEVICE
 from omni.core.logging import make_run_dir
 from omni.core.seed import seed_everything
 from omni.train.loop import train
@@ -528,8 +529,9 @@ class LoRALinear(nn.Module):
     def __init__(self, base, r=8, alpha=16, dropout=0.0):
         super().__init__()
         self.base, self.scale, self.merged = base, alpha / r, False
-        self.A = nn.Parameter(torch.randn(r, base.in_features) / math.sqrt(base.in_features))
-        self.B = nn.Parameter(torch.zeros(base.out_features, r))
+        like = {"device": base.weight.device, "dtype": base.weight.dtype}  # where the base layer is
+        self.A = nn.Parameter(torch.randn(r, base.in_features, **like) / base.in_features**0.5)
+        self.B = nn.Parameter(torch.zeros(base.out_features, r, **like))
         self.drop = nn.Dropout(dropout)
         base.weight.requires_grad_(False)
 
@@ -605,7 +607,7 @@ the separate path.
 from omni.train.lora import adapters, add_lora, count_trainable
 
 lora_model, _ = load_base(cfg)
-ids = torch.tensor([encode_chat(tok, question, add_generation_prompt=True)[0]])
+ids = torch.tensor([encode_chat(tok, question, add_generation_prompt=True)[0]], device=DEVICE)
 before = lora_model(ids)[0]
 names = add_lora(lora_model, r=8, alpha=16, targets="attention")
 print(f"wrapped {len(names)} layers, e.g. {names[0]}")
@@ -677,7 +679,7 @@ def strip_adapters(model):
     return model
 
 
-def train_lora(cfg, resume=None, hooks=None, device="cpu"):
+def train_lora(cfg, resume=None, hooks=None, device=DEVICE):
     """Train a LoRA adapter on train.init_from; returns (model, tokenizer, data, summary)."""
     seed_everything(cfg.run.seed)
     model, tok = load_base(cfg, device)
@@ -758,10 +760,11 @@ omni chat --ckpt runs/ch11-sft-smoke/checkpoints/last --prompt "Say moon three t
 ```
 
 ```python
+from omni.core.device import DEVICE
 from omni.train.sft import train_sft
 
 
-def run(cfg, resume=None, hooks=None, device="cpu"):
+def run(cfg, resume=None, hooks=None, device=DEVICE):
     """Fine-tune train.init_from on the conversations in data.path."""
     return train_sft(cfg, resume=resume, hooks=hooks, device=device)[3]
 ```
@@ -769,10 +772,11 @@ def run(cfg, resume=None, hooks=None, device="cpu"):
 The LoRA stage is the same, with the adapter.
 
 ```python
+from omni.core.device import DEVICE
 from omni.train.lora import train_lora
 
 
-def run(cfg, resume=None, hooks=None, device="cpu"):
+def run(cfg, resume=None, hooks=None, device=DEVICE):
     """Train a LoRA adapter on train.init_from; the merged model lands in checkpoints/merged."""
     return train_lora(cfg, resume=resume, hooks=hooks, device=device)[3]
 ```

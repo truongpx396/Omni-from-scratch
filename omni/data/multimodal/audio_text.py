@@ -10,6 +10,7 @@ import torch
 import torch.nn.functional as F
 
 from omni.audio.mel import log_mel, read_wav
+from omni.core.device import DEVICE
 from omni.data.multimodal.collate import build_example, collate
 
 LETTERS = "abcdefghijklmnopqrstuvwxyz"
@@ -93,7 +94,7 @@ class AudioTextBatches:
                     else [synthetic(source, 10**6 + i) for i in range(128)])
         self.meta = {"vocab_size": tok.vocab_size if tok else len(ALPHABET) + 1}
 
-    def get_batch(self, split, batch_size, seq_len=None, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len=None, device=DEVICE):
         """A random batch: features plus CTC targets, or features plus prompt ids and labels."""
         if split == "train" and self.train is None:
             chosen = [synthetic(self.source, self.rng.randrange(10**6)) for _ in range(batch_size)]

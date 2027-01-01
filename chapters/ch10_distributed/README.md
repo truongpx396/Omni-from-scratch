@@ -839,10 +839,11 @@ def loop_matches_single(rank, world, strategy):
     cfg.train.max_steps, cfg.train.batch_size, cfg.eval.every_steps, cfg.eval.iters = 5, 8, 5, 1
     cfg.optim.warmup_steps, cfg.optim.schedule, cfg.optim.lr = 0, "constant", 0.01
     single = Regression()
-    expected = train(single, HalfBatch(0, 1), cfg)["losses"]
+    expected = train(single, HalfBatch(0, 1), cfg, device="cpu")["losses"]  # gloo: CPU tensors
     cfg.parallel.strategy = strategy
     model = Regression()
-    mine = train(model, HalfBatch(rank, world), cfg, distributed_hooks(cfg, TrainHooks()))["losses"]
+    hooks = distributed_hooks(cfg, TrainHooks())
+    mine = train(model, HalfBatch(rank, world), cfg, hooks, device="cpu")["losses"]
     mine = torch.tensor(mine)
     dist.all_reduce(mine)  # each rank's loss covers half the batch: average them
     return torch.allclose(mine / world, torch.tensor(expected), atol=1e-5)
@@ -873,7 +874,8 @@ def run_rank(rank, world, config_path, overrides=()):
     cfg.run.seed += rank  # different batches on each rank; the weights start equal anyway
     if rank:
         cfg.run.name = f"{cfg.run.name}-rank{rank}"
-    device = f"cuda:{rank % torch.cuda.device_count()}" if torch.cuda.is_available() else "cpu"
+    on_gpu = dist.get_backend() == "nccl"  # gloo (--simulate, or no GPU) joins CPU processes
+    device = f"cuda:{rank % torch.cuda.device_count()}" if on_gpu else "cpu"
     hooks = distributed_hooks(cfg, hooks_from_config(cfg, device))
     summary = stages.load_stage(cfg.train.stage).run(cfg, hooks=hooks, device=device)
     return summary["final_loss"]

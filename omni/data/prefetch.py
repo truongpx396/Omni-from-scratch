@@ -4,6 +4,8 @@
 import queue
 import threading
 
+from omni.core.device import DEVICE
+
 
 class Prefetcher:
     """Wrap a data source: a background thread prepares the next batches while the model trains."""
@@ -12,7 +14,7 @@ class Prefetcher:
         self.data, self.depth, self.queues = data, depth, {}
         self.meta = getattr(data, "meta", None)
 
-    def get_batch(self, split, batch_size, seq_len, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len, device=DEVICE):
         """Same as data.get_batch, but the batch is usually ready already."""
         key = (split, batch_size, seq_len, str(device))
         if key not in self.queues:

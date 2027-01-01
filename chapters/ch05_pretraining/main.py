@@ -184,6 +184,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from omni.core.device import DEVICE
+
 
 class TokenData:
     """Random training windows from train.bin / val.bin, read through a memory map."""
@@ -194,7 +196,7 @@ class TokenData:
         self.splits = {s: np.memmap(self.dir / f"{s}.bin", dtype=np.uint16, mode="r")
                        for s in ("train", "val")}
 
-    def get_batch(self, split, batch_size, seq_len, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len, device=DEVICE):
         """Return x, y of shape (batch_size, seq_len); y is x shifted left by one token."""
         tokens = self.splits[split]
         starts = torch.randint(len(tokens) - seq_len - 1, (batch_size,))
@@ -305,6 +307,7 @@ from dataclasses import dataclass, field
 import torch
 
 from omni.core.checkpoint import load_checkpoint, save_checkpoint
+from omni.core.device import DEVICE
 from omni.core.logging import RunLogger
 from omni.train.schedules import lr_at
 
@@ -348,7 +351,7 @@ def batch_size(cfg):
 
 
 @torch.no_grad()
-def evaluate(model, data, cfg, hooks=None, device="cpu"):
+def evaluate(model, data, cfg, hooks=None, device=DEVICE):
     """Mean next-token loss over eval.iters validation batches."""
     hooks = hooks or TrainHooks()
     model.eval()
@@ -361,7 +364,7 @@ def evaluate(model, data, cfg, hooks=None, device="cpu"):
     return sum(losses) / len(losses)
 
 
-def train_step(model, opt, data, cfg, hooks, device="cpu"):
+def train_step(model, opt, data, cfg, hooks, device=DEVICE):
     """One optimizer update over train.grad_accum micro-batches; returns the mean loss."""
     total = 0.0
     for _ in range(cfg.train.grad_accum):
@@ -381,7 +384,7 @@ def train_step(model, opt, data, cfg, hooks, device="cpu"):
 # `train.save_every`, so a stopped run loses little work.
 
 # %% tags=["export=omni/train/loop.py"]
-def train(model, data, cfg, hooks=None, run_dir=None, resume=None, device="cpu"):
+def train(model, data, cfg, hooks=None, run_dir=None, resume=None, device=DEVICE):
     """Train `model` on `data` for train.max_steps steps. Returns a summary dict."""
     hooks = hooks or TrainHooks()
     model = hooks.compile_model(hooks.wrap_model(model.to(device)))
@@ -483,6 +486,7 @@ print("after: ", repr(tok.decode(generate(model.eval(), prompt, 15, top_k=20)[0]
 import json
 import shutil
 
+from omni.core.device import DEVICE
 from omni.core.logging import make_run_dir
 from omni.core.seed import seed_everything
 from omni.data.prepare_text import prepare_shards
@@ -515,7 +519,7 @@ def prepared_data(cfg, run_dir):
 # Now the stage itself: data, model, training, and the tokenizer copied next to the checkpoint.
 
 # %% tags=["export=omni/train/stages/pretrain.py"]
-def run(cfg, resume=None, hooks=None, device="cpu"):
+def run(cfg, resume=None, hooks=None, device=DEVICE):
     """Tokenizer -> token shards -> GPT -> train. Returns the training summary."""
     seed_everything(cfg.run.seed)
     run_dir = make_run_dir(cfg)

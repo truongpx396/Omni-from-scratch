@@ -268,6 +268,7 @@ import torch
 import torch.nn.functional as F
 
 from omni.audio.mel import log_mel, read_wav
+from omni.core.device import DEVICE
 from omni.data.multimodal.collate import build_example, collate
 
 LETTERS = "abcdefghijklmnopqrstuvwxyz"
@@ -453,6 +454,7 @@ import torch.nn.functional as F
 
 from omni.audio.encoder import AudioEncoder
 from omni.audio.wer import wer
+from omni.core.device import DEVICE
 from omni.core.logging import make_run_dir
 from omni.core.seed import seed_everything
 from omni.data.multimodal.audio_text import (
@@ -580,7 +582,7 @@ class AudioTextBatches:
                     else [synthetic(source, 10**6 + i) for i in range(128)])
         self.meta = {"vocab_size": tok.vocab_size if tok else len(ALPHABET) + 1}
 
-    def get_batch(self, split, batch_size, seq_len=None, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len=None, device=DEVICE):
         """A random batch: features plus CTC targets, or features plus prompt ids and labels."""
         if split == "train" and self.train is None:
             chosen = [synthetic(self.source, self.rng.randrange(10**6)) for _ in range(batch_size)]
@@ -625,7 +627,7 @@ def evaluate_wer(model, records, batch_size=16):
     return wer([r for r, _ in pairs], [h for _, h in pairs]), pairs
 
 
-def train_asr(cfg, resume=None, hooks=None, device="cpu"):
+def train_asr(cfg, resume=None, hooks=None, device=DEVICE):
     """Train a from-scratch encoder with CTC on data.path; return (model, data, summary)."""
     seed_everything(cfg.run.seed)
     run_dir = make_run_dir(cfg)
@@ -817,6 +819,7 @@ import torch.nn.functional as F
 
 from omni.audio.encoder import AudioEncoder
 from omni.audio.wer import wer
+from omni.core.device import DEVICE
 from omni.core.logging import make_run_dir
 from omni.core.seed import seed_everything
 from omni.data.multimodal.audio_text import (
@@ -902,7 +905,7 @@ def speech_text(cfg, count=2000):
     return "\n".join(r["text"] for r in records)
 
 
-def train_speech_lm(cfg, resume=None, hooks=None, device="cpu"):
+def train_speech_lm(cfg, resume=None, hooks=None, device=DEVICE):
     """Train a speech-in language model on data.path; return (model, tok, data, summary)."""
     seed_everything(cfg.run.seed)
     run_dir = make_run_dir(cfg)
@@ -966,9 +969,10 @@ print(repr(lm_data.val[0]["text"]), "->", repr(outputs[0]))
 
 # %% tags=["export=omni/train/stages/asr.py"]
 from omni.audio.asr import train_asr
+from omni.core.device import DEVICE
 
 
-def run(cfg, resume=None, hooks=None, device="cpu"):
+def run(cfg, resume=None, hooks=None, device=DEVICE):
     """Speech recognition from scratch: an audio encoder and a character head, trained with CTC."""
     return train_asr(cfg, resume, hooks, device)[2]
 
@@ -977,9 +981,10 @@ def run(cfg, resume=None, hooks=None, device="cpu"):
 
 # %% tags=["export=omni/train/stages/speech_in_sft.py"]
 from omni.audio.speech_lm import train_speech_lm
+from omni.core.device import DEVICE
 
 
-def run(cfg, resume=None, hooks=None, device="cpu"):
+def run(cfg, resume=None, hooks=None, device=DEVICE):
     """Speech in, text out: the audio connector and the language model learn to transcribe."""
     return train_speech_lm(cfg, resume, hooks, device)[3]
 

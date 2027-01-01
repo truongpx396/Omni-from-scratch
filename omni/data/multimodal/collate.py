@@ -7,6 +7,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
+from omni.core.device import DEVICE
 from omni.data.multimodal.image_text import load_records, make_scene
 
 IGNORE = -100  # a label with this value adds nothing to the loss
@@ -67,7 +68,7 @@ class ImageTextBatches:
             out += [(f"<|image|>{qa['q']}", " " + qa["a"]) for qa in record.get("qa", [])]
         return out
 
-    def get_batch(self, split, batch_size, seq_len=None, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len=None, device=DEVICE):
         """One random (prompt, answer) pair for each of batch_size images."""
         if split == "train" and self.train is None:
             chosen = [make_scene(self.rng.randrange(10**6)) for _ in range(batch_size)]

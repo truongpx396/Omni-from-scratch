@@ -122,6 +122,9 @@ omni(["doctor"])
 # You can switch tracks at any time. Every chapter runs on a laptop first. On Apple computers,
 # PyTorch can use the built-in GPU through Metal Performance Shaders (MPS). The laptop track still
 # applies, because MPS memory is shared with the rest of the system.
+#
+# Chapter code trains on an NVIDIA GPU when there is one, and on the CPU otherwise. To choose, set
+# the environment variable `OMNI_DEVICE` to `cpu`, `cuda` or `mps` before you start Python.
 
 # %% [markdown]
 # ## 4. Your first smoke run

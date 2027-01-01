@@ -144,6 +144,7 @@ from pathlib import Path
 from omni.cli.chat import CHAT_STAGES, load_model, model_kind
 from omni.core.checkpoint import load_checkpoint
 from omni.core.config import load_config
+from omni.core.device import DEVICE
 from omni.tokenizers.bpe import BPETokenizer
 
 TASKS = ["core-mini", "ifeval-mini", "gsm8k-mini", "humaneval-mini", "vqa-mini",
@@ -167,7 +168,7 @@ class Bundle:
 # %% tags=["export=omni/eval/harness.py"]
 
 
-def load_bundle(ckpt, device="cpu"):
+def load_bundle(ckpt, device=DEVICE):
     """Load any checkpoint folder from earlier chapters, and work out its kind."""
     ckpt = Path(ckpt)
     cfg = load_config(ckpt / "config.resolved.toml")
@@ -646,8 +647,10 @@ import time
 
 import torch
 
+from omni.core.device import DEVICE
 
-def peak_memory_mb(device="cpu"):
+
+def peak_memory_mb(device=DEVICE):
     """Peak memory so far: CUDA's allocator counter, or the process's peak resident size."""
     if str(device).startswith("cuda"):
         return torch.cuda.max_memory_allocated() / 2**20

@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 import torch
 
 from omni.core.checkpoint import load_checkpoint, save_checkpoint
+from omni.core.device import DEVICE
 from omni.core.logging import RunLogger
 from omni.train.schedules import lr_at
 
@@ -47,7 +48,7 @@ def batch_size(cfg):
 
 
 @torch.no_grad()
-def evaluate(model, data, cfg, hooks=None, device="cpu"):
+def evaluate(model, data, cfg, hooks=None, device=DEVICE):
     """Mean next-token loss over eval.iters validation batches."""
     hooks = hooks or TrainHooks()
     model.eval()
@@ -60,7 +61,7 @@ def evaluate(model, data, cfg, hooks=None, device="cpu"):
     return sum(losses) / len(losses)
 
 
-def train_step(model, opt, data, cfg, hooks, device="cpu"):
+def train_step(model, opt, data, cfg, hooks, device=DEVICE):
     """One optimizer update over train.grad_accum micro-batches; returns the mean loss."""
     total = 0.0
     for _ in range(cfg.train.grad_accum):
@@ -75,7 +76,7 @@ def train_step(model, opt, data, cfg, hooks, device="cpu"):
     return total
 
 
-def train(model, data, cfg, hooks=None, run_dir=None, resume=None, device="cpu"):
+def train(model, data, cfg, hooks=None, run_dir=None, resume=None, device=DEVICE):
     """Train `model` on `data` for train.max_steps steps. Returns a summary dict."""
     hooks = hooks or TrainHooks()
     model = hooks.compile_model(hooks.wrap_model(model.to(device)))

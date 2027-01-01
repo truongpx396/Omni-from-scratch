@@ -9,6 +9,7 @@ import torch
 
 from omni.core.checkpoint import load_checkpoint
 from omni.core.config import load_config
+from omni.core.device import DEVICE
 from omni.core.errors import ConfigError
 from omni.core.logging import make_run_dir
 from omni.core.seed import seed_everything
@@ -32,7 +33,7 @@ def base_folder(cfg):
     return folder
 
 
-def load_base(cfg, device="cpu"):
+def load_base(cfg, device=DEVICE):
     """(model, tokenizer) from train.init_from; cfg.model takes on the base model's shape."""
     folder = base_folder(cfg)
     base_cfg = load_config(folder / "config.resolved.toml")
@@ -100,7 +101,7 @@ class ChatData:
             pools = {"val": chats[:n_val], "train": chats[n_val:]}
             self.draw = lambda split: rngs[split].choice(pools[split])
 
-    def get_batch(self, split, batch_size, seq_len, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len, device=DEVICE):
         """(ids, labels), each (B, T), with T the longest conversation (at most seq_len)."""
         rows = []
         for _ in range(batch_size):
@@ -121,7 +122,7 @@ def chat_data(cfg, tok):
     return ChatData(tok, source, cfg.data.val_fraction, cfg.run.seed)
 
 
-def train_sft(cfg, model=None, tok=None, resume=None, hooks=None, device="cpu"):
+def train_sft(cfg, model=None, tok=None, resume=None, hooks=None, device=DEVICE):
     """Fine-tune train.init_from (or the given model) on conversations; returns 4 things."""
     seed_everything(cfg.run.seed)
     if model is None:

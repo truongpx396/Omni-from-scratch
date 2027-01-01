@@ -11,6 +11,9 @@ def pick(logits, temperature=0.0, generator=None):
     if temperature <= 0:
         return logits.argmax(-1)
     probs = torch.softmax(logits / temperature, dim=-1)
+    if generator is not None and generator.device != probs.device:  # a seeded CPU generator
+        return torch.multinomial(probs.to(generator.device), 1, generator=generator)[:, 0].to(
+            probs.device)
     return torch.multinomial(probs, 1, generator=generator)[:, 0]
 
 
@@ -63,9 +66,10 @@ def stream_audio(model, codec, ids, chunk_frames=2, **kwargs):
     frames, sent = [], 0
 
     def decoded():
-        """The waveform of all frames so far."""
+        """The waveform of all frames so far, on the CPU (it goes to a speaker or a file)."""
+        device = next(codec.parameters()).device
         with torch.no_grad():
-            return codec.decode(torch.stack(frames, dim=1)[None].cpu())[0]
+            return codec.decode(torch.stack(frames, dim=1)[None].to(device))[0].cpu()
 
     for frame in stream_frames(model, ids, **kwargs):
         frames.append(frame)

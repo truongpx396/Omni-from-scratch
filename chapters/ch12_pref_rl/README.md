@@ -246,6 +246,9 @@ def pick(logits, temperature, generator=None):
     if temperature == 0:
         return logits.argmax(dim=-1, keepdim=True)
     probs = F.softmax(logits.float() / temperature, dim=-1)
+    if generator is not None and generator.device != probs.device:  # a seeded CPU generator
+        picked = torch.multinomial(probs.to(generator.device), 1, generator=generator)
+        return picked.to(probs.device)
     return torch.multinomial(probs, 1, generator=generator)
 ```
 
@@ -367,6 +370,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from omni.core.checkpoint import save_checkpoint
+from omni.core.device import DEVICE
 from omni.core.logging import make_run_dir
 from omni.core.seed import seed_everything
 from omni.eval.tasks import gsm8k_mini
@@ -516,7 +520,7 @@ class PreferenceData:
         self.pools = {"val": pairs[:n_val], "train": pairs[n_val:]}
         self.pad, self.rng = pad_id, random.Random(seed)
 
-    def get_batch(self, split, batch_size, seq_len, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len, device=DEVICE):
         """(batch dict, None): the loss needs no separate targets."""
         pick = [self.rng.choice(self.pools[split]) for _ in range(batch_size)]
         chosen, c_mask = pad_answers([(p["prompt"], p["chosen"]) for p in pick], self.pad, device)
@@ -540,7 +544,7 @@ def save_policy(policy, tok, cfg, run_dir):
     return folder
 
 
-def train_dpo(cfg, pairs=None, resume=None, hooks=None, device="cpu"):
+def train_dpo(cfg, pairs=None, resume=None, hooks=None, device=DEVICE):
     """DPO from train.init_from; returns (DPOModel, tokenizer, data, summary)."""
     seed_everything(cfg.run.seed)
     policy, tok = load_base(cfg, device)
@@ -612,6 +616,7 @@ import random
 import torch
 import torch.nn as nn
 
+from omni.core.device import DEVICE
 from omni.core.logging import make_run_dir
 from omni.core.seed import seed_everything
 from omni.train.dpo import problem_source, save_policy
@@ -710,7 +715,7 @@ training batches count toward the reward history.
 ```python
 
 
-def get_batch(self, split, batch_size, seq_len, device="cpu"):
+def get_batch(self, split, batch_size, seq_len, device=DEVICE):
     """(batch dict, None) from batch_size prompts, each with a group of answers."""
     groups = [self.group(self.draw(self.rngs[split]), device)
               for _ in range(batch_size)]
@@ -731,7 +736,7 @@ Rollouts.get_batch = get_batch
 ```python
 
 
-def train_grpo(cfg, resume=None, hooks=None, device="cpu"):
+def train_grpo(cfg, resume=None, hooks=None, device=DEVICE):
     """GRPO from train.init_from; returns (GRPOModel, tokenizer, rollouts, summary)."""
     seed_everything(cfg.run.seed)
     policy, tok = load_base(cfg, device)
@@ -819,10 +824,11 @@ omni chat --ckpt runs/ch12-grpo-smoke/checkpoints/policy \
 ```
 
 ```python
+from omni.core.device import DEVICE
 from omni.train.dpo import train_dpo
 
 
-def run(cfg, resume=None, hooks=None, device="cpu"):
+def run(cfg, resume=None, hooks=None, device=DEVICE):
     """DPO on on-policy pairs from the task in data.path; the policy lands in checkpoints/policy."""
     return train_dpo(cfg, resume=resume, hooks=hooks, device=device)[3]
 ```
@@ -830,10 +836,11 @@ def run(cfg, resume=None, hooks=None, device="cpu"):
 The GRPO stage is the same shape.
 
 ```python
+from omni.core.device import DEVICE
 from omni.train.grpo import train_grpo
 
 
-def run(cfg, resume=None, hooks=None, device="cpu"):
+def run(cfg, resume=None, hooks=None, device=DEVICE):
     """GRPO against the task in data.path; the policy lands in checkpoints/policy."""
     return train_grpo(cfg, resume=resume, hooks=hooks, device=device)[3]
 ```

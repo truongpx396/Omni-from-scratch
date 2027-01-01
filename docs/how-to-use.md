@@ -51,6 +51,8 @@ After every runnable step you see an **Expected output** block. Compare it with 
 - Hand-checked numbers and pass/fail lines must match exactly.
 - Random results (like a spread of values) should match within the stated range.
 - Timings depend on your machine. Only the rough size should match.
+- The outputs were recorded on a laptop CPU. On a GPU, losses and scores differ slightly: GPU math
+  adds numbers in a different order. Set `OMNI_DEVICE=cpu` to reproduce the CPU numbers.
 
 If your output is far off, check the pitfalls table first. Then see [troubleshooting](troubleshooting.md).
 

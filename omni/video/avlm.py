@@ -7,6 +7,7 @@ import torch
 import torch.nn as nn
 
 from omni.audio.speech_lm import AudioConnector, build_audio_encoder
+from omni.core.device import DEVICE
 from omni.core.logging import make_run_dir
 from omni.core.seed import seed_everything
 from omni.data.multimodal.audio_text import batch_features
@@ -90,7 +91,7 @@ def av_text(cfg, count=500):
                      for qa in make_clip(10**7 + i)["qa"])
 
 
-def train_av(cfg, resume=None, hooks=None, device="cpu"):
+def train_av(cfg, resume=None, hooks=None, device=DEVICE):
     """Train an audio-visual model on data.path; return (model, tok, data, summary)."""
     seed_everything(cfg.run.seed)
     run_dir = make_run_dir(cfg)

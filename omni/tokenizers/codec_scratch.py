@@ -9,6 +9,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from omni.audio.losses import multi_scale_stft_loss
+from omni.core.device import DEVICE
 from omni.tokenizers.rvq import ResidualVQ
 
 
@@ -72,7 +73,7 @@ class AudioCrops:
         self.records = None if source.startswith("synthetic:") else load_audio_records(source)
         self.source, self.rng, self.meta = source, random.Random(seed), {}
 
-    def get_batch(self, split, batch_size, seq_len=None, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len=None, device=DEVICE):
         """Random crops (training) or the start of fixed clips (validation)."""
         from omni.data.multimodal.audio_text import synthetic
         rng = self.rng if split == "train" else random.Random(10**6)
@@ -87,7 +88,7 @@ class AudioCrops:
         return crops, crops
 
 
-def train_codec(cfg, resume=None, hooks=None, device="cpu"):
+def train_codec(cfg, resume=None, hooks=None, device=DEVICE):
     """Train a speech codec from scratch on data.path; return (model, data, summary)."""
     from omni.core.logging import make_run_dir
     from omni.core.seed import seed_everything

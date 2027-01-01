@@ -9,6 +9,7 @@ import torch.nn.functional as F
 
 from omni.audio.encoder import AudioEncoder
 from omni.audio.wer import wer
+from omni.core.device import DEVICE
 from omni.core.logging import make_run_dir
 from omni.core.seed import seed_everything
 from omni.data.multimodal.audio_text import (
@@ -81,7 +82,7 @@ def speech_text(cfg, count=2000):
     return "\n".join(r["text"] for r in records)
 
 
-def train_speech_lm(cfg, resume=None, hooks=None, device="cpu"):
+def train_speech_lm(cfg, resume=None, hooks=None, device=DEVICE):
     """Train a speech-in language model on data.path; return (model, tok, data, summary)."""
     seed_everything(cfg.run.seed)
     run_dir = make_run_dir(cfg)

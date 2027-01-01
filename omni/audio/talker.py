@@ -8,6 +8,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from omni.audio.delay_pattern import build_delay
+from omni.core.device import DEVICE
 from omni.nn.modern.model import ModernBlock, ModernConfig
 from omni.nn.modern.rmsnorm import RMSNorm
 
@@ -93,7 +94,7 @@ class SpokenAnswers:
                 self.cache[text] = self.codec.encode(wav)[0, :self.model.talker.K].cpu()
         return self.cache[text]
 
-    def get_batch(self, split, batch_size, seq_len=None, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len=None, device=DEVICE):
         """Random answers (training) or a fixed list (validation)."""
         rng = self.rng if split == "train" else random.Random(10**6)
         texts = [self.answers(rng) for _ in range(batch_size)]
@@ -130,7 +131,7 @@ def codebook_size(codec):
     return 2048 if not hasattr(codec, "rvq") else len(codec.rvq.layers[0].codebook)
 
 
-def train_talker(cfg, codec=None, resume=None, hooks=None, device="cpu"):
+def train_talker(cfg, codec=None, resume=None, hooks=None, device=DEVICE):
     """Train a Talker on spoken answers; return (model, tok, codec, data, summary)."""
     import shutil
 

@@ -13,6 +13,7 @@ import numpy as np
 import torch
 
 from omni.audio.vad import EnergyVAD, frame_db
+from omni.core.device import DEVICE
 from omni.core.paths import REPO_ROOT
 from omni.infer.streaming import stream_turn
 
@@ -64,7 +65,7 @@ class Turn:
             self.stop.set()
 
 
-def create_app(model, tok, kind, run_id="model", quant="none", device="cpu", pace=1.0,
+def create_app(model, tok, kind, run_id="model", quant="none", device=DEVICE, pace=1.0,
                clock=time.perf_counter, max_frames=200):
     """The FastAPI app: GET / and /health, POST /v1/chat, WebSocket /v1/realtime."""
     from fastapi import FastAPI, WebSocket, WebSocketDisconnect

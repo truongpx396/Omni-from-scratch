@@ -2,8 +2,10 @@
 
 `resolve_device("auto")` picks CUDA, then Apple's Metal Performance Shaders (MPS), then CPU.
 `capabilities(device)` reports which speed features are safe to turn on.
+`DEVICE` is where chapter code trains and runs unless told otherwise (see `training_device`).
 """
 
+import os
 import platform
 import warnings
 from dataclasses import dataclass
@@ -22,6 +24,18 @@ class Capabilities:
     fp8: bool
     compile_supported: bool
     flash_sdpa: bool
+
+
+def training_device() -> str:
+    """Where chapters train by default: a CUDA GPU when there is one, otherwise the CPU.
+
+    Set the environment variable OMNI_DEVICE (cpu, cuda or mps) to choose. Apple's MPS is not picked
+    on its own: results on a laptop then match the outputs recorded in each chapter's expected/.
+    """
+    return os.environ.get("OMNI_DEVICE") or ("cuda" if torch.cuda.is_available() else "cpu")
+
+
+DEVICE = training_device()
 
 
 def resolve_device(preference: str = "auto") -> torch.device:

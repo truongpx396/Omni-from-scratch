@@ -365,6 +365,10 @@ def sample_next(logits, temperature=1.0, top_k=None, top_p=None, generator=None)
         sorted_logits = sorted_logits.masked_fill(drop, float("-inf"))
         logits = torch.full_like(logits, float("-inf")).scatter(-1, order, sorted_logits)
     probs = torch.softmax(logits, dim=-1)
+    if generator is not None and generator.device != probs.device:
+        # A seeded CPU generator with a model on a GPU: sample where the generator lives.
+        picked = torch.multinomial(probs.to(generator.device), 1, generator=generator)
+        return picked.to(probs.device)
     return torch.multinomial(probs, num_samples=1, generator=generator)
 ```
 
@@ -376,6 +380,7 @@ to the most recent ones. `stream` hands out tokens one at a time, which a chat i
 def stream(model, idx, max_new_tokens, temperature=1.0, top_k=None, top_p=None, eos_id=None,
            generator=None):
     """Yield new token ids one at a time (batch size 1), stopping early at eos_id."""
+    idx = idx.to(next(model.parameters()).device)  # the prompt goes where the model is
     for _ in range(max_new_tokens):
         context = idx[:, -model.config.seq_len:]
         logits, _ = model(context)
@@ -389,6 +394,7 @@ def stream(model, idx, max_new_tokens, temperature=1.0, top_k=None, top_p=None, 
 @torch.no_grad()
 def generate(model, idx, max_new_tokens, temperature=1.0, top_k=None, top_p=None, generator=None):
     """Return idx extended by max_new_tokens sampled tokens (any batch size)."""
+    idx = idx.to(next(model.parameters()).device)  # the prompt goes where the model is
     for _ in range(max_new_tokens):
         logits, _ = model(idx[:, -model.config.seq_len:])
         nxt = sample_next(logits[:, -1, :], temperature, top_k, top_p, generator)

@@ -5,6 +5,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from omni.core.device import DEVICE
+
 
 class VectorQuantizer(nn.Module):
     """Snap vectors to the nearest of n_codes codebook entries (EMA updates, straight-through)."""
@@ -100,7 +102,7 @@ class SceneImages:
         import random
         self.size, self.rng, self.meta = size, random.Random(seed), {}
 
-    def get_batch(self, split, batch_size, seq_len=None, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len=None, device=DEVICE):
         """Fresh scenes for training; a fixed set for validation."""
         from omni.data.multimodal.collate import to_images
         from omni.data.multimodal.image_text import make_scene
@@ -111,7 +113,7 @@ class SceneImages:
         return images.to(device), images.to(device)
 
 
-def train_vq_image(cfg, resume=None, hooks=None, device="cpu"):
+def train_vq_image(cfg, resume=None, hooks=None, device=DEVICE):
     """Train an image VQ-VAE on shape scenes; return (model, summary)."""
     from omni.core.logging import make_run_dir
     from omni.core.seed import seed_everything

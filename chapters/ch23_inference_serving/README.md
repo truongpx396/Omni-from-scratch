@@ -174,11 +174,11 @@ from omni.infer.engine import generate_batch
 @torch.no_grad()
 def greedy_alone(model, prompt, n):
     """Chapter 06's way: one prompt, its own cache, the most likely token each step."""
-    cache = model.new_cache()
-    logits, out = model(torch.tensor([prompt]), cache=cache)[0], []
+    cache, device = model.new_cache(), next(model.parameters()).device
+    logits, out = model(torch.tensor([prompt], device=device), cache=cache)[0], []
     for _ in range(n):
         out.append(int(logits[0, -1].argmax()))
-        logits = model(torch.tensor([[out[-1]]]), cache=cache)[0]
+        logits = model(torch.tensor([[out[-1]]], device=device), cache=cache)[0]
     return out
 
 
@@ -422,6 +422,8 @@ activation-aware weight quantization (AWQ) choose each rounding more cleverly th
 import torch
 import torch.nn as nn
 
+from omni.core.device import DEVICE
+
 
 def quantize_int8(w):
     """(int8 weights, scale per row): w is close to q * scale."""
@@ -495,7 +497,7 @@ def quantize_model(model, mode="int8", group=128, skip=("head",)):
     return model
 
 
-def load_quantized(ckpt, cfg, device="cpu"):
+def load_quantized(ckpt, cfg, device=DEVICE):
     """A Chapter 22 bundle from a folder written by `omni quantize` (quant.json: mode, group)."""
     import json
 
@@ -533,7 +535,7 @@ import copy
 from omni.eval.harness import run_task
 from omni.infer.quant import model_bytes, quantize_model
 
-ids = torch.tensor([chat.tok.encode("Say moon three times.")])
+ids = torch.tensor([chat.tok.encode("Say moon three times.")], device=DEVICE)
 reference = chat.model(ids)[0]
 for mode in ("none", "int8", "int4"):
     model = chat.model if mode == "none" else quantize_model(copy.deepcopy(chat.model), mode, 64)
@@ -572,6 +574,7 @@ import numpy as np
 import torch
 
 from omni.audio.vad import EnergyVAD, frame_db
+from omni.core.device import DEVICE
 from omni.core.paths import REPO_ROOT
 from omni.infer.streaming import stream_turn
 
@@ -635,7 +638,7 @@ model speaks, and the Thinker of a fine-tuned model reads the chat template.
 ```python
 
 
-def create_app(model, tok, kind, run_id="model", quant="none", device="cpu", pace=1.0,
+def create_app(model, tok, kind, run_id="model", quant="none", device=DEVICE, pace=1.0,
                clock=time.perf_counter, max_frames=200):
     """The FastAPI app: GET / and /health, POST /v1/chat, WebSocket /v1/realtime."""
     from fastapi import FastAPI, WebSocket, WebSocketDisconnect

@@ -65,7 +65,7 @@ from pathlib import Path
 
 import torch
 
-from omni.core.device import capabilities
+from omni.core.device import DEVICE, capabilities
 from omni.data.prepare_text import prepare_shards
 from omni.data.text import TokenData
 from omni.nn.gpt import GPT, GPTConfig
@@ -80,7 +80,7 @@ prepare_shards(text[:1_000_000], tok, WORK / "data", val_fraction=0.05)
 data = TokenData(WORK / "data")
 CFG = GPTConfig(vocab_size=tok.vocab_size, seq_len=128, d_model=128, n_layers=4, n_heads=4)
 x, y = data.get_batch("train", 16, 128)
-CAN_COMPILE = capabilities(torch.device("cpu")).compile_supported
+CAN_COMPILE = capabilities(torch.device(DEVICE)).compile_supported
 
 # %% [markdown]
 # ## 1. Measure first
@@ -102,7 +102,7 @@ import torch
 
 # The rest are for the ladder in section 12, which completes this file.
 from omni.core.config import config_sha, load_config
-from omni.core.device import capabilities
+from omni.core.device import DEVICE, capabilities
 from omni.core.estimate import flops_per_token
 from omni.core.seed import seed_everything
 from omni.data.prepare_text import prepare_shards
@@ -120,7 +120,7 @@ def sync(device):
         torch.cuda.synchronize()
 
 
-def time_steps(step, n_steps, warmup=2, device="cpu"):
+def time_steps(step, n_steps, warmup=2, device=DEVICE):
     """Seconds per call of step(), over n_steps calls after `warmup` calls that are not timed."""
     for _ in range(warmup):
         step()
@@ -157,7 +157,7 @@ def speed(model, opt=None, autocast=contextlib.nullcontext, n=20):
 
 
 torch.manual_seed(0)
-print(f"baseline: {speed(GPT(CFG)):,.0f} tokens/s")
+print(f"baseline: {speed(GPT(CFG).to(DEVICE)):,.0f} tokens/s")
 
 # %% [markdown]
 # **Expected output** (timings depend on your machine)
@@ -177,17 +177,17 @@ print(f"baseline: {speed(GPT(CFG)):,.0f} tokens/s")
 from torch.profiler import ProfilerActivity, profile
 
 torch.manual_seed(0)
-model = GPT(CFG)
+model = GPT(CFG).to(DEVICE)
 step = make_step(model, torch.optim.AdamW(model.parameters(), lr=1e-3))
 step()  # warm up outside the recording
-with profile(activities=[ProfilerActivity.CPU]) as prof:
+ON_GPU = DEVICE == "cuda"  # on a GPU, record and rank the GPU's own time
+with profile(activities=[ProfilerActivity.CPU] + [ProfilerActivity.CUDA] * ON_GPU) as prof:
     for _ in range(3):
         step()
 prof.export_chrome_trace(str(WORK / "trace.json"))
-top = sorted(prof.key_averages(), key=lambda e: e.self_cpu_time_total, reverse=True)[:5]
-for e in top:
-    name = e.key.removeprefix("aten::")
-    print(f"{name:52s} {e.self_cpu_time_total / 1e3:5.1f} ms  x{e.count}")
+busy = (lambda e: e.self_device_time_total) if ON_GPU else (lambda e: e.self_cpu_time_total)
+for e in sorted(prof.key_averages(), key=busy, reverse=True)[:5]:
+    print(f"{e.key.removeprefix('aten::'):52s} {busy(e) / 1e3:5.1f} ms  x{e.count}")
 
 # %% [markdown]
 # **Expected output** (names and times vary by machine)
@@ -223,7 +223,7 @@ def mfu(tokens_per_second, flops_per_token, peak_flops):
     return tokens_per_second * flops_per_token / peak_flops
 
 
-def matmul_flops(device="cpu", n=1024, repeats=10):
+def matmul_flops(device=DEVICE, n=1024, repeats=10):
     """FLOPs per second of a large fp32 matrix multiply: a practical peak for this device."""
     a, b = torch.randn(n, n, device=device), torch.randn(n, n, device=device)
     return 2 * n**3 / time_steps(lambda: a @ b, repeats, warmup=2, device=device)
@@ -238,7 +238,7 @@ from omni.nn.gpt import flops_per_token
 print(f"hand example: {mfu(100_000, 6 * 100e6, 165e12):.0%}")
 peak = matmul_flops()
 torch.manual_seed(0)
-tps = speed(GPT(CFG))
+tps = speed(GPT(CFG).to(DEVICE))
 share = mfu(tps, flops_per_token(CFG), peak)
 print(f"practical peak: {peak / 1e12:.2f} TFLOPs per second   MFU: {share:.0%}")
 
@@ -263,8 +263,8 @@ print(f"practical peak: {peak / 1e12:.2f} TFLOPs per second   MFU: {share:.0%}")
 
 # %%
 torch.manual_seed(0)
-naive = GPT(replace(CFG, fused_attention=False))
-fused = GPT(CFG)
+naive = GPT(replace(CFG, fused_attention=False)).to(DEVICE)
+fused = GPT(CFG).to(DEVICE)
 fused.load_state_dict(naive.state_dict())
 same = torch.allclose(naive(x)[0], fused(x)[0], atol=1e-4)
 print(f"same outputs: {same}")
@@ -327,11 +327,11 @@ for dtype in (torch.float32, torch.bfloat16, torch.float16):
     info = torch.finfo(dtype)
     print(f"{str(dtype):15s} largest {info.max:9.2e}   step near 1: {info.eps:.1e}")
 torch.manual_seed(0)
-model = GPT(CFG)
-with autocast_factory("bf16")():
+model = GPT(CFG).to(DEVICE)
+with autocast_factory("bf16", DEVICE)():
     low = model(x, y)[1].item()
 print(f"loss fp32 {model(x, y)[1].item():.4f}   bf16 {low:.4f}")
-print(f"bf16 is fast here: {fast_bf16('cpu')}")
+print(f"bf16 is fast here: {fast_bf16(DEVICE)}")
 
 # %% [markdown]
 # **Expected output**
@@ -360,7 +360,7 @@ print(f"bf16 is fast here: {fast_bf16('cpu')}")
 
 # %%
 torch.manual_seed(0)
-model = GPT(CFG)
+model = GPT(CFG).to(DEVICE)
 opt = torch.optim.AdamW(model.parameters(), lr=1e-3)
 eager = speed(model, opt)
 if CAN_COMPILE:
@@ -411,7 +411,7 @@ def grads(model, batches):
 
 torch.manual_seed(0)
 modern = ModernGPT(ModernConfig(vocab_size=CFG.vocab_size, seq_len=128, d_model=128, n_layers=4,
-                                n_heads=4, n_kv_heads=2))
+                                n_heads=4, n_kv_heads=2)).to(DEVICE)
 plain = grads(modern, [(x, y)])
 modern.gradient_checkpointing = True
 print(f"checkpointing, same gradients: {torch.allclose(plain, grads(modern, [(x, y)]))}")
@@ -581,7 +581,7 @@ g = torch.randn(128, 32)
 before, after = torch.linalg.svdvals(g), torch.linalg.svdvals(newton_schulz(g))
 print(f"before: {before.min():.1f} to {before.max():.1f}   after: {after.min():.2f} to "
       f"{after.max():.2f}")
-muon, adamw = split_params(GPT(CFG))
+muon, adamw = split_params(GPT(CFG).to(DEVICE))
 print(f"Muon gets {len(muon)} matrices; AdamW gets {len(adamw)} tensors")
 
 # %% [markdown]
@@ -605,13 +605,13 @@ print(f"Muon gets {len(muon)} matrices; AdamW gets {len(adamw)} tensors")
 # %% tags=["export=omni/train/hooks.py"]
 import torch
 
-from omni.core.device import capabilities
+from omni.core.device import DEVICE, capabilities
 from omni.train.loop import TrainHooks
 from omni.train.optim.build import build_optimizer
 from omni.train.precision import autocast_factory
 
 
-def hooks_from_config(cfg, device="cpu"):
+def hooks_from_config(cfg, device=DEVICE):
     """TrainHooks for Chapter 05's loop, built from precision.*, optim.* and train.*."""
     device = torch.device(device)
 
@@ -672,6 +672,8 @@ for name in ("adamw", "muon+adamw"):
 import queue
 import threading
 
+from omni.core.device import DEVICE
+
 
 class Prefetcher:
     """Wrap a data source: a background thread prepares the next batches while the model trains."""
@@ -680,7 +682,7 @@ class Prefetcher:
         self.data, self.depth, self.queues = data, depth, {}
         self.meta = getattr(data, "meta", None)
 
-    def get_batch(self, split, batch_size, seq_len, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len, device=DEVICE):
         """Same as data.get_batch, but the batch is usually ready already."""
         key = (split, batch_size, seq_len, str(device))
         if key not in self.queues:
@@ -722,7 +724,7 @@ def loader_step(source, model, opt):
 
 
 torch.manual_seed(0)
-model = GPT(CFG)
+model = GPT(CFG).to(DEVICE)
 opt = torch.optim.AdamW(model.parameters(), lr=1e-3)
 for name, source in [("slow loader", SlowData()), ("prefetched", Prefetcher(SlowData()))]:
     ms = time_steps(loader_step(source, model, opt), 5 if SMOKE else 30) * 1e3
@@ -792,7 +794,7 @@ def build_model(cfg):
     return GPT(GPTConfig.from_config(cfg))
 
 
-def bench_config(cfg, data, device="cpu", warmup=2):
+def bench_config(cfg, data, device=DEVICE, warmup=2):
     """Train a fresh model for train.max_steps steps; return its speed and validation loss."""
     seed_everything(cfg.run.seed)
     cfg.model.vocab_size = data.meta["vocab_size"]
@@ -823,7 +825,7 @@ def bench_config(cfg, data, device="cpu", warmup=2):
 # the rungs it already measured with the same settings.
 
 # %% tags=["export=omni/bench/harness.py"]
-def run_ladder(config_path, overrides=(), data=None, device="cpu", ladder=LADDER, results=None):
+def run_ladder(config_path, overrides=(), data=None, device=DEVICE, ladder=LADDER, results=None):
     """Benchmark each rung on top of the earlier ones; reuse rows already saved in `results`."""
     rows, active = [], list(overrides)
     saved = {}

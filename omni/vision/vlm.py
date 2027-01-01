@@ -8,6 +8,7 @@ import torch
 import torch.nn as nn
 from safetensors.torch import load_file
 
+from omni.core.device import DEVICE
 from omni.core.logging import make_run_dir
 from omni.core.seed import seed_everything
 from omni.data.multimodal.collate import ImageTextBatches, build_example, to_images
@@ -75,6 +76,7 @@ def answer(model, tok, media, prompt, max_new_tokens=16):
     counts = {f"<|{name}|>": c.n_tokens_for(media[name])
               for name, c in model.connectors.items() if name in media}
     device = next(model.parameters()).device
+    media = {name: x.to(device) for name, x in media.items()}  # the inputs go where the model is
     ids = torch.tensor([build_example(tok, prompt, "", counts)[0]], device=device)  # the prompt
     cache = model.lm.new_cache()
     logits, _ = model({"input_ids": ids, **media}, cache=cache)
@@ -181,7 +183,7 @@ def stage_tokenizer(cfg, run_dir, corpus=media_text):
     return tok
 
 
-def train_vlm(cfg, task, resume=None, hooks=None, device="cpu"):
+def train_vlm(cfg, task, resume=None, hooks=None, device=DEVICE):
     """Train a vision-language model on 'caption', 'qa' or 'both'; return (model, tok, summary)."""
     seed_everything(cfg.run.seed)
     run_dir = make_run_dir(cfg)
