@@ -1,0 +1,7 @@
+Full run pending. Owner: maintainers (task T163). Needs one 24 GB GPU, about 12 hours.
+1. Publish ch15/av-tiny first (task T113): the Thinker starts from it.
+2. Prepare the data files of the cards in configs/full.toml (SmolTalk, the open captions set,
+   LibriSpeech); the clips are synthetic. Non-commercial cards may be swapped in only on purpose.
+3. omni train omni-pretrain --config chapters/ch20_omni/configs/full.toml --resume auto
+When done: record every modality's score in expected/outputs.md, save reference_log.jsonl,
+publish ch20/omni-base, and log the run in dev/LOG.md.

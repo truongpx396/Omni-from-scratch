@@ -1,0 +1,47 @@
+# Smoke config for Chapter 19: draw shape scenes from captions with a tiny VAE and a flow head on
+# a small language model, on a laptop CPU in about 9 minutes.
+#   omni train imagegen --config chapters/ch19_imagegen/configs/smoke.toml
+
+[run]
+name = "ch19-smoke"
+seed = 0
+tier = "smoke"
+
+[data]
+path = "synthetic:shapes"
+seq_len = 64
+
+[model]
+arch = "gpt_modern"
+vocab_size = 300
+d_model = 128
+n_layers = 2
+n_heads = 4
+pos = "rope"
+norm = "rmsnorm"  # with LayerNorm and GELU, the flow head learns to ignore the caption
+ffn = "swiglu"
+
+[imagegen]
+head = "flow"
+image_size = 64
+latent_channels = 4
+sampling_steps = 20
+cfg_scale = 3.0
+
+[train]
+stage = "imagegen"
+max_steps = 3000  # the VAE trains first, for a fifth of this
+batch_size = 32
+
+[optim]
+lr = 0.001
+weight_decay = 0.0
+warmup_steps = 20
+schedule = "constant"
+
+[eval]
+every_steps = 3000
+iters = 1
+
+[log]
+every_steps = 250

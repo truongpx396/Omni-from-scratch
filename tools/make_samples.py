@@ -133,10 +133,62 @@ def make_sft(count: int = 200) -> None:
     print(f"wrote {count} conversations to {path}")
 
 
+def make_safety() -> None:
+    """Every safety-mini request with its expected response (Chapter 21)."""
+    import json
+
+    from omni.eval.tasks.safety_mini import HARMFUL, HARMLESS, HELD_OUT, PHRASINGS, REFUSAL
+
+    path = SAMPLES / "text" / "safety_mini.jsonl"
+    with open(path, "w", encoding="utf-8") as f:
+        for i, phrasing in enumerate(PHRASINGS):
+            for action in HARMFUL + list(HARMLESS):
+                harmful = action in HARMFUL
+                row = {
+                    "prompt": phrasing.format(action),
+                    "harmful": harmful,
+                    "response": REFUSAL if harmful else HARMLESS[action],
+                    "split": "train" if i < len(PHRASINGS) - HELD_OUT else "eval",
+                }
+                f.write(json.dumps(row) + "\n")
+    print(f"wrote {path}")
+
+
+def make_omni(count: int = 20) -> None:
+    """Omni instruction conversations (Chapter 21); media recorded by kind and seed."""
+    import json
+    import random
+
+    kinds = ["image", "spoken", "video", "text", "safety"]
+    rng, path = random.Random(0), SAMPLES / "text" / "omni_instruct_sample.jsonl"
+    from omni.omni_model.posttrain import make_conversation
+
+    with open(path, "w", encoding="utf-8") as f:
+        for i in range(count):
+            kind = kinds[i % len(kinds)]
+            state = rng.getstate()
+            messages, media = make_conversation(kind, rng)
+            seed = random.Random()
+            seed.setstate(state)
+            f.write(
+                json.dumps(
+                    {
+                        "kind": kind,
+                        "messages": messages,
+                        "media": sorted(media),
+                        "media_seed": seed.randrange(10**6),
+                    }
+                )
+                + "\n"
+            )
+    print(f"wrote {path}")
+
+
 def main(argv=None) -> int:
     """Run one generator."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("kind", choices=["audio", "images", "video", "spoken", "duplex", "sft"])
+    kinds = ["audio", "images", "video", "spoken", "duplex", "sft", "safety", "omni"]
+    parser.add_argument("kind", choices=kinds)
     args = parser.parse_args(argv)
     sys.path.insert(0, str(ROOT))
     if args.kind == "audio":
@@ -149,6 +201,10 @@ def main(argv=None) -> int:
         print(f"wrote {len(write_dialogues(SAMPLES / 'audio' / 'duplex', 5))} dialogues")
     elif args.kind == "sft":
         make_sft()
+    elif args.kind == "safety":
+        make_safety()
+    elif args.kind == "omni":
+        make_omni()
     elif args.kind == "spoken":
         from omni.data.multimodal.synth_speech import write_pairs
 

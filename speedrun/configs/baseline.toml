@@ -1,0 +1,52 @@
+# Speedrun tier "baseline": one 24 GB GPU, at most 24 hours or US$50 (research R11's budgets).
+#   omni speedrun --tier baseline
+# A ~0.2B dense Thinker with reused encoders (SigLIP2, Whisper) and the reused Mimi codec; a ~40M
+# Talker. Stage budgets in hours: S1 12, S2 1.5, S3 4, S4 2, S5 2.5, S6 0.5.
+
+shared = ["model.arch=gpt_modern", "model.vocab_size=32768", "model.d_model=1024",
+          "model.n_layers=16", "model.n_heads=16", "model.n_kv_heads=4", "model.pos=rope",
+          "model.qk_norm=true", "model.ffn=swiglu", "model.norm=rmsnorm", "run.seed=0",
+          "run.tier=baseline", "precision.dtype=bf16"]
+
+[speedrun]
+tier = "baseline"
+hardware = "rtx4090-24gb"
+gpu_count = 1
+seed = 0
+
+[stages.S0]
+text = "data/fineweb_edu/text.txt"
+text_bytes = 200_000_000
+vocab_size = 32768
+
+[stages.S1]
+config = "chapters/ch06_modern_arch/configs/full.toml"
+overrides = ["train.max_steps=16000", "train.batch_size=32", "data.seq_len=1024"]
+
+[stages.S2]
+config = "chapters/ch20_omni/configs/full.toml"
+overrides = ["train.max_steps=3000", 'train.freeze=["lm"]', "train.init_from=",
+             'data.mixture=[{card="captions-open", weight=0.6}, {card="librispeech", weight=0.4}]']
+
+[stages.S3]
+config = "chapters/ch20_omni/configs/full.toml"
+overrides = ["train.max_steps=8000", "train.init_from="]
+
+[stages.S4]
+config = "chapters/ch21_omni_posttrain/configs/full.toml"
+overrides = ["train.max_steps=4000"]
+
+[stages.S5]
+config = "chapters/ch17_speech_out/configs/full.toml"
+codec = "chapters/ch16_tokenizers_vq_codec/configs/full.toml"
+overrides = ["train.max_steps=12000", "talker.d_model=512", "talker.n_layers=8"]
+codec_overrides = ["train.max_steps=1"]  # the reused Mimi codec needs no training
+
+[stages.S6]
+items = 200
+
+[addons.imagegen]
+config = "chapters/ch19_imagegen/configs/full.toml"
+
+[addons.duplex]
+config = "chapters/ch18_duplex/configs/full.toml"

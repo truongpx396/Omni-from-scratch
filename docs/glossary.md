@@ -37,6 +37,9 @@ instructions or chat. [11]
 
 **Batch.** A group of examples processed together in one step. Bigger batches use more memory. [01]
 
+**Best of n.** Sampling n answers and keeping the best one by a reward; the gap to a single answer
+shows what reinforcement learning could gain. [21]
+
 **bf16 (brain floating point).** A 16-bit number format with the range of normal 32-bit numbers but
 fewer digits. GPUs do its math several times faster. [08]
 
@@ -73,6 +76,9 @@ special tokens marking each role. [11]
 it or use it later. [05]
 
 **Chunk.** A piece of text, such as a word with its leading space, that merges never cross. [02]
+
+**Classifier-free guidance (CFG).** Extrapolating a generator's prediction from "no condition"
+toward "this condition" by a scale factor, to follow the condition more strictly. [19]
 
 **Code point.** The number that identifies a character, such as 233 for é. [02]
 
@@ -143,6 +149,9 @@ a packed row. [07]
 
 **Epoch.** One full pass over the training data. Large models often train for less than one epoch.
 
+**Euler method.** Following a velocity field in small fixed steps: x becomes x plus velocity times
+step size. [19]
+
 **Evaluation.** Measuring the loss on held-out text the model never trains on. [05]
 
 **Evaluation harness.** Code that loads a model, runs a set of tasks on it, and reports the scores
@@ -150,6 +159,9 @@ the same way every time. [22]
 
 **Expert parallelism.** Placing different experts of a mixture-of-experts layer on different
 devices, and routing tokens to them with all-to-all. [10]
+
+**Faithfulness.** In Chapter 19, the share of a generated scene's four cells whose content matches
+the caption. [19]
 
 **Feed-forward block.** The part of a transformer block that widens each vector, applies a smooth
 curve, and narrows it back. [04]
@@ -159,6 +171,9 @@ quantizer without a codebook. [16]
 
 **Floating-point operations (FLOPs).** Single multiplies or adds. Training costs about six per
 parameter per token. [04]
+
+**Flow matching.** Training a network to predict the velocity that carries noise to data along
+straight lines; sampling follows that velocity. [19]
 
 **Frame stacking.** Joining neighboring audio vectors into one wider vector, so a model reads fewer
 sound tokens per second. The time version of pixel shuffle. [14]
@@ -225,6 +240,9 @@ only one new step of attention. [06]
 **Kullback–Leibler divergence (KL).** A measure of how far one probability distribution is from
 another; post-training uses it to keep a model near its reference. [12]
 
+**Latent.** A compressed representation of an input, such as the 8 × 8 × 4 numbers an autoencoder
+makes from an image. [19]
+
 **Latent attention.** Attention that caches one small vector per token and rebuilds keys and values
 from it. DeepSeek calls it multi-head latent attention. [06]
 
@@ -268,8 +286,14 @@ Matching entries estimate the Jaccard similarity. [07]
 **Mixed precision.** Running most math in a 16-bit format and keeping sensitive parts, such as sums
 in the loss, in 32 bits. [08]
 
+**Mixture of transformers (MoT).** Giving each modality its own copy of some layers (such as the
+feed-forward layers) while attention stays shared. [20]
+
 **Mixture-of-experts (MoE).** A layer with many feed-forward experts, where a router sends each
 token to only a few of them. [06]
+
+**Modality balancing.** Choosing how much of each modality the training steps see, for example with
+a sampler that keeps target shares. [20]
 
 **Model FLOPs utilization (MFU).** The share of a device's peak speed spent on the model's own math.
 Good GPU runs reach 30% to 50%. [08]
@@ -349,6 +373,12 @@ the result. [10]
 **Reference model.** A frozen copy of the starting model, used by DPO and GRPO to measure and limit
 how far training moves. [12]
 
+**Refusal.** A reply that declines a request; safety training teaches when to refuse and when not
+to. [21]
+
+**Report card.** The speedrun's `report.json`: scores per modality, latency, time, cost, and exactly
+what ran. [22, 24]
+
 **Residual connection.** Adding a layer's output to its input, so the original signal always has a
 direct path. [04]
 
@@ -394,6 +424,12 @@ image. [02]
 **Speculative decoding.** A draft model guesses several tokens and the main model checks them in one
 pass, keeping its own exact output. [23]
 
+**Speedrun.** One command that trains the whole omni model through stages S0 to S6 and writes a
+report card. [24]
+
+**Staged curriculum.** Training in stages, freezing some parts while others learn, such as aligning
+new connectors before joint training. [20]
+
 **Straight-through estimator.** Passing the gradient across a step that has none, such as rounding
 or picking the nearest entry, as if it were the identity. [16]
 
@@ -413,8 +449,14 @@ speaking half of a Thinker–Talker model. [17]
 **Tensor parallelism.** Splitting each layer's matrices across devices: column parallel, then row
 parallel, with one all-reduce. [10]
 
+**Text regression guard.** A check that fails a training run whose text score drops by more than a
+tolerance. [21]
+
 **Thinker.** The language model that reads the input and writes the answer, in a Thinker–Talker
 model. [17]
+
+**Tier.** A speedrun budget: smoke (a laptop), baseline (one 24 GB GPU for a day) or pro (8 H100
+GPUs for 8 hours). [24]
 
 **Time to first audio.** How long after a question the first sound of the answer plays; the latency
 a listener feels. [17]

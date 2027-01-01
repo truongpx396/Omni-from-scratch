@@ -1,0 +1,44 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch21"
+slug = "omni_posttrain"
+title = "Omni post-training and safety"
+part = "V"
+order = 21
+objectives = [
+  "Render spoken and visual conversations, with media placeholders sized to each connector",
+  "Fine-tune the omni model on a mixture of image, speech, video, text and safety conversations",
+  "Guard text skills with a regression check that fails a run beyond a tolerance",
+  "Train and score refusals of harmful requests, without refusing harmless look-alikes",
+  "Use a verifiable reward on images to measure what reinforcement learning could gain",
+]
+prerequisites = ["ch11", "ch12", "ch20"]
+reading_minutes = 75
+exports = [
+  "omni/eval/tasks/safety_mini.py",
+  "omni/omni_model/posttrain.py",
+  "omni/train/stages/omni_sft.py",
+]
+boundary_in = ["ch20/omni-base"]
+boundary_out = ["ch21/omni-sft"]
+references = [
+  "docs/resources.md#8-omni-any-to-any-models-study-these-architectures",
+  "docs/resources.md#6-fine-tuning-and-post-training-sft-dpo-rl",
+  "docs/resources.md#11-evaluation",
+]
+reused_components = []
+status = "drafted"
+last_verified = "2026-12-26"
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "optional"
+
+[compute]
+notebook = "gpu"  # the Colab or Kaggle runtime the notebook needs: "cpu" or "gpu"
+full = { hardware = "rtx4090-24gb", hours = 6.0, memory_gb = 22.0, cost_usd = 2.4 }
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 6.0

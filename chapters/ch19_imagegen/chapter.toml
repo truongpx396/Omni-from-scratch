@@ -1,0 +1,47 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch19"
+slug = "imagegen"
+title = "Generating images inside the model"
+part = "IV"
+order = 19
+objectives = [
+  "Score whether a generated scene matches its caption, and know the floor to beat",
+  "Train a tiny VAE that turns images into a few continuous latents",
+  "Write flow matching, its Euler sampler and classifier-free guidance",
+  "Generate image codes autoregressively with a language model",
+  "Compare the two designs per unit of training compute",
+]
+prerequisites = ["ch06", "ch13", "ch16"]
+reading_minutes = 90
+exports = [
+  "omni/imagegen/ar_head.py",
+  "omni/imagegen/faithfulness.py",
+  "omni/imagegen/flow_head.py",
+  "omni/imagegen/sampler.py",
+  "omni/imagegen/vae.py",
+  "omni/train/stages/imagegen.py",
+]
+boundary_in = ["ch16/vq-image", "ch06/modern-base"]
+boundary_out = ["ch19/imagegen"]
+references = [
+  "docs/resources.md#9-unified-understanding-and-generation-image-and-video-output",
+  "docs/resources.md#7-modality-components",
+  "docs/resources.md#8-omni-any-to-any-models-study-these-architectures",
+]
+reused_components = []
+status = "drafted"
+last_verified = "2026-12-26"
+
+[tracks]
+laptop = "optional"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "optional"
+
+[compute]
+notebook = "gpu"  # the Colab or Kaggle runtime the notebook needs: "cpu" or "gpu"
+full = { hardware = "rtx4090-24gb", hours = 6.0, memory_gb = 18.0, cost_usd = 2.4 }
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 9.0

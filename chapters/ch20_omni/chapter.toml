@@ -1,0 +1,46 @@
+# Chapter metadata. Schema: specs/001-omni-learning-curriculum/data-model.md §1
+id = "ch20"
+slug = "omni"
+title = "Unified omni architecture and training curriculum"
+part = "V"
+order = 20
+objectives = [
+  "Weigh the four design choices of an omni model against a compute budget",
+  "Assemble one Thinker that reads text, images, speech and video",
+  "Give each modality its own feed-forward weights with a mixture of transformers",
+  "Plan a staged curriculum, freezing parts so new connectors cannot harm the language model",
+  "Balance modalities with a sampler and train jointly, scoring every modality",
+]
+prerequisites = ["ch11", "ch13", "ch14", "ch15", "ch17"]
+reading_minutes = 90
+exports = [
+  "omni/omni_model/assemble.py",
+  "omni/omni_model/balance.py",
+  "omni/omni_model/stages.py",
+  "omni/omni_model/thinker.py",
+  "omni/train/stages/omni_pretrain.py",
+]
+boundary_in = ["ch15/av-tiny", "ch17/thinker-talker"]
+boundary_out = ["ch20/omni-base"]
+references = [
+  "docs/resources.md#8-omni-any-to-any-models-study-these-architectures",
+  "docs/resources.md#9-unified-understanding-and-generation-image-and-video-output",
+  "docs/resources.md#10-multimodal-datasets",
+]
+reused_components = ["vision_encoder", "audio_encoder"]
+status = "drafted"
+last_verified = "2026-12-26"
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "optional"
+
+[compute]
+notebook = "gpu"  # the Colab or Kaggle runtime the notebook needs: "cpu" or "gpu"
+full = { hardware = "rtx4090-24gb", hours = 12.0, memory_gb = 22.0, cost_usd = 4.8 }
+
+[compute.smoke]
+hardware = "laptop-cpu"
+minutes = 9.0

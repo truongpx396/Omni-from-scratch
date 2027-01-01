@@ -13,6 +13,41 @@ Use this format:
 - **Decision:** what you will do next, and why.
 ```
 
+## 2026-12-31: safety refusals that hold on new phrasings (Chapter 21)
+
+- **Question:** why did Chapter 21's smoke test fail on Windows (safety 57%, then 50%)?
+- **Change:** measured four seeds on a laptop, then trained on seven phrasings instead of three;
+  the two held-out evaluation phrasings did not change.
+- **Result:** with three phrasings, safety scored 63%, 73%, 77% and 87% on a laptop, and 50% on
+  Windows: on new phrasings the model refused all or nothing, so it had learned the sentence
+  pattern, not the action. More safety data (30% of the mixture) did not help (63% at worst).
+  With seven phrasings: 87%, 93%, 93% and 100%; the notebook goes from 50% to 93%, and the smoke
+  speedrun's safety from 0.70 to 1.00. The other scores did not change beyond noise.
+- **Decision:** keep seven phrasings; the smoke test requires 65% (the untuned model scores 50%).
+
+## 2026-12-26: chapters 19–21 and the smoke speedrun on a laptop CPU
+
+- **Question:** do image generation, the omni Thinker, omni post-training and the one-command
+  speedrun work end to end on a laptop?
+- **Change:** first runs of chapters 19, 20, 21 and 24 (PyTorch 2.16.0, Apple Silicon laptop).
+- **Result:**
+  - ch19: the flow head reaches 100% faithfulness in 3,000 steps (a blank image scores 52%); the
+    code model reaches 85% with a properly trained VQ tokenizer. Two traps: adding the text loss
+    (weight 0.2) dropped faithfulness to about 40%, so its default weight is 0; and with LayerNorm
+    and GELU instead of RMSNorm and SwiGLU, the samples ignore the caption (39% against 98%).
+  - ch20: 3,000 steps from scratch in 149 s; text 100%, images 77%, word error rate 0.41, clips
+    74%. The mixture-of-transformers option equals the shared model at the start.
+  - ch21: images 0% → 100%, clips 0% → 100%, spoken 0% → 30%, refusals 50% → 73%; text 100% →
+    97%, within the 5-point guard.
+  - Smoke speedrun, S0–S6: 4.1 minutes (target 30). Text 85%, safety 70%, VQA 55%, word error rate
+    0.38, speech out 90%, audio-video QA 100%. Two bugs found on the way: S2 rebuilt S1's model
+    without QK-norm, RMSNorm and SwiGLU, so `shared` now sets them (and a test compares S1–S4);
+    and S4's chat tuning made the Thinker forget S3's bare `transcribe:` prompt (word error rate
+    1.18), so S4 now trains transcripts in the chat format and S6 asks for them the same way.
+  - `omni plan` for the baseline tier: 19.9 h, US$7.95, within its limits.
+- **Decision:** ready, except the GPU reference runs (T158, T163, T167, T175–T177) and the Spanish
+  run (T180).
+
 ## 2026-12-26: chapter 10 and appendices E and G on a laptop CPU
 
 - **Question:** can every parallelism strategy be taught and checked without GPUs?

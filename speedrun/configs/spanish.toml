@@ -1,0 +1,17 @@
+# The second-language add-on, Spanish, on the baseline tier: FineWeb-2 Spanish for text (card
+# fineweb2-es) next to English, and Multilingual LibriSpeech Spanish for speech (card mls-es).
+#   omni speedrun --config speedrun/configs/spanish.toml --run-id spanish-baseline
+
+extends = "baseline.toml"
+
+[stages.S0]
+text = "data/fineweb2_es/text.txt"
+text_bytes = 200_000_000
+
+[stages.S1]
+overrides = ["train.max_steps=16000", "train.batch_size=32", "data.seq_len=1024",
+             "data.path=data/fineweb2_es/text.txt"]
+
+[stages.S2]
+overrides = ["train.max_steps=3000", 'train.freeze=["lm"]', "train.init_from=",
+             'data.mixture=[{card="captions-open", weight=0.5}, {card="mls-es", weight=0.5}]']

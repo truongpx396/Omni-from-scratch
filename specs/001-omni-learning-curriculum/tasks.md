@@ -696,77 +696,84 @@ chapter depends on.
 
 ### Chapter 19: Generating images inside the model
 
-- [ ] T155 [P] [US5] Write `chapters/ch19_imagegen/tests/test_reference.py`:
+- [X] T155 [P] [US5] Write `chapters/ch19_imagegen/tests/test_reference.py`:
   - tiny VAE encode/decode shapes (64×64 → 8×8×4);
   - the flow-matching loss on a 2-D toy distribution decreases, and the Euler sampler recovers the toy modes;
   - classifier-free guidance formula;
   - AR image-token generation produces valid VQ indices;
   - the combined LM + flow loss weighting.
-- [ ] T156 [P] [US5] Write `chapters/ch19_imagegen/tests/test_overfit.py` and `tests/test_smoke.py`
-- [ ] T157 [US5] Write `chapters/ch19_imagegen/main.py`:
+- [X] T156 [P] [US5] Write `chapters/ch19_imagegen/tests/test_overfit.py` and `tests/test_smoke.py`
+- [X] T157 [US5] Write `chapters/ch19_imagegen/main.py`:
   - two ways to generate images in an LM; (a) autoregressive over VQ tokens from ch16 (export `omni/imagegen/ar_head.py`);
   - (b) tiny VAE (`omni/imagegen/vae.py`) + flow-matching head on the shared backbone (`omni/imagegen/flow_head.py`) + sampler with CFG (`omni/imagegen/sampler.py`);
   - the stage `imagegen` (`omni/train/stages/imagegen.py`); a measured quality-per-FLOP comparison.
 - [ ] T158 [US5] Write `chapters/ch19_imagegen/chapter.toml` (`boundary_in = ["ch16/vq-image", "ch06/modern-base"]`), configs, exercises (warmup: visualize the flow trajectory; core: vary sampling steps; stretch: image editing via conditioning) + solutions. Run the full config; publish artifact `ch19/imagegen`
+  - *Done, except the GPU run:* `chapters/ch19_imagegen/expected/PENDING` (full config on Chapter 06's model; publish `ch19/imagegen`).
 
 ### Chapter 20: Unified omni architecture and training curriculum
 
-- [ ] T159 [P] [US5] Write `chapters/ch20_omni/tests/test_reference.py`:
+- [X] T159 [P] [US5] Write `chapters/ch20_omni/tests/test_reference.py`:
   - the assembled Thinker accepts a mixed batch (text + image + audio + video) and returns logits with the right shapes;
   - modality placeholders expand to the right token counts;
   - the mixture-of-transformers option with shared weights equals the dense model;
   - stage freezing leaves frozen parameters bit-identical after an optimizer step;
   - the modality-balancing sampler hits target ratios within ±2%.
-- [ ] T160 [P] [US5] Write `chapters/ch20_omni/tests/test_overfit.py` (omni model memorizes 1 example per modality) and `tests/test_smoke.py`
-- [ ] T161 [US5] Write `chapters/ch20_omni/main.py`:
+- [X] T160 [P] [US5] Write `chapters/ch20_omni/tests/test_overfit.py` (omni model memorizes 1 example per modality) and `tests/test_smoke.py`
+- [X] T161 [US5] Write `chapters/ch20_omni/main.py`:
   - the design space: adapter vs. native early fusion; separate Talker vs. multi-stream vs. interleaved speech tokens; discrete vs. diffusion image output; shared vs. modality-specific weights (MoT);
   - the decision guide by compute budget;
   - the Thinker assembly (export `omni/omni_model/thinker.py`, `omni/omni_model/assemble.py`);
   - the staged curriculum S1–S5 with freeze/unfreeze (`omni/omni_model/stages.py`); cross-modal data balancing (`omni/omni_model/balance.py`); the stage `omni_pretrain` (`omni/train/stages/omni_pretrain.py`).
-- [ ] T162 [US5] Write `chapters/ch20_omni/quiz.md`: a 10-question comprehension quiz on the omni design trade-offs (SC-009) with an answer key in `chapters/ch20_omni/solutions/quiz_answers.md`
+- [X] T162 [US5] Write `chapters/ch20_omni/quiz.md`: a 10-question comprehension quiz on the omni design trade-offs (SC-009) with an answer key in `chapters/ch20_omni/solutions/quiz_answers.md`
 - [ ] T163 [US5] Write `chapters/ch20_omni/chapter.toml` (`boundary_in = ["ch15/av-tiny", "ch17/thinker-talker"]`), configs, exercises (warmup: count tokens per modality in a batch; core: change the mixture weights and measure regression; stretch: the MoT variant) + solutions. Run the full config; publish artifact `ch20/omni-base`
+  - *Done, except the GPU run:* `chapters/ch20_omni/expected/PENDING` (full config from `ch15/av-tiny`; publish `ch20/omni-base`).
 
 ### Chapter 21: Omni post-training and safety (also completes US6 acceptance scenario 3)
 
-- [ ] T164 [P] [US5] Write `chapters/ch21_omni_posttrain/tests/test_reference.py`:
+- [X] T164 [P] [US5] Write `chapters/ch21_omni_posttrain/tests/test_reference.py`:
   - the multimodal chat template renders image/audio/video segments and spoken turns;
   - the mixed-modality collator; loss masking across modalities;
   - the text-regression guard flags a drop beyond tolerance;
   - the safety-refusal mini eval scorer.
-- [ ] T165 [P] [US5] Write `chapters/ch21_omni_posttrain/tests/test_overfit.py` and `tests/test_smoke.py`. Add `data/cards/omni-instruct-mix.md` and `data/cards/safety-mini.md` with samples
-- [ ] T166 [US5] Write `chapters/ch21_omni_posttrain/main.py`:
+- [X] T165 [P] [US5] Write `chapters/ch21_omni_posttrain/tests/test_overfit.py` and `tests/test_smoke.py`. Add `data/cards/omni-instruct-mix.md` and `data/cards/safety-mini.md` with samples
+- [X] T166 [US5] Write `chapters/ch21_omni_posttrain/main.py`:
   - multimodal and spoken instruction data; omni SFT; omni DPO/GRPO with verifiable multimodal rewards (export `omni/omni_model/posttrain.py`, `omni/train/stages/omni_sft.py`);
   - keeping text skills (regression guard); basic safety behavior and refusal evals (`omni/eval/tasks/safety_mini.py`); the responsible-use callout.
 - [ ] T167 [US5] Write `chapters/ch21_omni_posttrain/chapter.toml` (`boundary_in = ["ch20/omni-base"]`), configs, exercises (warmup: render a spoken multimodal conversation; core: tune the mixture to avoid text regression; stretch: multimodal GRPO reward design) + solutions. Run the full config; publish artifact `ch21/omni-sft`; record eval deltas (omni up, text regression within tolerance) in `expected/outputs.md`
+  - *Done, except the GPU run:* `chapters/ch21_omni_posttrain/expected/PENDING` (full config from `ch20/omni-base`; publish `ch21/omni-sft`). Smoke deltas are in `expected/outputs.md`.
 
 ### Chapter 24 + speedrun: the omni speedrun
 
-- [ ] T168 [P] [US5] Write `tests/speedrun/test_speedrun_smoke.py` (`@pytest.mark.slow`): `omni speedrun --tier smoke` completes S0–S6 on CPU in < 30 min and produces a schema-valid `runs/<id>/report.json` with all five score groups and `first_audio_ms`
-- [ ] T169 [P] [US5] Write `tests/speedrun/test_speedrun_config.py`:
+- [X] T168 [P] [US5] Write `tests/speedrun/test_speedrun_smoke.py` (`@pytest.mark.slow`): `omni speedrun --tier smoke` completes S0–S6 on CPU in < 30 min and produces a schema-valid `runs/<id>/report.json` with all five score groups and `first_audio_ms`
+- [X] T169 [P] [US5] Write `tests/speedrun/test_speedrun_config.py`:
   - every `speedrun/configs/*.toml` loads;
   - `all_from_scratch.toml` contains no `reused:*` values;
   - baseline/pro estimates via `omni/core/estimate.py` fit the tier limits;
   - every stage can resume from `artifact:speedrun/<tier>/S<k>`;
   - `omni submit` rejects a report missing `config_sha`/`git_commit` or over the tier limits.
-- [ ] T170 [US5] Write `speedrun/configs/smoke.toml`, `baseline.toml` (~0.2B dense Thinker, ~40M Talker, the stage budgets from research R11), and `pro.toml` (~0.8B MoE / ~0.2B active, ~120M Talker, FSDP+EP, optional fp8), plus `all_from_scratch.toml` (`extends` baseline; `scratch:ch13/vit-tiny`, `scratch:ch14/audio-enc`, `scratch:ch16/rvq-codec`), `duplex.toml`, and `imagegen.toml`
-- [ ] T171 [US5] Write `chapters/ch24_capstone/main.py`:
+- [X] T170 [US5] Write `speedrun/configs/smoke.toml`, `baseline.toml` (~0.2B dense Thinker, ~40M Talker, the stage budgets from research R11), and `pro.toml` (~0.8B MoE / ~0.2B active, ~120M Talker, FSDP+EP, optional fp8), plus `all_from_scratch.toml` (`extends` baseline; `scratch:ch13/vit-tiny`, `scratch:ch14/audio-enc`, `scratch:ch16/rvq-codec`), `duplex.toml`, and `imagegen.toml`
+- [X] T171 [US5] Write `chapters/ch24_capstone/main.py`:
   - the whole pipeline on one page (diagram);
   - stage orchestration S0 tokenizer → S1 text pretrain → S2 alignment → S3 joint omni pretrain → S4 omni SFT → S5 Talker → S6 eval + report, with resume and per-stage time/cost tracking (export `omni/speedrun/stages.py`, `omni/speedrun/orchestrate.py`). Each stage gets `distributed_hooks(config, hooks_from_config(config))`, so the pro tier runs FSDP+EP with no stage code changes;
   - the tiers and how they differ only by config; the all-from-scratch mode; the add-ons; reading the report card; submitting to the leaderboard.
-- [ ] T172 [US5] Implement `omni/cli/speedrun.py` (`--tier {smoke,baseline,pro} --from-scratch --addons duplex,imagegen,second_language`) and `omni/cli/submit.py`, which validates the report via `omni/core/report.py` and writes `leaderboard/entries/<run_id>.json`
-- [ ] T173 [US5] Implement `tools/build_leaderboard.py` (generates `LEADERBOARD.md` grouped by tier, sorted by omni score, then time). Add a CI step in `.github/workflows/ci.yml` that validates every `leaderboard/entries/*.json` against the schema
-- [ ] T174 [US5] Write `chapters/ch24_capstone/chapter.toml`, exercises (warmup: read a report card; core: an ablation such as removing S2 and measuring the effect; stretch: design your own tier) + solutions
+- [X] T172 [US5] Implement `omni/cli/speedrun.py` (`--tier {smoke,baseline,pro} --from-scratch --addons duplex,imagegen,second_language`) and `omni/cli/submit.py`, which validates the report via `omni/core/report.py` and writes `leaderboard/entries/<run_id>.json`
+- [X] T173 [US5] Implement `tools/build_leaderboard.py` (generates `LEADERBOARD.md` grouped by tier, sorted by omni score, then time). Add a CI step in `.github/workflows/ci.yml` that validates every `leaderboard/entries/*.json` against the schema
+- [X] T174 [US5] Write `chapters/ch24_capstone/chapter.toml`, exercises (warmup: read a report card; core: an ablation such as removing S2 and measuring the effect; stretch: design your own tier) + solutions
 - [ ] T175 [US5] Execute and log the **baseline** reference run on one 24 GB GPU: confirm ≤ 24 h or ≤ US$50 and first-audio < 1 s (SC-004, SC-005). Publish artifacts `speedrun/baseline/S0`…`S5`; save the report to `leaderboard/entries/` and `chapters/ch24_capstone/expected/`; update the research R11 budgets with measured numbers in `dev/LOG.md`
+  - *Pending:* needs one 24 GB GPU (`chapters/ch24_capstone/expected/PENDING`). `omni plan` estimates 19.9 h and US$7.95.
 - [ ] T176 [US5] Execute and log the **pro** reference run on 8×H100: confirm ≤ 8 h or ≤ US$300 and scores above baseline on every modality. Publish artifacts `speedrun/pro/S0`…`S5`; save the report
+  - *Pending:* needs 8×H100 (`chapters/ch24_capstone/expected/PENDING`).
 - [ ] T177 [US5] Execute and log an **all_from_scratch** baseline run. Record its time/cost/quality difference vs. the default in `chapters/ch24_capstone/expected/outputs.md` (FR-042)
+  - *Pending:* needs one 24 GB GPU (`chapters/ch24_capstone/expected/PENDING`).
 
 ### Add-ons: imagegen, duplex, second language (FR-043)
 
-- [ ] T178 [P] [US5] Verify the `imagegen.toml` and `duplex.toml` add-on stages run after S5 in smoke mode (extend `tests/speedrun/test_speedrun_config.py`) and document them in `chapters/ch24_capstone/main.py`
-- [ ] T179 [US5] Create the "add your own language" recipe `chapters/ch24_capstone/bonus/01_add_your_own_language/` (README + `main.py`):
+- [X] T178 [P] [US5] Verify the `imagegen.toml` and `duplex.toml` add-on stages run after S5 in smoke mode (extend `tests/speedrun/test_speedrun_config.py`) and document them in `chapters/ch24_capstone/main.py`
+- [X] T179 [US5] Create the "add your own language" recipe `chapters/ch24_capstone/bonus/01_add_your_own_language/` (README + `main.py`):
   - tokenizer extension (add merges for the new language without breaking English ids);
   - text + speech data sourcing; adapting the Talker; per-language eval.
 - [ ] T180 [US5] Add the Spanish worked example: dataset cards `data/cards/fineweb2-es.md`, `data/cards/mls-es.md` (CC BY 4.0), `data/cards/commonvoice-es.md` (CC0) with samples; `speedrun/configs/spanish_smoke.toml` and `spanish.toml`; run it and save a Spanish report card in `chapters/ch24_capstone/bonus/01_add_your_own_language/expected/`
+  - *Done, except the run:* cards, samples and both configs are in place; the Spanish report card waits for a GPU run of `spanish.toml` (`bonus/01_add_your_own_language/expected/PENDING`).
 
 **Checkpoint**: US5 is complete. The capstone is reproducible with one command (release R6).
 

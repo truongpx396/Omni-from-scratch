@@ -1,0 +1,54 @@
+# Speedrun tier "smoke": the whole pipeline on a laptop CPU in under 30 minutes.
+#   omni speedrun --tier smoke
+# Each stage names a chapter config and the settings it changes; `shared` applies to S1 to S4,
+# so every stage builds the same Thinker.
+
+shared = ["model.arch=gpt_modern", "model.vocab_size=1024", "model.d_model=128", "model.n_layers=2",
+          "model.n_heads=4", "model.n_kv_heads=2", "model.pos=rope", "model.qk_norm=true",
+          "model.ffn=swiglu", "model.norm=rmsnorm", "run.seed=0", "run.tier=smoke"]
+
+[speedrun]
+tier = "smoke"
+hardware = "laptop-cpu"
+gpu_count = 0
+seed = 0
+
+[stages.S0]  # one tokenizer for every stage
+text = "data/samples/text/fineweb_edu_sample.txt"
+text_bytes = 1_000_000
+vocab_size = 1024
+
+[stages.S1]  # text pretraining (Chapter 06)
+config = "chapters/ch06_modern_arch/configs/smoke.toml"
+overrides = ["train.max_steps=800", "data.max_bytes=2000000"]
+
+[stages.S2]  # align the connectors, language model frozen (Chapters 13, 14, 20)
+config = "chapters/ch20_omni/configs/smoke.toml"
+overrides = ["train.max_steps=600", 'train.freeze=["lm"]',
+             'data.mixture=[{card="shapes-synthetic", weight=0.5}, {card="tone-speech-synthetic", weight=0.5}]']
+
+[stages.S3]  # joint omni pretraining (Chapter 20)
+config = "chapters/ch20_omni/configs/smoke.toml"
+overrides = ["train.max_steps=1500"]
+
+[stages.S4]  # omni instruction tuning and safety (Chapter 21)
+config = "chapters/ch21_omni_posttrain/configs/smoke.toml"
+overrides = ["train.max_steps=600",  # transcripts too, so S3's speech recognition is not forgotten
+             'data.mixture=[{card="shapes-synthetic", weight=0.2}, {card="spoken-instruct-en", weight=0.15}, {card="tone-speech-synthetic", weight=0.15}, {card="av-shapes-synthetic", weight=0.2}, {card="ifeval-mini-dialogues", weight=0.15}, {card="safety-mini", weight=0.15}]']
+
+[stages.S5]  # codec (Chapter 16), then the Talker (Chapter 17)
+config = "chapters/ch17_speech_out/configs/smoke.toml"
+codec = "chapters/ch16_tokenizers_vq_codec/configs/smoke.toml"
+overrides = ["train.max_steps=600"]
+codec_overrides = ["train.max_steps=400"]
+
+[stages.S6]  # evaluation and the report card (Chapters 17, 21, 22)
+items = 20
+
+[addons.imagegen]  # Chapter 19
+config = "chapters/ch19_imagegen/configs/smoke.toml"
+overrides = ["train.max_steps=1500"]
+
+[addons.duplex]  # Chapter 18
+config = "chapters/ch18_duplex/configs/smoke.toml"
+overrides = ["train.max_steps=300"]

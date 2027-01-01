@@ -1,0 +1,5 @@
+# Smoke config for Chapter 24: the smoke tier of the speedrun, which lives in speedrun/configs/.
+# This page's summary.py runs it scaled down; the full smoke tier takes under 30 minutes:
+#   omni speedrun --tier smoke
+speedrun = "speedrun/configs/smoke.toml"
+scale = 0.2

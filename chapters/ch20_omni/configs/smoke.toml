@@ -1,0 +1,64 @@
+# Smoke config for Chapter 20: a small Thinker trained jointly on chat text, shape scenes, spoken
+# commands and audio-video clips, all from scratch, on a laptop CPU in about 9 minutes.
+#   omni train omni-pretrain --config chapters/ch20_omni/configs/smoke.toml
+
+[run]
+name = "ch20-smoke"
+seed = 0
+tier = "smoke"
+
+[data]
+seq_len = 128
+mixture = [  # dataset cards (data/cards/) with sampling weights
+  { card = "ifeval-mini-dialogues", weight = 0.2 },
+  { card = "shapes-synthetic", weight = 0.3 },
+  { card = "tone-speech-synthetic", weight = 0.2 },
+  { card = "av-shapes-synthetic", weight = 0.3 },
+]
+
+[model]
+arch = "gpt_modern"
+vocab_size = 512
+d_model = 128
+n_layers = 2
+n_heads = 4
+n_kv_heads = 2
+pos = "rope"
+
+[vision]
+encoder = "scratch"
+image_size = 32
+patch_size = 8
+width = 48
+layers = 1
+heads = 2
+token_compress = "pixel_shuffle_2x2"
+freeze_encoder = false
+
+[audio]
+encoder = "scratch"
+width = 64
+layers = 1
+heads = 2
+window_seconds = 4.0
+freeze_encoder = false
+
+[video]
+fps = 2.0
+max_frames = 8
+
+[train]
+stage = "omni-pretrain"
+max_steps = 3000
+batch_size = 16
+
+[optim]
+lr = 0.003
+warmup_steps = 50
+
+[eval]
+every_steps = 3000
+iters = 4
+
+[log]
+every_steps = 250

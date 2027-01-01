@@ -7,6 +7,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Chapter 19 (generating images inside the model):** two ways to draw from a language model:
+  autoregressive codes from Chapter 16's VQ tokenizer, and a tiny VAE with a flow-matching head on
+  the shared backbone, sampled with Euler steps and classifier-free guidance. A colour-and-position
+  faithfulness score (a blank image scores 52%), a quality-per-FLOP comparison and the `imagegen`
+  stage.
+- **Chapter 20 (unified omni architecture):** the design space and a decision guide by budget; one
+  Thinker that reads text, images, audio and video (multimodal RoPE when positions are given); a
+  mixture-of-transformers option that equals the shared model at the start; the S1–S5 curriculum
+  with freezing; a modality-balancing sampler; the `omni_pretrain` stage; a 10-question quiz.
+- **Chapter 21 (omni post-training and safety):** a multimodal chat template with spoken turns,
+  a mixed-modality collator with loss masking, omni SFT, verifiable rewards for GRPO, a
+  text-regression guard and the `safety-mini` refusal eval; the `omni_sft` stage.
+- **Chapter 24 (capstone, the omni speedrun):** stages S0–S6 from tokenizer to report card with
+  resume and per-stage time and cost; tiers (`smoke`, `baseline`, `pro`) that differ only in their
+  config; the all-from-scratch mode; the `imagegen` and `duplex` add-ons; a bonus recipe for adding
+  a language, with a Spanish worked example.
+- `omni speedrun` and `omni submit`; `tools/build_leaderboard.py` writes `LEADERBOARD.md`, and CI
+  checks every leaderboard entry. A weekly workflow runs the slow smoke speedrun.
+- Data cards: `tone-speech-synthetic`, `safety-mini`, `omni-instruct-mix`, `fineweb2-es`,
+  `mls-es`, `commonvoice-es`; samples for safety, omni instructions and Spanish text.
+
 - **Chapter 10 (multi-GPU and distributed training):** the four collectives; data parallelism
   with gradient hooks; FSDP2 with checkpoint-gathering hooks, so Chapter 05's unchanged loop saves
   sharded models; tensor (column/row parallel with Megatron-style autograd functions), pipeline

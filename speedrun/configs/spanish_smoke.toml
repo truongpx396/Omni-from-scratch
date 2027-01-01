@@ -1,0 +1,13 @@
+# The second-language add-on, Spanish, on the smoke tier (Chapter 24, bonus 01): the shared
+# tokenizer learns Spanish too. The 120-sentence sample is too small to pretrain on, so this run
+# checks the plumbing; the baseline config adds real Spanish text and speech.
+#   omni speedrun --config speedrun/configs/spanish_smoke.toml --run-id spanish-smoke
+
+extends = "smoke.toml"
+
+[speedrun]
+tier = "smoke"
+
+[stages.S0]
+text = "data/samples/text/spanish_sample.txt"  # plus every modality's English words (S0 adds them)
+text_bytes = 1_000_000

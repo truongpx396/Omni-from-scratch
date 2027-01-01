@@ -1,0 +1,40 @@
+# Full config for Chapter 19: the flow head on Chapter 06's full model (its tokenizer and weights),
+# a wider head and longer training. Reference hardware: one 24 GB GPU, about 6 hours.
+#   omni train imagegen --config chapters/ch19_imagegen/configs/full.toml --resume auto
+
+[run]
+name = "ch19-full"
+seed = 0
+
+[data]
+path = "synthetic:shapes"
+seq_len = 64
+
+[model]
+arch = "gpt_modern"  # the shape comes from the starting model
+
+[imagegen]
+head = "flow"
+image_size = 64
+latent_channels = 4
+sampling_steps = 50
+cfg_scale = 3.0
+
+[train]
+stage = "imagegen"
+init_from = "artifact:ch06/modern-base"
+max_steps = 30000
+batch_size = 64
+save_every = 1000  # a stopped run loses at most 1,000 steps: continue with --resume auto
+
+[optim]
+lr = 0.0003
+weight_decay = 0.0
+warmup_steps = 500
+
+[eval]
+every_steps = 2000
+iters = 4
+
+[log]
+every_steps = 100

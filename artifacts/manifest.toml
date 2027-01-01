@@ -137,3 +137,168 @@ status = "pending"
 publish_task = "T128"
 urls = []
 files = []
+
+[[artifact]]
+id = "ch19/imagegen"
+kind = "checkpoint"
+produced_by = "ch19"
+description = "Caption-to-image flow head and tiny VAE on Chapter 06's full model"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T158"
+urls = []
+files = []
+
+[[artifact]]
+id = "ch20/omni-base"
+kind = "checkpoint"
+produced_by = "ch20"
+description = "The baseline omni Thinker after joint pretraining (stage S3)"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T163"
+urls = []
+files = []
+
+[[artifact]]
+id = "ch21/omni-sft"
+kind = "checkpoint"
+produced_by = "ch21"
+description = "The omni Thinker after instruction tuning and safety (stage S4)"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T167"
+urls = []
+files = []
+
+[[artifact]]
+id = "speedrun/baseline/S0"
+kind = "checkpoint"
+produced_by = "ch24"
+description = "Stage S0 of the baseline speedrun reference run, to start later stages from"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T175"
+urls = []
+files = []
+
+[[artifact]]
+id = "speedrun/baseline/S1"
+kind = "checkpoint"
+produced_by = "ch24"
+description = "Stage S1 of the baseline speedrun reference run, to start later stages from"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T175"
+urls = []
+files = []
+
+[[artifact]]
+id = "speedrun/baseline/S2"
+kind = "checkpoint"
+produced_by = "ch24"
+description = "Stage S2 of the baseline speedrun reference run, to start later stages from"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T175"
+urls = []
+files = []
+
+[[artifact]]
+id = "speedrun/baseline/S3"
+kind = "checkpoint"
+produced_by = "ch24"
+description = "Stage S3 of the baseline speedrun reference run, to start later stages from"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T175"
+urls = []
+files = []
+
+[[artifact]]
+id = "speedrun/baseline/S4"
+kind = "checkpoint"
+produced_by = "ch24"
+description = "Stage S4 of the baseline speedrun reference run, to start later stages from"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T175"
+urls = []
+files = []
+
+[[artifact]]
+id = "speedrun/baseline/S5"
+kind = "checkpoint"
+produced_by = "ch24"
+description = "Stage S5 of the baseline speedrun reference run, to start later stages from"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T175"
+urls = []
+files = []
+
+[[artifact]]
+id = "speedrun/pro/S0"
+kind = "checkpoint"
+produced_by = "ch24"
+description = "Stage S0 of the pro speedrun reference run, to start later stages from"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T176"
+urls = []
+files = []
+
+[[artifact]]
+id = "speedrun/pro/S1"
+kind = "checkpoint"
+produced_by = "ch24"
+description = "Stage S1 of the pro speedrun reference run, to start later stages from"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T176"
+urls = []
+files = []
+
+[[artifact]]
+id = "speedrun/pro/S2"
+kind = "checkpoint"
+produced_by = "ch24"
+description = "Stage S2 of the pro speedrun reference run, to start later stages from"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T176"
+urls = []
+files = []
+
+[[artifact]]
+id = "speedrun/pro/S3"
+kind = "checkpoint"
+produced_by = "ch24"
+description = "Stage S3 of the pro speedrun reference run, to start later stages from"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T176"
+urls = []
+files = []
+
+[[artifact]]
+id = "speedrun/pro/S4"
+kind = "checkpoint"
+produced_by = "ch24"
+description = "Stage S4 of the pro speedrun reference run, to start later stages from"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T176"
+urls = []
+files = []
+
+[[artifact]]
+id = "speedrun/pro/S5"
+kind = "checkpoint"
+produced_by = "ch24"
+description = "Stage S5 of the pro speedrun reference run, to start later stages from"
+license = "Apache-2.0"
+status = "pending"
+publish_task = "T176"
+urls = []
+files = []
