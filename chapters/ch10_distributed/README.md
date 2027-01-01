@@ -84,6 +84,7 @@ import queue
 import shutil
 import sys
 import tempfile
+import time
 
 import torch
 import torch.distributed as dist
@@ -133,13 +134,18 @@ def simulate(fn, world_size=2, *args, timeout=300):
     with main_script_hidden():  # a script such as this chapter's main.py has no main guard
         for p in procs:
             p.start()
+    out, deadline = {}, time.monotonic() + timeout
     try:
-        out = dict(results.get(timeout=timeout) for _ in procs)
-    except queue.Empty:
-        codes = [p.exitcode for p in procs]
-        for p in procs:
-            p.kill()
-        raise RuntimeError(f"a process failed or hung: exit codes {codes}") from None
+        while len(out) < world_size:
+            try:
+                rank, value = results.get(timeout=1.0)
+                out[rank] = value
+            except queue.Empty:  # stop at once if a rank crashed, instead of waiting out timeout
+                if any(p.exitcode not in (None, 0) for p in procs) or time.monotonic() > deadline:
+                    codes = [p.exitcode for p in procs]
+                    for p in procs:
+                        p.kill()
+                    raise RuntimeError(f"a process failed or hung: exit codes {codes}") from None
     finally:
         for p in procs:
             p.join(timeout=60)
@@ -613,7 +619,7 @@ print("pipeline equals one process (loss and gradients):", all(simulate(pp_match
 
 Attention over a very long sequence needs memory for every pair of positions. **Context
 parallelism (CP)** gives each rank a chunk of the sequence. Queries stay put; the keys and values
-travel around a **ring**: at each step every rank passes the chunk it holds to its neighbor. After
+travel around a *ring*: at each step every rank passes the chunk it holds to its neighbor. After
 world steps, every query chunk has met every key chunk.
 
 Each rank combines the partial attention results with the **online softmax** trick from
@@ -1008,5 +1014,8 @@ Open `exercises/exercises.py`. Try each one before you look at `solutions/soluti
 
 ## Feedback
 
-How clear was this chapter? The 4-question form (1 minute) arrives with the public repository.
-It asks about clarity, the exercises, your time, and how often you re-read.
+How clear was this chapter? [Answer 4 questions][feedback] (1 minute): clarity, the exercises,
+your time, and how often you re-read. Name the chapter in the form; your answers shape the
+next release.
+
+[feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

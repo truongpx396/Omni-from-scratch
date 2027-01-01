@@ -1,5 +1,7 @@
 # Omni-from-Scratch — Open-Source Resource Map
 
+> Links last checked: 2026-12-31 (152 ok, 0 broken)
+
 Curated December 2026. 🆕 = released or updated in 2025–2026. ⭐ = start here.
 Items marked 🆕 came partly from web search: check the repo, license, and whether training code is actually released before you depend on one.
 
@@ -192,7 +194,7 @@ Items marked 🆕 came partly from web search: check the repo, license, and whet
 | Modality | Datasets |
 |---|---|
 | Image-text pairs | LAION-5B / Re-LAION, DataComp, COYO-700M, PixelProse |
-| Interleaved docs | [OBELICS](https://huggingface.co/datasets/HuggingFaceM4/OBELICS), [MINT-1T](https://huggingface.co/datasets/mlfoundations/MINT-1T) (1T tokens, 3B images, includes PDFs/arXiv), PIN-14M/200M, "2.5 Years in Class" (video-derived textbook) |
+| Interleaved docs | [OBELICS](https://huggingface.co/datasets/HuggingFaceM4/OBELICS), [MINT-1T](https://huggingface.co/collections/mlfoundations/mint-1t) (1T tokens, 3B images, includes PDFs/arXiv), PIN-14M/200M, "2.5 Years in Class" (video-derived textbook) |
 | VLM instruction | ⭐ [FineVision](https://huggingface.co/datasets/HuggingFaceM4/FineVision) ([2510.17269](https://arxiv.org/abs/2510.17269)), The Cauldron, LLaVA-OneVision-Data, PixMo, Cambrian-10M |
 | Speech (ASR/TTS) | ⭐ Emilia (100k+ h multilingual), LibriHeavy / Libri-Light, GigaSpeech, Common Voice, YODAS, VoxPopuli, WenetSpeech |
 | Audio events / captions | AudioSet, WavCaps, AudioCaps, Clotho |

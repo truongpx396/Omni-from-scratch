@@ -101,7 +101,7 @@ print(table.shape)
 # %% [markdown]
 # ## 2. A derivative by hand
 #
-# Take a tiny formula: **f = a · b + c**, with a = 2, b = −3 and c = 10. So f = 2 · (−3) + 10 = 4.
+# Take a tiny formula: *f = a · b + c*, with a = 2, b = −3 and c = 10. So f = 2 · (−3) + 10 = 4.
 #
 # A **derivative** answers: "if I nudge this input a little, how much does f move?"
 #
@@ -404,7 +404,7 @@ class MLP(Module):
 #
 # 1. **Forward:** run the inputs through the network.
 # 2. **Loss:** measure how wrong the outputs are. We use squared error.
-# 3. **Zero the gradients**, then run the **backward** pass.
+# 3. **Backward:** zero the gradients, then run the **backward pass**.
 # 4. **Update:** move each weight a small step against its gradient.
 #
 # The step size is the **learning rate**. Our data is four points with targets 1, −1, −1, 1.
@@ -672,5 +672,8 @@ main(["--config", "configs/smoke.toml"])
 #
 # ## Feedback
 #
-# How clear was this chapter? The 4-question form (1 minute) arrives with the public repository.
-# It asks about clarity, the exercises, your time, and how often you re-read.
+# How clear was this chapter? [Answer 4 questions][feedback] (1 minute): clarity, the exercises,
+# your time, and how often you re-read. Name the chapter in the form; your answers shape the
+# next release.
+#
+# [feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

@@ -29,7 +29,7 @@ references = [
 ]
 reused_components = ["vision_encoder", "audio_encoder"]
 status = "drafted"
-last_verified = "2026-12-26"
+last_verified = "2026-12-31"
 
 [tracks]
 laptop = "required"

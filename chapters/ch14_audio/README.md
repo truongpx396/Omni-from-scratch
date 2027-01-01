@@ -424,7 +424,7 @@ downsample 8: (1, 25, 64), 12.5 frames per second
 The encoder gives one vector per frame, but the transcript is much shorter, and nobody marked
 which frames belong to which letter. **CTC** solves this. A linear layer predicts, for every
 frame, a character or a special **blank**. Reading the output is easy: take the best class per
-frame, merge repeats, and drop blanks. Training sums the probability of **every** frame-by-frame
+frame, merge repeats, and drop blanks. Training sums the probability of *every* frame-by-frame
 spelling that reads as the right transcript, and pushes it up. PyTorch's `F.ctc_loss` does this
 sum efficiently.
 
@@ -1053,5 +1053,8 @@ Open `exercises/exercises.py`. Try each one before you look at `solutions/soluti
 
 ## Feedback
 
-How clear was this chapter? The 4-question form (1 minute) arrives with the public repository.
-It asks about clarity, the exercises, your time, and how often you re-read.
+How clear was this chapter? [Answer 4 questions][feedback] (1 minute): clarity, the exercises,
+your time, and how often you re-read. Name the chapter in the form; your answers shape the
+next release.
+
+[feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

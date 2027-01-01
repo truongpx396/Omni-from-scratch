@@ -221,7 +221,7 @@ the cost of reinforcement learning, so we make it fast in two ways:
 
 - **A group per prompt.** All answers to one prompt start from the same tokens, so we sample them
   as one batch, with no padding at all.
-- **The key-value cache** from Chapter 06: each step feeds one new token per answer instead of
+- The key-value cache from Chapter 06: each step feeds one new token per answer instead of
   the whole text again.
 
 Once an answer writes the stop token (`<|im_end|>`), it keeps receiving padding, which the loss
@@ -354,7 +354,7 @@ WARM = f"runs/{sft_cfg.run.name}/checkpoints/last"  # DPO and GRPO start here
 
 ### Preference pairs
 
-A preference pair is a prompt with a **chosen** answer and a **rejected** one. Chat models learn
+A preference pair is a prompt with a **chosen answer** and a **rejected answer**. Chat models learn
 from pairs that people ranked; we let the checker rank. For each problem we sample four answers
 from the model itself; if at least one is right and one is wrong, the first of each makes a pair.
 Pairs from the model's own answers are called **on-policy**: they show it the mistakes it
@@ -440,7 +440,7 @@ print("rejected:", tok.decode(pairs[0]["rejected"]))
 ### The DPO loss
 
 Let $\log \pi(y)$ be the sum of the log-probabilities the model gives answer $y$'s tokens, and
-$\log \pi_{ref}(y)$ the same for a frozen copy, the **reference** model. DPO's loss for one pair
+$\log \pi_{ref}(y)$ the same for a frozen copy, the **reference model**. DPO's loss for one pair
 is
 
 $$-\log \sigma\Big(\beta \big[(\log \pi(y_c) - \log \pi_{ref}(y_c)) - (\log \pi(y_r) -
@@ -585,7 +585,7 @@ for nll_weight in (0.0, 1.0):
           f"accuracy {greedy:.0%}, sampled {sampled:.0%}")
 ```
 
-Plain DPO only cares about the **gap** between chosen and rejected. Here a right and a wrong
+Plain DPO only cares about the *gap* between chosen and rejected. Here a right and a wrong
 answer share almost every token: "7 + 5 = 12" against "7 + 5 = 13". So the cheapest way to widen
 the gap is to push both down, and the model gets worse. This is a known failure on math and code.
 Adding the fine-tuning loss on the chosen answer keeps it up; Meta's iterative reasoning
@@ -641,7 +641,7 @@ def kl_estimate(logp, ref_logp):
 ### The loss
 
 For each answer token, the loss multiplies the probability ratio between the current model and
-the one that sampled the answer by the advantage. As in PPO, the ratio is **clipped** to
+the one that sampled the answer by the advantage. As in PPO, the ratio is *clipped* to
 $[1 - \epsilon, 1 + \epsilon]$, so one update cannot move the model too far. We sample and update
 once per step, so the ratio is 1, but its gradient is the policy gradient. A penalty of
 $\beta \times$ KL keeps the model near the reference. We average over each answer's tokens, then
@@ -760,7 +760,7 @@ def train_grpo(cfg, resume=None, hooks=None, device=DEVICE):
     return model, tok, data, summary
 ```
 
-Train with GRPO from the warmed-up model, then measure. GRPO raises the reward of **sampled**
+Train with GRPO from the warmed-up model, then measure. GRPO raises the reward of *sampled*
 answers, so sampled accuracy is the number to watch. Greedy accuracy usually rises too, but more
 noisily: across five seeds we saw changes from −2 to +19 points, against +5 to +15 for sampled.
 
@@ -947,5 +947,8 @@ Open `exercises/exercises.py`. Try each one before you look at `solutions/soluti
 
 ## Feedback
 
-How clear was this chapter? The 4-question form (1 minute) arrives with the public repository.
-It asks about clarity, the exercises, your time, and how often you re-read.
+How clear was this chapter? [Answer 4 questions][feedback] (1 minute): clarity, the exercises,
+your time, and how often you re-read. Name the chapter in the form; your answers shape the
+next release.
+
+[feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

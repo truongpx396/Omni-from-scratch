@@ -327,7 +327,7 @@ print(f"S2 trains {trainable_share(model):.0%} of the weights; language model un
 ## 6. Balancing the modalities
 
 Each modality has its own data and its own batcher from Chapters 11 and 13 to 15. A step uses one
-batch from one modality, and a **sampler** decides which, so that over many steps each modality
+batch from one modality, and a *sampler* decides which, so that over many steps each modality
 gets its target share. Ours is deterministic: it always picks the modality furthest behind its
 target, so the shares are hit almost exactly, not just on average. The shares are a real knob:
 too little text and the model forgets how to write; too little of a new modality and it never
@@ -400,7 +400,7 @@ print({name: f"{picks.count(name) / 10:.1f}%" for name in sampler.share})
 ## 7. Joint training (stage S3)
 
 `train_omni` builds a batcher for each entry of `data.mixture`, with its weight, and trains the
-Thinker with Chapter 05's loop. Each entry names a **dataset card** (`data/cards/`), so every
+Thinker with Chapter 05's loop. Each entry names a dataset card (`data/cards/`), so every
 source has its license on record; `CARDS` says each card's modality and where its data comes from.
 The smoke run's cards are the synthetic sets of Chapters 11 and 13 to 15; the full run's are real
 datasets. `omni_scores` then asks each modality its own held-out questions.
@@ -632,5 +632,8 @@ Then take the 10-question quiz in `quiz.md` on the design trade-offs; the answer
 
 ## Feedback
 
-How clear was this chapter? The 4-question form (1 minute) arrives with the public repository.
-It asks about clarity, the exercises, your time, and how often you re-read.
+How clear was this chapter? [Answer 4 questions][feedback] (1 minute): clarity, the exercises,
+your time, and how often you re-read. Name the chapter in the form; your answers shape the
+next release.
+
+[feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

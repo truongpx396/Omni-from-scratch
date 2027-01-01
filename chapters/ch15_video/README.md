@@ -32,7 +32,7 @@ flowchart LR
 
 A video is a series of images plus a sound track. Chapters 13 and 14 built connectors for both.
 This chapter adds the two things video needs on top: a **token budget**, because video is long,
-and **time**, so the model knows which sound happened during which picture.
+and *time*, so the model knows which sound happened during which picture.
 
 ## At a glance
 
@@ -81,7 +81,7 @@ for qa in clips[0]["qa"]:
 
 ## 1. Decoding and sampling frames
 
-A video file stores frames compressed, usually 24 to 60 per second. **Decoding** turns them back
+A video file stores frames compressed, usually 24 to 60 per second. *Decoding* turns them back
 into images. Real files need a video library; we use PyAV (Python bindings to FFmpeg) when it is
 installed. Our synthetic clips are stored as plain arrays (`.npz`), so the chapter runs without
 it. This becomes `omni/video/decode.py`.
@@ -109,7 +109,7 @@ def read_video(path):
 ```
 
 A model cannot read every frame: 30 frames a second times 49 tokens each is 1,470 tokens a
-second. So we **sample**: a few frames per second (`video.fps`), and never more than a maximum
+second. So we *sample*: a few frames per second (`video.fps`), and never more than a maximum
 (`video.max_frames`). For a long video, the samples spread out evenly over the whole clip. Each
 sample keeps its **timestamp**, which section 3 needs. This becomes `omni/video/sampling.py`.
 
@@ -190,7 +190,7 @@ not to a slot after the picture.
 
 **Multimodal rotary positions (M-RoPE)**, from Qwen's 2024 vision models, give each token three
 numbers: time, row and column. The rotation pairs of each head are split into three groups; each
-group rotates by one of the three numbers. Qwen2.5-Omni made the time number **real time**: one step per 40
+group rotates by one of the three numbers. Qwen2.5-Omni made the time number *real time*: one step per 40
 milliseconds, for frames and sounds alike. So a beep and the frame on screen at that moment get
 the same time number, wherever they sit in the sequence.
 
@@ -774,5 +774,8 @@ Open `exercises/exercises.py`. Try each one before you look at `solutions/soluti
 
 ## Feedback
 
-How clear was this chapter? The 4-question form (1 minute) arrives with the public repository.
-It asks about clarity, the exercises, your time, and how often you re-read.
+How clear was this chapter? [Answer 4 questions][feedback] (1 minute): clarity, the exercises,
+your time, and how often you re-read. Name the chapter in the form; your answers shape the
+next release.
+
+[feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

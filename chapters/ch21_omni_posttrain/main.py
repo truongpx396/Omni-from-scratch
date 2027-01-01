@@ -435,7 +435,7 @@ for name in before:
 #
 # Every new skill competes with the old ones for the same weights. The usual casualty is text:
 # writing, following instructions, reasoning. So omni post-training checks a text score before and
-# after, and **guards** it: a drop larger than a tolerance fails the run, the way a failing test
+# after, and *guards* it: a drop larger than a tolerance fails the run, the way a failing test
 # fails a build. The fixes are the ones from Chapter 20: more text in the mixture, a lower learning
 # rate, or fewer steps.
 
@@ -642,5 +642,8 @@ if find_checkpoint(BASE):
 #
 # ## Feedback
 #
-# How clear was this chapter? The 4-question form (1 minute) arrives with the public repository.
-# It asks about clarity, the exercises, your time, and how often you re-read.
+# How clear was this chapter? [Answer 4 questions][feedback] (1 minute): clarity, the exercises,
+# your time, and how often you re-read. Name the chapter in the form; your answers shape the
+# next release.
+#
+# [feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

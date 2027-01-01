@@ -2,7 +2,7 @@
 id = "finevision-sub"
 modality = ["image"]
 source_url = "https://huggingface.co/datasets/HuggingFaceM4/FineVision"
-license = "TO-VERIFY (each subset has its own license; prompts CC-BY-4.0)"
+license = "LicenseRef-per-subset"  # each subset keeps its source license; prompts CC-BY-4.0
 noncommercial = true
 gated = false
 alternative = "captions-open"
@@ -18,8 +18,8 @@ FineVision (Hugging Face, 2025) gathers about 200 public vision-language dataset
 captions, charts, documents, science questions and more. It is the best-documented open mixture for
 instruction tuning small vision-language models.
 
-- **License:** each subset keeps the license of its source; Hugging Face licenses its own prompts
-  under CC-BY-4.0. Some subsets are non-commercial, so this card is marked non-commercial until a
-  maintainer lists the permissive subsets (task T186). Until then it is never a default; the default
-  is `captions-open`.
+- **License:** each of its 185 subsets keeps the license of its source (checked 2026-12-31), and
+  Hugging Face licenses its own prompts under CC-BY-4.0. Some subsets are research-only, such as
+  IAM Handwriting. So the card as a whole is non-commercial and never a default; the default is
+  `captions-open`. To use FineVision, pick subsets and check each one's license in its card.
 - **Bundled sample:** none.

@@ -65,8 +65,8 @@ torch.set_printoptions(precision=4, sci_mode=False)
 
 Read these two sentences:
 
-- "I sat on the river **bank**."
-- "I put money in the **bank**."
+- "I sat on the river *bank*."
+- "I put money in the *bank*."
 
 The word "bank" is the same. Its meaning is not. You only know the meaning by looking at the
 other words. A model has the same problem. Each word starts as a fixed list of numbers. We
@@ -407,7 +407,7 @@ with `uv run pytest chapters/ch03_attention/tests`.
 ## 8. The efficient version, measured
 
 Our code builds the full grid of scores, one number per pair of words. PyTorch also has a
-**fused** kernel, `F.scaled_dot_product_attention`. It does the same math in fewer passes
+**fused kernel**, `F.scaled_dot_product_attention`. It does the same math in fewer passes
 over memory. On a GPU it can use **FlashAttention**, which never stores the full grid at once.
 
 Set `fused=True` and compare speed. We copy the weights so both layers compute the same thing.
@@ -446,7 +446,7 @@ naive: 2.8 ms   fused: 1.3 ms   speed-up: 2.1x
 On a laptop CPU the fused version is usually 1.5–4× faster. On a GPU the gap is much larger,
 and memory use drops too. Chapter 08 measures this in detail.
 
-Why does memory matter? The score grid grows with the **square** of the sentence length. Let
+Why does memory matter? The score grid grows with the *square* of the sentence length. Let
 us compute its size for one layer with 16 heads. We store each number in 2 bytes.
 
 ```python
@@ -567,5 +567,8 @@ Open `exercises/exercises.py`. Try each one before you look at `solutions/soluti
 
 ## Feedback
 
-How clear was this chapter? The 4-question form (1 minute) arrives with the public
-repository. It asks about clarity, the exercises, your time, and how often you re-read.
+How clear was this chapter? [Answer 4 questions][feedback] (1 minute): clarity, the exercises,
+your time, and how often you re-read. Name the chapter in the form; your answers shape the
+next release.
+
+[feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

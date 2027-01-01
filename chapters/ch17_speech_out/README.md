@@ -236,7 +236,7 @@ The Talker is a small decoder-only transformer, built from Chapter 06's blocks. 
 - then the codec frames, laid out with the delay pattern. Each step's input is the sum of K code
   embeddings, one table per codebook, and K output heads predict the next step's K codes.
 
-Three extra code values per codebook: **padding**, **start** and **end**. Codebook 0 writes end
+Three extra code values per codebook: *padding*, *start* and *end*. Codebook 0 writes end
 after the last frame; that is how the Talker decides when to stop. This becomes
 `omni/audio/talker.py`.
 
@@ -464,7 +464,7 @@ loss 5.71 -> 0.004 in 19 s
 
 Generation follows the delay pattern. At each step the Talker writes K codes; frame t is complete
 K − 1 steps after its first code, and can be decoded and played at once. When codebook 0 writes
-**end**, the other codebooks still need K − 1 steps to finish the last frame. The model never
+*end*, the other codebooks still need K − 1 steps to finish the last frame. The model never
 chooses padding or start codes: positions that the pattern fixes as padding are set directly, and
 only codebook 0 may write end. This becomes
 `omni/audio/streaming.py`.
@@ -509,7 +509,7 @@ def talker_steps(model, ids, max_frames=200, temperature=0.0, generator=None):
             return
 ```
 
-Two ways to use the steps. **Streaming** yields each frame the moment it is complete. **Offline**
+Two ways to use the steps. **Streaming** yields each frame the moment it is complete. *Offline*
 collects every step first and undoes the delay pattern at the end. Both see the same steps, so
 they give the same frames; the tests check it.
 
@@ -748,5 +748,8 @@ Open `exercises/exercises.py`. Try each one before you look at `solutions/soluti
 
 ## Feedback
 
-How clear was this chapter? The 4-question form (1 minute) arrives with the public repository.
-It asks about clarity, the exercises, your time, and how often you re-read.
+How clear was this chapter? [Answer 4 questions][feedback] (1 minute): clarity, the exercises,
+your time, and how often you re-read. Name the chapter in the form; your answers shape the
+next release.
+
+[feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

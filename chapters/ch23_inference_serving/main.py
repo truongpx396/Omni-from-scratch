@@ -121,7 +121,7 @@ print(f"base: {BASE}\nchat: {CHAT}\nspeaker: {SPEAKER if find_checkpoint(SPEAKER
 # ## 2. Batched decoding with a padding mask
 #
 # Serving several requests at once reads the weights once for all of them. But prompts differ in
-# length. We pad them on the **left**, so every prompt ends at the same position and the next tokens
+# length. We pad them on the left (**left padding**), so every prompt ends at the same position and the next tokens
 # line up. Two details make it exact:
 #
 # - Padding must be invisible. A mask lets each token attend only to real tokens, never to padding.
@@ -264,7 +264,7 @@ for size in (1, 4, 16):
 #
 # A spoken answer has two streams. The Thinker writes text tokens; Chapter 17's Talker turns the
 # answer into codec frames, and the codec decoder into audio. The server should send each piece as
-# soon as it exists, as **events**:
+# soon as it exists, as *events*:
 #
 # - `text.delta`: new text, token by token;
 # - `audio.delta`: a chunk of audio samples;
@@ -352,7 +352,7 @@ if find_checkpoint(SPEAKER):
 # %% [markdown]
 # ## 5. Speculative decoding
 #
-# A small **draft** model guesses the next k tokens, one by one, cheaply. The big **target** model
+# A small **draft model** guesses the next k tokens, one by one, cheaply. The big **target model**
 # then checks all k guesses in a single forward pass. It keeps the guesses up to the first one it
 # disagrees with, and adds its own token there. With greedy decoding the output is exactly what the
 # target alone would write, because every kept token is the target's own choice. The speed-up
@@ -570,7 +570,7 @@ for mode in ("none", "int8", "int4"):
 #
 # Two things need care. First, **barge-in**: the user may talk over the answer. So the answer is
 # made in a worker thread while the connection keeps listening. An `interrupt` message, or speech
-# heard by Chapter 18's voice detector, sets a flag that stops the answer within one audio chunk. Second, **pacing**: audio goes out at playback speed, so that an interrupt still finds
+# heard by Chapter 18's voice detector, sets a flag that stops the answer within one audio chunk. Second, *pacing*: audio goes out at playback speed, so that an interrupt still finds
 # audio to stop. Helpers first. They start `omni/infer/server.py`.
 
 # %% tags=["export=omni/infer/server.py"]
@@ -979,5 +979,8 @@ main(["--ckpt", str(CHAT), "--n", "12" if SMOKE else "60"])
 #
 # ## Feedback
 #
-# How clear was this chapter? The 4-question form (1 minute) arrives with the public repository.
-# It asks about clarity, the exercises, your time, and how often you re-read.
+# How clear was this chapter? [Answer 4 questions][feedback] (1 minute): clarity, the exercises,
+# your time, and how often you re-read. Name the chapter in the form; your answers shape the
+# next release.
+#
+# [feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

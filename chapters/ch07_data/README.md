@@ -385,7 +385,7 @@ class Decontaminator:
 
 ## 7. The whole cleaning pipeline
 
-Now chain the steps, and count what each one removed. The **report** is as important as the
+Now chain the steps, and count what each one removed. The *report* is as important as the
 clean data: it is how you notice a rule that throws away too much. First, each step as a function
 that returns the documents it keeps and what it counted. This becomes `clean.py`.
 
@@ -429,7 +429,7 @@ def near_step(docs, threshold):
 ```
 
 Decontamination is the last step. Then a practical problem: on a billion tokens, each step takes
-hours, and a long job may stop halfway. So each step can save its result in a **work folder**. A
+hours, and a long job may stop halfway. So each step can save its result in a *work folder*. A
 rerun loads the finished steps instead of redoing them. A fingerprint of the documents and the
 settings makes sure it never reuses results that belong to something else.
 
@@ -797,5 +797,8 @@ Open `exercises/exercises.py`. Try each one before you look at `solutions/soluti
 
 ## Feedback
 
-How clear was this chapter? The 4-question form (1 minute) arrives with the public repository.
-It asks about clarity, the exercises, your time, and how often you re-read.
+How clear was this chapter? [Answer 4 questions][feedback] (1 minute): clarity, the exercises,
+your time, and how often you re-read. Name the chapter in the form; your answers shape the
+next release.
+
+[feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

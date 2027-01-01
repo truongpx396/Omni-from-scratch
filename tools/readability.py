@@ -113,6 +113,8 @@ def prose_lines(markdown_lines: list[str]) -> list[str]:
             continue
         if in_fence or in_math or stripped.startswith("|") or stripped.startswith("#"):
             continue
+        if re.match(r"\[[^\]]+\]:\s*\S+$", stripped):
+            continue  # a reference-link target: [name]: https://...
         line = re.sub(r"<!--.*?-->", "", line)
         line = re.sub(r"`[^`]*`", "X", line)
         line = re.sub(r"\$[^$]+\$", "X", line)

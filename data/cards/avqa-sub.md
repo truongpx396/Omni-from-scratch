@@ -2,7 +2,7 @@
 id = "avqa-sub"
 modality = ["video", "audio"]
 source_url = "https://mn.cs.tsinghua.edu.cn/avqa/"
-license = "TO-VERIFY"
+license = "LicenseRef-ACM-personal-classroom"  # no profit or commercial use
 noncommercial = true
 gated = false
 alternative = "av-shapes-synthetic"
@@ -18,7 +18,8 @@ AVQA (Yang and others, 2022) asks questions about real-life videos that need bot
 the sound, such as "what is making the sound?". It has 57,015 videos and 57,335 question-answer
 pairs. The curriculum plans to use a subset for Chapter 15's full run.
 
-- **License:** not yet verified (task T186). The videos come from VGGSound and YouTube. Until a
-  maintainer confirms the terms, this card is marked non-commercial and never a default; the default
-  is `av-shapes-synthetic`.
+- **License:** the project page (checked 2026-12-31) grants copies "for personal or classroom use"
+  only, not "for profit or commercial advantage" (an ACM-style notice), and names no other terms.
+  The videos are YouTube clips found through VGG-Sound, so each stays under its uploader's terms.
+  The card is therefore non-commercial and never a default; the default is `av-shapes-synthetic`.
 - **Bundled sample:** none.

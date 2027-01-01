@@ -192,10 +192,10 @@ print(f"speech from 0.50 to {0.5 + len(clip) / rate:.2f} s; detected:",
 #
 # A half-duplex assistant is a small **state machine**:
 #
-# - **listening** until the detector says the user stopped;
-# - **thinking** while the model prepares an answer;
-# - **speaking** while the answer plays;
-# - **interrupted** if the user starts talking during the answer: stop playback at once, then
+# - *listening* until the detector says the user stopped;
+# - *thinking* while the model prepares an answer;
+# - *speaking* while the answer plays;
+# - *interrupted* if the user starts talking during the answer: stop playback at once, then
 #   listen again.
 #
 # How fast is "at once"? The detector needs `min_speech` loud frames (3 × 20 ms) to notice the
@@ -242,7 +242,7 @@ class TurnTaker:
             self.go(LISTENING, t)
 
 # %% [markdown]
-# A **simulation** runs the machine on a recording, frame by frame. Time comes from the frame count,
+# A *simulation* runs the machine on a recording, frame by frame. Time comes from the frame count,
 # not from the computer's clock, so the result is exact and repeatable: the same idea as Chapter
 # 17's replaceable clock.
 
@@ -311,8 +311,8 @@ print(f"playback stopped {1000 * (result['cut_at'] - speech_starts):.0f} ms afte
 # it stops. It also cannot talk and listen at the same time. **Moshi** removes the machine. At every
 # step of 80 ms, one model reads:
 #
-# - the **user's** newest codec frame (what it hears now);
-# - its **own** previous codec frame (what it just said, or silence);
+# - the *user's* newest codec frame (what it hears now);
+# - its *own* previous codec frame (what it just said, or silence);
 # - its own previous **inner-monologue** text token (the word it is saying, written as text).
 #
 # It writes its own next frame and text token. Silence is just another frame. So deciding when to
@@ -323,7 +323,7 @@ print(f"playback stopped {1000 * (result['cut_at'] - speech_starts):.0f} ms afte
 # ## 4. Dialogues with overlaps
 #
 # Full-duplex data needs both sides on separate tracks, with real overlaps. We generate them. The
-# user says a command; after a short pause, the model answers with its **opposite** ("up" → "down")
+# user says a command; after a short pause, the model answers with its *opposite* ("up" → "down")
 # in the built-in voice, and its text stream holds that word in the frame where it starts. In 40%
 # of answers the user cuts in, and the model's track goes silent from that frame; then it answers
 # the new word. All speech starts on frame boundaries. This becomes
@@ -518,7 +518,7 @@ class DuplexBatches:
         return len(self.codec.rvq.layers[0].codebook)
 
 # %% [markdown]
-# Training, and **running** the model live: step by step, it hears the user's frame and feeds its own
+# Training, and *running* the model live: step by step, it hears the user's frame and feeds its own
 # choices back in, exactly as it would in a real call.
 
 # %% tags=["export=omni/audio/duplex.py"]
@@ -751,5 +751,8 @@ main(["--config", "configs/smoke.toml", "run.out_dir=../../runs", "run.name=ch18
 #
 # ## Feedback
 #
-# How clear was this chapter? The 4-question form (1 minute) arrives with the public repository.
-# It asks about clarity, the exercises, your time, and how often you re-read.
+# How clear was this chapter? [Answer 4 questions][feedback] (1 minute): clarity, the exercises,
+# your time, and how often you re-read. Name the chapter in the form; your answers shape the
+# next release.
+#
+# [feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

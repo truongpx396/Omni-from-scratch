@@ -289,6 +289,14 @@ main(["--steps", "10" if SMOKE else "100"])
 # | The model repeats the question | The prompt was in the loss | Use the prompt-completion format, or `assistant_only_loss` |
 # | Out of memory on a 7B model | Full precision, no checkpointing | bf16, gradient checkpointing, smaller batch with accumulation, or QLoRA |
 # | Licence problems later | The model's license forbids your use | Read the license file first; keep a dataset card for your data |
+#
+# ## Scale-up path
+#
+# - **One 24 GB GPU:** `configs/full.toml` fine-tunes Qwen2.5-Omni-7B's Thinker with LoRA rank 16
+#   in bf16, in about 2 hours.
+# - **Less memory:** QLoRA keeps the frozen base in 4 bits, a quarter of its size in bf16.
+# - **Several GPUs:** the same script runs under `accelerate launch` with one copy per GPU; for
+#   models that do not fit on one GPU, use fully sharded data parallel (FSDP) from Chapter 10.
 
 # %% [markdown]
 # ## Recap
@@ -317,5 +325,8 @@ main(["--steps", "10" if SMOKE else "100"])
 #
 # ## Feedback
 #
-# How clear was this appendix? The 4-question form (1 minute) arrives with the public repository.
-# It asks about clarity, the exercises, your time, and how often you re-read.
+# How clear was this appendix? [Answer 4 questions][feedback] (1 minute): clarity, the exercises,
+# your time, and how often you re-read. Name the appendix in the form; your answers shape the
+# next release.
+#
+# [feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

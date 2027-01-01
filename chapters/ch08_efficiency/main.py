@@ -258,7 +258,7 @@ print(f"practical peak: {peak / 1e12:.2f} TFLOPs per second   MFU: {share:.0%}")
 #
 # Chapter 03's attention builds the full grid of scores, of size tokens × tokens, for every head.
 # It writes that grid to memory and reads it back several times. PyTorch's
-# `scaled_dot_product_attention` does the same math in one **fused** kernel. On a GPU it uses
+# `scaled_dot_product_attention` does the same math in one fused kernel. On a GPU it uses
 # FlashAttention, which never stores the grid at all. Our model switches with `fused_attention`.
 
 # %%
@@ -354,7 +354,7 @@ print(f"bf16 is fast here: {fast_bf16(DEVICE)}")
 # ## 6. torch.compile
 #
 # Normally PyTorch runs one operation at a time, and each one reads and writes memory. The
-# `torch.compile` function traces the model once, then **fuses** chains of small operations into
+# `torch.compile` function traces the model once, then *fuses* chains of small operations into
 # bigger kernels. The first step is slow, because compiling takes time. Later steps are faster. Call
 # `model.compile()` so the parameter names stay the same and checkpoints still load.
 
@@ -433,7 +433,7 @@ print(f"4 x 4 accumulated = 1 x 16: {torch.allclose(plain, grads(modern, micro),
 # ## 8. A fused optimizer
 #
 # AdamW updates every parameter with a few small operations. By default PyTorch groups them per
-# operation over all tensors. The **fused** version does the whole update in one kernel. Set
+# operation over all tensors. The fused version does the whole update in one kernel. Set
 # `optim.fused = true`. The numbers are the same; only the speed changes.
 
 # %%
@@ -465,7 +465,7 @@ for name, kwargs in [("one by one", {"foreach": False}), ("grouped", {"foreach":
 #
 # Making a matrix orthogonal means setting all its **singular values** to 1. A singular value
 # measures how much the matrix stretches one direction. Exact methods are slow. Muon uses five
-# rounds of a cheap polynomial, the **Newton–Schulz** iteration. It does not reach exactly 1; it
+# rounds of a cheap polynomial, the **Newton–Schulz iteration**. It does not reach exactly 1; it
 # lands every value between about 0.7 and 1.1, which works as well.
 
 # %% tags=["export=omni/train/optim/muon.py"]
@@ -745,7 +745,7 @@ for name, source in [("slow loader", SlowData()), ("prefetched", Prefetcher(Slow
 # %% [markdown]
 # ## 12. The benchmark ladder
 #
-# Now put it together. The **ladder** switches the speed-ups on one after another, each on top of
+# Now put it together. The *ladder* switches the speed-ups on one after another, each on top of
 # the ones before. For every rung it trains a fresh model for the same number of steps and reports
 # speed and validation loss. A rung is skipped, with the reason, where the device cannot benefit.
 # This is the rest of `omni/bench/harness.py`.
@@ -874,7 +874,7 @@ overrides = [f"train.max_steps={steps}", "run.out_dir=../../runs"]
 print(format_table(run_ladder("configs/smoke.toml", overrides, data=data)))
 
 # %% [markdown]
-# **Expected output** on a laptop CPU (timings depend on your machine)
+# **Expected output** (on a laptop CPU; timings depend on your machine)
 #
 # ```text
 # | Rung | Tokens/s | Speed-up | Val loss | Peak memory |
@@ -992,5 +992,8 @@ main(["--config", "configs/smoke.toml", "run.out_dir=../../runs"])
 #
 # ## Feedback
 #
-# How clear was this chapter? The 4-question form (1 minute) arrives with the public repository.
-# It asks about clarity, the exercises, your time, and how often you re-read.
+# How clear was this chapter? [Answer 4 questions][feedback] (1 minute): clarity, the exercises,
+# your time, and how often you re-read. Name the chapter in the form; your answers shape the
+# next release.
+#
+# [feedback]: https://github.com/truongpx396/Omni-from-scratch/discussions/new?category=chapter-feedback

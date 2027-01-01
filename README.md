@@ -26,13 +26,15 @@ omni model. Every chapter runs on a laptop first and shows you how to scale up.
 
 ## Learning tracks
 
-| Track | Hardware | What you run |
-|---|---|---|
-| Laptop | 16 GB RAM, no GPU | Every chapter's smoke run (under 10 minutes each) |
-| Free cloud GPU | Colab or Kaggle (a T4) | Every chapter notebook: use the **Open in Colab / Kaggle** links on each chapter page ([setup](setup/cloud-notebooks.md)) |
-| Single-GPU | one 24 GB GPU | Full runs and the baseline capstone (≤ 24 h or ≤ US$50) |
-| Scale-up | up to one 8×H100 node | Distributed chapters and the pro capstone (≤ 8 h or ≤ US$300) |
-| Practitioner fast path | any | The chapters marked "required" for practitioners |
+| Track | Hardware | What you run | Chapters |
+|---|---|---|---|
+| Laptop | 16 GB RAM, no GPU | Every chapter's smoke run (under 10 minutes each) | 00–09, 11–17, 20–24; optional: 10, 18, 19, appendix A, appendix G |
+| Free cloud GPU | Colab or Kaggle (a T4) | Every chapter notebook: use the **Open in Colab / Kaggle** links on each chapter page ([setup](setup/cloud-notebooks.md)) | as the laptop track, with faster runs |
+| Single-GPU | one 24 GB GPU | Full runs and the baseline capstone (≤ 24 h or ≤ US$50) | 00–09, 11–17, 19–24; optional: 10, 18, appendix A, appendix G |
+| Scale-up | up to one 8×H100 node | Distributed chapters and the pro capstone (≤ 8 h or ≤ US$300) | 00–17, 19–24; optional: 18, appendix A, appendix G |
+| Practitioner fast path | any | Build what matters for using and adapting omni models | 00, 06–09, 11–15, 22, 23, appendix G; optional: 01–05, 10, 16–21, 24 |
+
+`omni doctor` recommends a track for your machine; each chapter's `chapter.toml` lists its tracks.
 
 ## Quick start
 
@@ -40,7 +42,8 @@ omni model. Every chapter runs on a laptop first and shows you how to scale up.
 git clone https://github.com/truongpx396/Omni-from-scratch.git
 cd Omni-from-scratch
 uv sync --group dev                 # installs PyTorch and the test tools
-uv run pytest chapters/ch03_attention   # the pilot chapter's tests
+uv run omni doctor                  # checks your machine and recommends a track
+uv run omni speedrun --tier smoke   # the whole omni pipeline, S0 to S6, in minutes on a laptop
 ```
 
 ## Table of contents
@@ -82,8 +85,6 @@ uv run pytest chapters/ch03_attention   # the pilot chapter's tests
 | E | Hardware and cloud cost guide | [folder](appendix/E_hardware_cost) |
 | F | Glossary | [folder](appendix/F_glossary) |
 | G | Practitioner path: fine-tune open omni models | [folder](appendix/G_practitioner_finetune_open_omni) |
-
-Links to chapters that do not exist yet will work once those chapters are released.
 
 ## More
 

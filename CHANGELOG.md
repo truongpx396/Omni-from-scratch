@@ -5,8 +5,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-31
+
+The first complete release: all 25 chapters (00–24) and appendices A–G run on a laptop, from a
+first tensor to a tiny omni model trained by one command. The GPU reference runs are pending; each
+chapter's `expected/PENDING` names the task, the hardware and the command.
+
 ### Added
 
+- **Cloud notebooks that work on Colab and Kaggle (#14):** every notebook, chapters and exercises,
+  was run on Colab's free T4 GPU. Chapter code trains on the GPU when there is one (`DEVICE`,
+  overridden by `OMNI_DEVICE`). Each chapter says which runtime it needs (`compute.notebook`), so
+  free GPU hours go only to notebooks that train. `KEEP_RUNS_ON_DRIVE = True` keeps checkpoints in
+  Google Drive, and `--resume auto` continues them in a new session. Diagrams are embedded
+  pictures, the Exercises section opens the exercises notebook in one click, and Python 3.11 to
+  3.13 are supported (Kaggle runs 3.11, Colab 3.13).
+- **Feedback form:** a 4-question GitHub Discussions form (clarity, exercises, time, re-reading),
+  linked from every chapter, and the pilot-testing protocol for SC-001, SC-008, SC-009 and SC-013
+  in `dev/LOG.md`.
+- **Glossary:** 95 new entries, so every bold term in every chapter is defined, and a check
+  (`check_chapters` rule o) that keeps it that way; a check (rule n) for the feedback link.
+- `docs/patterns-and-practices.md` links each practice to the chapter sections that show it.
+- README: chapter lists for every learning track, and a quick start that runs the whole pipeline.
 - **Contributor guide:** `CONTRIBUTING.md` (setup, the chapter anatomy, single-source rules,
   module ownership, test kinds, the Definition of Done, style, licenses, responsible use, bonus
   topics); a pull request template with the Definition of Done and a check against the
@@ -64,8 +84,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Data cards `core-mini` and `humaneval-mini`, and 40 multiple-choice items.
 - `fastapi` and `httpx` in the dev group, so CI runs the server tests.
 
+### Changed
+
+- Dataset cards `avqa-sub` and `finevision-sub`: licenses checked against their sources (an
+  ACM-style personal and classroom notice; per-subset licenses), both still non-commercial and
+  never defaults.
+- Bold is used only for new terms; emphasis is now italic.
+- Every chapter re-verified on 2026-12-31 (`last_verified`).
+
 ### Fixed
 
+- Found on Colab's T4 (#14): Appendix G crashed in bf16 (now only on GPUs that have it); Chapter
+  10's FSDP round trip segfaulted on any machine with a GPU (the mesh now follows the backend);
+  Chapters 22 and 23 and two exercises notebooks stopped on `__file__`; notebooks trained on the
+  CPU even with a GPU attached.
+- `simulate` (Chapter 10) stops at once when a rank crashes, instead of waiting out its timeout.
+- Chapter 21's refusals now hold on phrasings never seen in training: it trains on seven
+  phrasings instead of three (safety 87–100% over four seeds, up from 63–87%).
+- Outdated commands in the quickstart; a broken resource link (MINT-1T).
 - Quick (smoke-mode) notebook runs of chapters 13–18 saved over the shared `runs/*-smoke`
   checkpoints with 20- to 60-step models, so later chapters evaluated half-trained models. They now
   save under `*-quick` names.

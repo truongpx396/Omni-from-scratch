@@ -19,6 +19,8 @@ Checks (letters match task T031):
     k  verified/published chapters have measured values in docs/targets.md
     l  --staleness-only: only report chapters not re-verified in 6 months
     m  no unfilled template markers (TODO(fill))
+    n  the chapter links to the feedback form
+    o  every bold term (bold marks a new term) has an entry in docs/glossary.md
     p  notebook code (main.py, exercises.py) does not use __file__: notebooks do not define it
 
 Each problem names the chapter and what is missing. Exit code 3 when anything fails.
@@ -400,6 +402,54 @@ def pending_targets(root: Path) -> dict[str, int]:
     return counts
 
 
+FEEDBACK_FORM = "discussions/new?category=chapter-feedback"
+LABEL_END = (":", ".", "?", "!")  # bold labels such as **Exact:** are not terms
+
+
+def term_keys(term: str) -> set[str]:
+    """Spellings a term may match: lower case, hyphens as spaces, with or without (ABBR)."""
+    t = " ".join(term.lower().replace("\u2013", "-").replace("-", " ").replace("`", "").split())
+    forms = {t, re.sub(r"\s*\([^)]*\)", "", t)} | set(re.findall(r"\(([^)]*)\)", t))
+    keys = set()
+    for form in (" ".join(f.split()) for f in forms):
+        if form:
+            keys |= {
+                form,
+                re.sub(r"ies$", "y", form),
+                re.sub(r"s$", "", form),
+                re.sub(r"es$", "", form),
+            }
+    return keys
+
+
+def glossary_keys(root: Path) -> set[str]:
+    """Every spelling of every **Term.** in docs/glossary.md."""
+    path = root / "docs" / "glossary.md"
+    if not path.exists():
+        return set()
+    heads = re.findall(r"^\*\*(.+?)\.\*\*", path.read_text(encoding="utf-8"), re.M)
+    return set().union(*(term_keys(h) for h in heads)) if heads else set()
+
+
+def check_glossary_terms(ch: Chapter, keys: set[str]) -> list[str]:
+    """(o) Bold terms in prose cells that the glossary does not define."""
+    cells = readability.parse_percent((ch.path / "main.py").read_text(encoding="utf-8"))
+    problems, seen, fence = [], set(), False
+    for line in (ln for c in cells if c.kind == "markdown" for ln in c.lines):
+        stripped = line.strip()
+        fence = fence != stripped.startswith("```")
+        if fence or stripped.startswith(("|", "#", "```")):
+            continue  # tables, headings and code
+        line = re.sub(r"^\*\*[^*]+\*\*(?=\s*\(|:|$)", "", stripped)  # a label: **Expected output**
+        for term in re.findall(r"\*\*([^*]+?)\*\*", line):
+            term = term.strip()
+            if term and not term.endswith(LABEL_END) and term not in seen:
+                seen.add(term)
+                if not term_keys(term) & keys:
+                    problems.append(f"[o] bold term {term!r} is missing from docs/glossary.md")
+    return problems
+
+
 def check_unfilled(ch: Chapter) -> list[str]:
     """(m) Template markers that still need real content."""
     generated = {ch.path / "README.md", ch.path / "summary.py"}  # copies of main.py
@@ -455,6 +505,7 @@ def run_checks(root: Path, ids: list[str] | None = None) -> list[str]:
     )
     artifacts = manifest_ids(root)
     pending = pending_targets(root)
+    glossary = glossary_keys(root)
     ownership = check_ownership(chapters)
     seen_ids: set[str] = set()
     out: list[str] = []
@@ -478,6 +529,10 @@ def run_checks(root: Path, ids: list[str] | None = None) -> list[str]:
                 problems.append("[h] speech chapters need the '> ⚠️ Responsible use' callout")
             problems += [f"[i] {v}" for v in readability.check(ch.path, root)]
             problems += check_entry_point(ch)
+            if FEEDBACK_FORM not in (ch.path / "main.py").read_text(encoding="utf-8"):
+                problems.append("[n] add the '## Feedback' section with the feedback form link")
+            if glossary:
+                problems += check_glossary_terms(ch, glossary)
         if ch.meta.get("status") in ("verified", "published") and pending.get(ch.id):
             problems.append(f"[k] {pending[ch.id]} row(s) in docs/targets.md are still pending")
         problems += check_unfilled(ch) + check_notebook_paths(ch)
