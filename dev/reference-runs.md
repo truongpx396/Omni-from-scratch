@@ -16,7 +16,7 @@ work through the list.
 ## Settings for every run
 
 - Add `precision.dtype=auto` to each `omni train` command: bf16 on a 4090, fp16 with a loss scaler
-  on a T4. The configs default to fp32, which is several times slower on any GPU.
+  on a T4. The configs default to fp32, which was 2.9 to 3.5 times slower on a T4.
 - Keep `runs/` on a disk that survives the machine, and add `train.save_every=250`. If the machine
   stops, run the same command with `--resume auto`.
 - Log each run in `dev/LOG.md`: date, hardware, wall-clock hours, cost.
@@ -61,8 +61,9 @@ Hours are the 4090 estimates from each `chapter.toml`.
 
 ## What a free T4 can and cannot give
 
-With `precision.dtype=auto` a T4 trains in fp16 (NVIDIA's published peak: 65 TFLOPS in fp16 on its
-tensor cores, against 8.1 in fp32). Its numbers are still T4 numbers:
+With `precision.dtype=auto` a T4 trains in fp16. Measured on Colab's T4 (2027-01-01), training
+steps of the Chapter 05 and 06 full-size models ran at 51,786 and 18,387 tokens a second: 3.5 and
+2.9 times fp32. Its numbers are still T4 numbers:
 
 - **Fine on a T4:** chapter 10's real two-GPU tests and scaling efficiency (Kaggle 2 × T4), and
   quality results that do not depend on the hardware, if the run fits in 16 GB per GPU.
