@@ -289,9 +289,13 @@ from omni.train.distributed.ddp import broadcast_parameters
 
 
 def device_mesh(world):
-    """A one-dimensional mesh of all ranks, on GPUs if there are any, else on the CPU."""
+    """A one-dimensional mesh of all ranks: on GPUs with nccl, on the CPU with gloo.
+
+    Ask the backend, not torch.cuda: simulated ranks (gloo) on a machine with a GPU still hold CPU
+    tensors, and a GPU mesh over them crashes.
+    """
     from torch.distributed.device_mesh import init_device_mesh
-    return init_device_mesh("cuda" if torch.cuda.is_available() else "cpu", (world,))
+    return init_device_mesh("cuda" if dist.get_backend() == "nccl" else "cpu", (world,))
 
 
 def fully_sharded(model, mesh=None):
