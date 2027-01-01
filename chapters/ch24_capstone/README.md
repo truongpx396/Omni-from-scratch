@@ -276,9 +276,10 @@ import time
 import tomllib
 from pathlib import Path
 
+from omni.core.paths import REPO_ROOT
 from omni.speedrun.stages import STAGES
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = REPO_ROOT
 
 
 def load_speedrun(path):
@@ -504,7 +505,6 @@ The function below runs a speedrun from the command line's settings. It goes int
 def main(argv=None):
     """Run a speedrun tier (optionally scaled down) and print its report card's scores."""
     import argparse
-    from pathlib import Path
 
     from omni.speedrun.orchestrate import run_speedrun
 
@@ -513,7 +513,7 @@ def main(argv=None):
     parser.add_argument("--scale", type=float, default=1.0, help="multiply every stage's steps")
     parser.add_argument("--out", default=None, help="where runs go (default: runs/)")
     args = parser.parse_args(argv)
-    root = Path(__file__).resolve().parents[2] if "__file__" in globals() else Path("../..")
+    from omni.core.paths import REPO_ROOT as root
     report = run_speedrun(root / "speedrun" / "configs" / f"{args.tier}.toml",
                           args.out or root / "runs", f"ch24-{args.tier}-x{args.scale:g}",
                           scale=args.scale)
@@ -554,6 +554,8 @@ main(["--scale", f"{SCALE:g}"])
 - The report card records scores, latency, cost and exactly what ran, for a fair leaderboard.
 
 ## Exercises
+
+[Open the exercises in Colab](https://colab.research.google.com/github/truongpx396/Omni-from-scratch/blob/main/chapters/ch24_capstone/exercises/exercises.ipynb) · [Open them in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/truongpx396/Omni-from-scratch/blob/main/chapters/ch24_capstone/exercises/exercises.ipynb)
 
 Open `exercises/exercises.py`. Try each one before you look at `solutions/solutions.py`.
 

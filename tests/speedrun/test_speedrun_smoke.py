@@ -18,10 +18,26 @@ ROOT = Path(__file__).resolve().parents[2]
 @pytest.mark.slow
 def test_smoke_tier_runs_end_to_end(tmp_path):
     start = time.perf_counter()
-    result = subprocess.run([sys.executable, "-m", "omni.cli.main", "speedrun", "--tier", "smoke",
-                             "--out", str(tmp_path), "--run-id", "smoke-test"],
-                            capture_output=True, text=True, encoding="utf-8", cwd=ROOT,
-                            env={**os.environ, "PYTHONUTF8": "1"}, timeout=3600)
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "omni.cli.main",
+            "speedrun",
+            "--tier",
+            "smoke",
+            "--out",
+            str(tmp_path),
+            "--run-id",
+            "smoke-test",
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        cwd=ROOT,
+        env={**os.environ, "PYTHONUTF8": "1"},
+        timeout=3600,
+    )
     assert result.returncode == 0, result.stderr[-3000:]
     assert time.perf_counter() - start < 30 * 60
     report = validate_report(json.loads((tmp_path / "smoke-test" / "report.json").read_text()))

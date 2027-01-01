@@ -7,6 +7,7 @@ import random
 import torch
 import torch.nn as nn
 
+from omni.core.device import DEVICE
 from omni.imagegen.sampler import flow_loss
 
 
@@ -92,7 +93,7 @@ class CaptionedLatents:
             mean = self.vae.encode(self.to_images([s["image"] for s in scenes], 64).to(device))[0]
         return scenes, mean.flatten(2).transpose(1, 2).cpu() / (scale or self.scale)
 
-    def get_batch(self, split, batch_size, seq_len=None, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len=None, device=DEVICE):
         """Fresh scenes for training, a fixed set for validation."""
         seeds = ([self.rng.randrange(10**6) for _ in range(batch_size)] if split == "train"
                  else [10**6 + i for i in range(batch_size)])
@@ -106,7 +107,7 @@ class CaptionedLatents:
         return {"input_ids": x.to(device), "latents": latents.to(device)}, y.to(device)
 
 
-def train_imagegen(cfg, resume=None, hooks=None, device="cpu"):
+def train_imagegen(cfg, resume=None, hooks=None, device=DEVICE):
     """VAE, then backbone + flow head, from a config; returns (model, tokenizer, summary)."""
     import copy
 

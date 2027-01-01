@@ -5,6 +5,7 @@ import random
 
 import torch
 
+from omni.core.device import DEVICE
 from omni.train.chat_template import IGNORE, encode_chat
 
 
@@ -86,7 +87,7 @@ def prepare_media(raw, thinker, cfg):
     return tensors, counts
 
 
-def collate_omni(conversations, tok, thinker, cfg, device="cpu"):
+def collate_omni(conversations, tok, thinker, cfg, device=DEVICE):
     """[(messages, media)] -> (batch dict with stacked media per kind, labels)."""
     from omni.data.multimodal.collate import collate
 
@@ -109,7 +110,7 @@ class OmniChatBatches:
         self.tok, self.thinker, self.cfg, self.weights = tok, thinker, cfg, weights
         self.rngs = {"train": random.Random(seed), "val": random.Random(seed + 10**6)}
 
-    def get_batch(self, split, batch_size, seq_len=None, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len=None, device=DEVICE):
         """batch_size conversations, each of a kind drawn with the weights."""
         rng = self.rngs[split]
         kinds = rng.choices(list(self.weights), list(self.weights.values()), k=batch_size)
@@ -197,6 +198,8 @@ def sample_reply(thinker, tok, cfg, messages, raw, temperature=1.0, generator=No
     logits = thinker(batch, cache=cache)[0]
     for _ in range(max_new_tokens):
         probs = torch.softmax(logits[0, -1].float() / temperature, dim=-1)
+        if generator is not None and generator.device != probs.device:  # a seeded CPU generator
+            probs = probs.to(generator.device)
         token = int(torch.multinomial(probs, 1, generator=generator))
         if token == stop:
             break
@@ -205,7 +208,7 @@ def sample_reply(thinker, tok, cfg, messages, raw, temperature=1.0, generator=No
     return tok.decode(out).strip()
 
 
-def train_omni_sft(cfg, resume=None, hooks=None, device="cpu"):
+def train_omni_sft(cfg, resume=None, hooks=None, device=DEVICE):
     """Stage S4 from a config; returns (Thinker, tokenizer, summary)."""
     from omni.core.checkpoint import load_checkpoint
     from omni.core.config import load_config

@@ -7,9 +7,10 @@ import time
 import tomllib
 from pathlib import Path
 
+from omni.core.paths import REPO_ROOT
 from omni.speedrun.stages import STAGES
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = REPO_ROOT
 
 
 def load_speedrun(path):

@@ -16,11 +16,12 @@ def flow_loss(velocity_fn, x1, cond=None):
 
 
 @torch.no_grad()
-def euler_sample(velocity_fn, shape, steps=20, generator=None):
-    """Follow the velocity from noise (t = 0) to data (t = 1) in equal steps."""
-    x = torch.randn(shape, generator=generator)
+def euler_sample(velocity_fn, shape, steps=20, generator=None, device=None):
+    """Follow the velocity from noise (t = 0) to data (t = 1) in equal steps, on `device`."""
+    x = torch.randn(shape, generator=generator)  # a seeded CPU generator gives the same noise
+    x = x.to(device) if device is not None else x
     for i in range(steps):
-        t = torch.full((shape[0],), i / steps)
+        t = torch.full((shape[0],), i / steps, device=x.device)
         x = x + velocity_fn(x, t) / steps
     return x
 
@@ -33,7 +34,8 @@ def guided(v_cond, v_none, scale):
 @torch.no_grad()
 def generate_images(model, ids, steps=20, cfg_scale=3.0, generator=None):
     """Caption ids (B, T) -> images (B, 64, 64, 3) uint8, with guided Euler sampling."""
-    cond = model.condition(ids)
+    device = next(model.parameters()).device  # the captions go where the model is
+    cond = model.condition(ids.to(device))
     none = model.head.null.expand_as(cond)
     shape = (len(ids), model.head.pos.shape[0], model.head.inp.in_features)
 
@@ -41,11 +43,11 @@ def generate_images(model, ids, steps=20, cfg_scale=3.0, generator=None):
         """Guided velocity at x, t."""
         return guided(model.head(x, t, cond), model.head(x, t, none), cfg_scale)
 
-    latents = euler_sample(velocity, shape, steps, generator)
+    latents = euler_sample(velocity, shape, steps, generator, device)
     side = int(shape[1] ** 0.5)
     images = model.vae.decode(latents.transpose(1, 2).reshape(len(ids), -1, side, side)
                               * model.scale)
-    return ((images.permute(0, 2, 3, 1) + 1) * 127.5).clamp(0, 255).to(torch.uint8).numpy()
+    return ((images.permute(0, 2, 3, 1) + 1) * 127.5).clamp(0, 255).to(torch.uint8).cpu().numpy()
 
 
 def training_flops(params, tokens_per_example, examples):

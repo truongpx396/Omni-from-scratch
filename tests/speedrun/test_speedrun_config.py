@@ -42,8 +42,11 @@ def test_stages_s1_to_s4_build_the_same_language_model(path):
     from omni.nn.modern.model import ModernConfig
 
     spec = load_speedrun(path)
-    shapes = {sid: ModernConfig.from_config(cfg) for sid, cfg in stage_configs(spec)
-              if sid in ("S1", "S2", "S3", "S4")}
+    shapes = {
+        sid: ModernConfig.from_config(cfg)
+        for sid, cfg in stage_configs(spec)
+        if sid in ("S1", "S2", "S3", "S4")
+    }
     for sid, c in shapes.items():
         c.seq_len = 0  # each stage may use its own context length
         assert c == shapes["S1"], f"{path.stem}: {sid} differs from S1"
@@ -85,6 +88,7 @@ def test_a_stopped_run_resumes_and_writes_a_valid_report(tmp_path, monkeypatch):
 
     def fake(sid):
         """A stage that records its call and returns a path (S6: report card scores)."""
+
         def stage(run_dir, spec, outputs, shared, scale):
             calls.append(sid)
             if sid == "S6":
@@ -92,6 +96,7 @@ def test_a_stopped_run_resumes_and_writes_a_valid_report(tmp_path, monkeypatch):
                 scores |= {"speech_in": {"wer": 0.1}, "speech_out": {"quality_proxy": 0.5}}
                 return {"scores": scores, "latency": {"first_audio_ms": 5.0}}, None
             return f"{run_dir}/{sid}", 1.0
+
         return stage
 
     monkeypatch.setattr(orchestrate, "STAGES", {s: fake(s) for s in orchestrate.STAGES})
@@ -106,16 +111,27 @@ def test_a_stopped_run_resumes_and_writes_a_valid_report(tmp_path, monkeypatch):
 
 
 def test_submit_rejects_incomplete_or_over_budget_reports(tmp_path):
-    good = {"schema_version": "1.0", "run_id": "r", "tier": "baseline",
-            "from_scratch_mode": "default", "git_commit": "abc1234", "config_sha": "a" * 64,
-            "seed": 0, "hardware": {"gpu": "rtx4090-24gb", "gpu_count": 1},
-            "wall_clock_hours": 20.0, "cost_usd": 8.0,
-            "scores": {"text": {}, "vision": {}, "speech_in": {}, "speech_out": {}, "omni": {}},
-            "latency": {"first_audio_ms": 500.0}, "stages": []}
+    good = {
+        "schema_version": "1.0",
+        "run_id": "r",
+        "tier": "baseline",
+        "from_scratch_mode": "default",
+        "git_commit": "abc1234",
+        "config_sha": "a" * 64,
+        "seed": 0,
+        "hardware": {"gpu": "rtx4090-24gb", "gpu_count": 1},
+        "wall_clock_hours": 20.0,
+        "cost_usd": 8.0,
+        "scores": {"text": {}, "vision": {}, "speech_in": {}, "speech_out": {}, "omni": {}},
+        "latency": {"first_audio_ms": 500.0},
+        "stages": [],
+    }
     assert submit.check_entry(dict(good))["run_id"] == "r"
-    for broken in ({**good, "config_sha": "0" * 64}, {k: v for k, v in good.items()
-                                                       if k != "git_commit"},
-                   {**good, "wall_clock_hours": 30.0, "cost_usd": 80.0}):
+    for broken in (
+        {**good, "config_sha": "0" * 64},
+        {k: v for k, v in good.items() if k != "git_commit"},
+        {**good, "wall_clock_hours": 30.0, "cost_usd": 80.0},
+    ):
         with pytest.raises(CheckError):
             submit.check_entry(broken)
 

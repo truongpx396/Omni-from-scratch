@@ -6,6 +6,8 @@ import random
 import torch
 import torch.nn.functional as F
 
+from omni.core.device import DEVICE
+
 
 class CaptionedCodes:
     """Batches for a code language model: caption, <|image|>, then the scene's VQ codes."""
@@ -20,7 +22,7 @@ class CaptionedCodes:
         """Token ids of a caption followed by <|image|>."""
         return self.tok.encode(caption) + [self.tok.special["<|image|>"]]
 
-    def get_batch(self, split, batch_size, seq_len=None, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len=None, device=DEVICE):
         """(ids, labels): captions left-padded to one length, then 256 codes; loss on codes only."""
         seeds = ([self.rng.randrange(10**6) for _ in range(batch_size)] if split == "train"
                  else [10**6 + i for i in range(batch_size)])
@@ -46,6 +48,8 @@ def generate_codes(lm, prompt, n_codes, offset, codebook, temperature=1.0, gener
     logits = lm(torch.tensor([prompt], device=device), cache=cache)[0]
     for _ in range(n_codes):
         scores = logits[0, -1, offset:offset + codebook] / max(temperature, 1e-6)
+        if generator is not None:  # a seeded generator: sample on its device (usually the CPU)
+            scores = scores.to(generator.device)
         code = (int(scores.argmax()) if temperature == 0 else
                 int(torch.multinomial(F.softmax(scores, -1), 1, generator=generator)))
         codes.append(code)
@@ -56,6 +60,7 @@ def generate_codes(lm, prompt, n_codes, offset, codebook, temperature=1.0, gener
 def codes_to_images(vq, codes):
     """Lists of 256 codes -> images (B, 64, 64, 3) uint8, through Chapter 16's decoder."""
     side = int(len(codes[0]) ** 0.5)
+    grid = torch.tensor(codes, device=next(vq.parameters()).device)  # decode where the VQ is
     with torch.no_grad():
-        images = vq.decode(torch.tensor(codes).view(-1, side, side))
-    return ((images.permute(0, 2, 3, 1) + 1) * 127.5).clamp(0, 255).to(torch.uint8).numpy()
+        images = vq.decode(grid.view(-1, side, side))
+    return ((images.permute(0, 2, 3, 1) + 1) * 127.5).clamp(0, 255).to(torch.uint8).cpu().numpy()

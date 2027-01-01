@@ -242,11 +242,12 @@ def flow_loss(velocity_fn, x1, cond=None):
 
 
 @torch.no_grad()
-def euler_sample(velocity_fn, shape, steps=20, generator=None):
-    """Follow the velocity from noise (t = 0) to data (t = 1) in equal steps."""
-    x = torch.randn(shape, generator=generator)
+def euler_sample(velocity_fn, shape, steps=20, generator=None, device=None):
+    """Follow the velocity from noise (t = 0) to data (t = 1) in equal steps, on `device`."""
+    x = torch.randn(shape, generator=generator)  # a seeded CPU generator gives the same noise
+    x = x.to(device) if device is not None else x
     for i in range(steps):
-        t = torch.full((shape[0],), i / steps)
+        t = torch.full((shape[0],), i / steps, device=x.device)
         x = x + velocity_fn(x, t) / steps
     return x
 
@@ -296,6 +297,7 @@ import random
 import torch
 import torch.nn as nn
 
+from omni.core.device import DEVICE
 from omni.imagegen.sampler import flow_loss
 
 
@@ -404,7 +406,7 @@ class CaptionedLatents:
             mean = self.vae.encode(self.to_images([s["image"] for s in scenes], 64).to(device))[0]
         return scenes, mean.flatten(2).transpose(1, 2).cpu() / (scale or self.scale)
 
-    def get_batch(self, split, batch_size, seq_len=None, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len=None, device=DEVICE):
         """Fresh scenes for training, a fixed set for validation."""
         seeds = ([self.rng.randrange(10**6) for _ in range(batch_size)] if split == "train"
                  else [10**6 + i for i in range(batch_size)])
@@ -441,7 +443,8 @@ def guided(v_cond, v_none, scale):
 @torch.no_grad()
 def generate_images(model, ids, steps=20, cfg_scale=3.0, generator=None):
     """Caption ids (B, T) -> images (B, 64, 64, 3) uint8, with guided Euler sampling."""
-    cond = model.condition(ids)
+    device = next(model.parameters()).device  # the captions go where the model is
+    cond = model.condition(ids.to(device))
     none = model.head.null.expand_as(cond)
     shape = (len(ids), model.head.pos.shape[0], model.head.inp.in_features)
 
@@ -449,11 +452,11 @@ def generate_images(model, ids, steps=20, cfg_scale=3.0, generator=None):
         """Guided velocity at x, t."""
         return guided(model.head(x, t, cond), model.head(x, t, none), cfg_scale)
 
-    latents = euler_sample(velocity, shape, steps, generator)
+    latents = euler_sample(velocity, shape, steps, generator, device)
     side = int(shape[1] ** 0.5)
     images = model.vae.decode(latents.transpose(1, 2).reshape(len(ids), -1, side, side)
                               * model.scale)
-    return ((images.permute(0, 2, 3, 1) + 1) * 127.5).clamp(0, 255).to(torch.uint8).numpy()
+    return ((images.permute(0, 2, 3, 1) + 1) * 127.5).clamp(0, 255).to(torch.uint8).cpu().numpy()
 
 # %% [markdown]
 # Train it: a 2-layer, 128-wide language model as the backbone, a 4-layer flow head, captions
@@ -509,6 +512,8 @@ import random
 import torch
 import torch.nn.functional as F
 
+from omni.core.device import DEVICE
+
 
 class CaptionedCodes:
     """Batches for a code language model: caption, <|image|>, then the scene's VQ codes."""
@@ -523,7 +528,7 @@ class CaptionedCodes:
         """Token ids of a caption followed by <|image|>."""
         return self.tok.encode(caption) + [self.tok.special["<|image|>"]]
 
-    def get_batch(self, split, batch_size, seq_len=None, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len=None, device=DEVICE):
         """(ids, labels): captions left-padded to one length, then 256 codes; loss on codes only."""
         seeds = ([self.rng.randrange(10**6) for _ in range(batch_size)] if split == "train"
                  else [10**6 + i for i in range(batch_size)])
@@ -555,6 +560,8 @@ def generate_codes(lm, prompt, n_codes, offset, codebook, temperature=1.0, gener
     logits = lm(torch.tensor([prompt], device=device), cache=cache)[0]
     for _ in range(n_codes):
         scores = logits[0, -1, offset:offset + codebook] / max(temperature, 1e-6)
+        if generator is not None:  # a seeded generator: sample on its device (usually the CPU)
+            scores = scores.to(generator.device)
         code = (int(scores.argmax()) if temperature == 0 else
                 int(torch.multinomial(F.softmax(scores, -1), 1, generator=generator)))
         codes.append(code)
@@ -565,9 +572,10 @@ def generate_codes(lm, prompt, n_codes, offset, codebook, temperature=1.0, gener
 def codes_to_images(vq, codes):
     """Lists of 256 codes -> images (B, 64, 64, 3) uint8, through Chapter 16's decoder."""
     side = int(len(codes[0]) ** 0.5)
+    grid = torch.tensor(codes, device=next(vq.parameters()).device)  # decode where the VQ is
     with torch.no_grad():
-        images = vq.decode(torch.tensor(codes).view(-1, side, side))
-    return ((images.permute(0, 2, 3, 1) + 1) * 127.5).clamp(0, 255).to(torch.uint8).numpy()
+        images = vq.decode(grid.view(-1, side, side))
+    return ((images.permute(0, 2, 3, 1) + 1) * 127.5).clamp(0, 255).to(torch.uint8).cpu().numpy()
 
 # %% [markdown]
 # Train it. The codes come from Chapter 16's VQ-VAE: we load the one that Chapter 16 saved, or
@@ -661,7 +669,7 @@ for name, params, length, run, seconds, quality in rows:
 # %% tags=["export=omni/imagegen/flow_head.py"]
 
 
-def train_imagegen(cfg, resume=None, hooks=None, device="cpu"):
+def train_imagegen(cfg, resume=None, hooks=None, device=DEVICE):
     """VAE, then backbone + flow head, from a config; returns (model, tokenizer, summary)."""
     import copy
 
@@ -699,10 +707,11 @@ def train_imagegen(cfg, resume=None, hooks=None, device="cpu"):
 # The stage wraps it, so `omni train imagegen --config ...` runs it.
 
 # %% tags=["export=omni/train/stages/imagegen.py"]
+from omni.core.device import DEVICE
 from omni.imagegen.flow_head import train_imagegen
 
 
-def run(cfg, resume=None, hooks=None, device="cpu"):
+def run(cfg, resume=None, hooks=None, device=DEVICE):
     """Train a caption-to-image model (VAE + backbone + flow head) from a config."""
     return train_imagegen(cfg, resume=resume, hooks=hooks, device=device)[2]
 

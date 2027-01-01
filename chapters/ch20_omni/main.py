@@ -348,6 +348,8 @@ print(f"S2 trains {trainable_share(model):.0%} of the weights; language model un
 # %% tags=["export=omni/omni_model/balance.py"]
 import random
 
+from omni.core.device import DEVICE
+
 
 class ModalitySampler:
     """Picks the modality of the next batch, keeping each close to its target share."""
@@ -378,7 +380,7 @@ class MixedBatches:
         self.batchers, self.sampler = batchers, ModalitySampler(weights)
         self.rng, self.last = random.Random(seed), None
 
-    def get_batch(self, split, batch_size, seq_len=None, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len=None, device=DEVICE):
         """Training batches follow the sampler; validation batches pick a modality at random."""
         name = self.sampler.next() if split == "train" else self.rng.choice(list(self.batchers))
         self.last = name
@@ -391,7 +393,7 @@ class TextBatches:
     def __init__(self, chat_data):
         self.chat = chat_data
 
-    def get_batch(self, split, batch_size, seq_len, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len, device=DEVICE):
         """({"input_ids"}, labels)."""
         x, y = self.chat.get_batch(split, batch_size, seq_len, device)
         return {"input_ids": x}, y
@@ -508,7 +510,7 @@ def omni_scores(thinker, tok, cfg, n=20):
 # %% tags=["export=omni/omni_model/balance.py"]
 
 
-def train_omni(cfg, resume=None, hooks=None, device="cpu"):
+def train_omni(cfg, resume=None, hooks=None, device=DEVICE):
     """Stage S3: one tokenizer, one Thinker, balanced batches; returns 4 things."""
     from omni.core.logging import make_run_dir
     from omni.core.seed import seed_everything
@@ -533,10 +535,11 @@ def train_omni(cfg, resume=None, hooks=None, device="cpu"):
 # The stage `omni train omni-pretrain` wraps it.
 
 # %% tags=["export=omni/train/stages/omni_pretrain.py"]
+from omni.core.device import DEVICE
 from omni.omni_model.balance import train_omni
 
 
-def run(cfg, resume=None, hooks=None, device="cpu"):
+def run(cfg, resume=None, hooks=None, device=DEVICE):
     """Stage S3: joint omni pretraining on the balanced mixture in data.mixture."""
     return train_omni(cfg, resume=resume, hooks=hooks, device=device)[3]
 

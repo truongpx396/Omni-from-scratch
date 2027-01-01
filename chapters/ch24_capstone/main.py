@@ -286,9 +286,10 @@ import time
 import tomllib
 from pathlib import Path
 
+from omni.core.paths import REPO_ROOT
 from omni.speedrun.stages import STAGES
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = REPO_ROOT
 
 
 def load_speedrun(path):
@@ -515,7 +516,6 @@ print(f"baseline estimate: {total_hours:.1f} h, US${total_usd:.2f} (limits: 24 h
 def main(argv=None):
     """Run a speedrun tier (optionally scaled down) and print its report card's scores."""
     import argparse
-    from pathlib import Path
 
     from omni.speedrun.orchestrate import run_speedrun
 
@@ -524,7 +524,7 @@ def main(argv=None):
     parser.add_argument("--scale", type=float, default=1.0, help="multiply every stage's steps")
     parser.add_argument("--out", default=None, help="where runs go (default: runs/)")
     args = parser.parse_args(argv)
-    root = Path(__file__).resolve().parents[2] if "__file__" in globals() else Path("../..")
+    from omni.core.paths import REPO_ROOT as root
     report = run_speedrun(root / "speedrun" / "configs" / f"{args.tier}.toml",
                           args.out or root / "runs", f"ch24-{args.tier}-x{args.scale:g}",
                           scale=args.scale)
