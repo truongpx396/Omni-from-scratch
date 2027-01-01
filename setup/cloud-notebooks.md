@@ -19,14 +19,19 @@ Kaggle needs a phone-verified account for GPUs and Internet access. Turn both on
 settings panel. Amazon SageMaker Studio Lab stopped taking new users in 2026.
 
 **Pick the GPU before you run anything.** Colab: *Runtime → Change runtime type → T4 GPU*. Kaggle:
-*Settings → Accelerator → GPU T4 ×2*. The free CPU runtime is slow: on Colab's 2-core CPU, the
-Chapter 05 notebook took 740 seconds, against 39 seconds on an Apple-silicon laptop. Chapters 00–04
-are fine on a CPU. The first cell of every notebook tells you when no GPU is attached.
+*Settings → Accelerator → GPU T4 ×2*. Chapter code trains on the GPU when one is attached. The free
+CPU runtime is slow: on Colab, the Chapter 05 notebook took 740 seconds on the 2-core CPU and 38
+seconds on the T4. Chapters 00–04 are fine on a CPU. The first cell of every notebook tells you when
+no GPU is attached.
+
+A few chapters stay slow even on the T4, because their small models leave the GPU mostly idle while
+the 2-core CPU prepares data: Chapter 18's notebook took about 10 minutes there. The numbers you get
+on a GPU differ slightly from each chapter's expected outputs, which were recorded on a laptop CPU.
 
 ## What runs on a free T4
 
-- **Every smoke run and every chapter notebook.** The weekly GPU check runs them on Kaggle's T4
-  (see below).
+- **Every smoke run and every chapter notebook.** All of them were run on Colab's T4. The weekly
+  GPU check can run them on Kaggle's T4 once its secrets are set (see below).
 - **Some full runs, but slowly.** Full configs are sized for a 24 GB RTX 4090. A T4 is several times
   slower, and it has no fast bf16: it only emulates it. Chapter 08's benchmark detects this and
   leaves bf16 off. Plan a free session with `omni plan --gpu t4-16gb --hours 12`.
