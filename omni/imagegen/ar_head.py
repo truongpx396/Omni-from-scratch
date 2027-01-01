@@ -27,8 +27,9 @@ class CaptionedCodes:
         seeds = ([self.rng.randrange(10**6) for _ in range(batch_size)] if split == "train"
                  else [10**6 + i for i in range(batch_size)])
         scenes = [self.make_scene(s) for s in seeds]
-        with torch.no_grad():
-            codes = self.vq.encode(self.to_images([s["image"] for s in scenes], 64))[1]
+        images = self.to_images([s["image"] for s in scenes], 64)
+        with torch.no_grad():  # encode where the VQ is (it moves with the model it belongs to)
+            codes = self.vq.encode(images.to(next(self.vq.parameters()).device))[1].cpu()
         codes = codes.flatten(1) + self.offset
         prompts = [self.prompt(s["caption"]) for s in scenes]
         width = max(map(len, prompts))
