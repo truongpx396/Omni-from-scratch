@@ -347,6 +347,7 @@ class SpokenAnswers:
         if text not in self.cache:
             hop = round(self.codec.sample_rate / self.codec.frame_rate)
             wav = torch.as_tensor(speak(text, self.codec.sample_rate, hop=hop))[None]
+            wav = wav.to(next(self.codec.parameters()).device)  # encode where the codec lives
             with torch.no_grad():
                 self.cache[text] = self.codec.encode(wav)[0, :self.model.talker.K].cpu()
         return self.cache[text]

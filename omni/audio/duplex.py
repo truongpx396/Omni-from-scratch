@@ -59,8 +59,9 @@ class DuplexBatches:
 
     @torch.no_grad()
     def encode(self, tracks):
-        """(B, samples) tracks -> codes (B, K, frames)."""
-        return self.codec.encode(torch.as_tensor(tracks))[:, :self.K]
+        """(B, samples) tracks -> codes (B, K, frames) on the CPU; the codec runs where it is."""
+        device = next(self.codec.parameters()).device
+        return self.codec.encode(torch.as_tensor(tracks).to(device))[:, :self.K].cpu()
 
     def get_batch(self, split, batch_size, seq_len=None, device=DEVICE):
         """Random dialogues (training) or a fixed set (validation)."""
@@ -90,6 +91,7 @@ def train_duplex(cfg, codec, resume=None, hooks=None, device=DEVICE):
 
     seed_everything(cfg.run.seed)
     t = cfg.talker
+    codec.to(device)  # every batch is encoded fresh: on a GPU this is most of the speed-up
     data = DuplexBatches(codec, t.n_codebooks, cfg.run.seed)
     model = DuplexModel(t.n_codebooks, data.codec_size(), t.d_model, t.n_layers, t.n_heads)
     return model, data, train(model, data, cfg, hooks, make_run_dir(cfg), resume, device)
