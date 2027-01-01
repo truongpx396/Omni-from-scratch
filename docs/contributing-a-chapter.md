@@ -50,6 +50,12 @@ uv run python tools/build_chapters.py      # notebook, README, summary.py, omni/
 uv run python tools/check_chapters.py ch98  # anatomy, ownership, readability, licenses
 ```
 
+After you add or change a diagram, run `uv run python tools/build_chapters.py --render-diagrams`
+once and commit the new `diagrams/*.svg`: notebooks show these pictures, because Colab and Kaggle
+do not draw Mermaid. Keep the notebook working there too: find files with `REPO_ROOT` (from
+`omni.core.paths`), not `__file__`, and build tensors on the model's device (`DEVICE`, from
+`omni.core.device`). In `chapter.toml`, `compute.notebook` says which runtime the notebook needs.
+
 The readability rules are strict on purpose: short sentences, terms defined on first use, a prose
 cell before every code cell, cells of at most 40 lines.
 

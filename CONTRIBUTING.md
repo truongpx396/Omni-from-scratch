@@ -37,6 +37,13 @@ Every chapter folder looks the same (`specs/001-omni-learning-curriculum/contrac
 - **Module ownership:** each `omni/` module belongs to exactly one chapter (its `exports`). A
   chapter may import only from earlier chapters. `tools/check_chapters.py` enforces both.
 - Command-line tools live in `omni/cli/`; stages live in `omni/train/stages/<name>.py`.
+- **Notebooks run on Colab and Kaggle.** Find files with `REPO_ROOT` from `omni.core.paths`, never
+  `__file__` (notebooks do not define it; check rule p). Default devices to `DEVICE` from
+  `omni.core.device`, and build inputs where the model is. Set `compute.notebook` in `chapter.toml`
+  to `"gpu"` only if the notebook trains models for minutes.
+- **Diagrams:** after adding or changing a ```` ```mermaid ```` block, run
+  `uv run python tools/build_chapters.py --render-diagrams` and commit `diagrams/*.svg`. Notebooks
+  embed these pictures, because Colab and Kaggle do not draw Mermaid.
 
 ## Tests
 
