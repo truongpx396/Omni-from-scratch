@@ -785,10 +785,10 @@ chapter depends on.
 
 **Independent Test**: copy the template, omit exercises → `check_chapters` fails, naming the missing part; complete it → checks pass on 3 OSes.
 
-- [ ] T181 [P] [US9] Write `tests/tools/test_template_flow.py`: `tools/new_chapter.py ch98 demo` into a temp dir; deleting `exercises/` makes `check_chapters` fail with "ch98: missing exercises/exercises.py"; filling every part makes it pass
-- [ ] T182 [P] [US9] Write `CONTRIBUTING.md`: setup, the chapter anatomy, single-source rules (edit `main.py`, never generated files), module ownership, test kinds, the Definition of Done, the style guide (short sentences, define terms, diagram palette), licenses, the responsible-use rules, and how to submit bonus topics
-- [ ] T183 [P] [US9] Create `.github/PULL_REQUEST_TEMPLATE.md` (Definition of Done checklist + constitution principles I–VII check) and `.github/ISSUE_TEMPLATE/{bug_report.md,chapter_proposal.md,content_error.md}`
-- [ ] T184 [US9] Write `docs/contributing-a-chapter.md`: a walkthrough that builds a tiny bonus topic end to end with `tools/new_chapter.py`, and add it to the `zensical.toml` nav
+- [X] T181 [P] [US9] Write `tests/tools/test_template_flow.py`: `tools/new_chapter.py ch98 demo` into a temp dir; deleting `exercises/` makes `check_chapters` fail with "ch98: missing exercises/exercises.py"; filling every part makes it pass
+- [X] T182 [P] [US9] Write `CONTRIBUTING.md`: setup, the chapter anatomy, single-source rules (edit `main.py`, never generated files), module ownership, test kinds, the Definition of Done, the style guide (short sentences, define terms, diagram palette), licenses, the responsible-use rules, and how to submit bonus topics
+- [X] T183 [P] [US9] Create `.github/PULL_REQUEST_TEMPLATE.md` (Definition of Done checklist + constitution principles I–VII check) and `.github/ISSUE_TEMPLATE/{bug_report.md,chapter_proposal.md,content_error.md}`
+- [X] T184 [US9] Write `docs/contributing-a-chapter.md`: a walkthrough that builds a tiny bonus topic end to end with `tools/new_chapter.py`, and add it to the `zensical.toml` nav
 
 **Checkpoint**: US9 is complete.
 
