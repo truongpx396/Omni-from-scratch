@@ -36,7 +36,7 @@ OOM_CHECKLIST = """Out of memory. Try these, in order, until it fits:
   1. smaller batch           (train.batch_tokens or train.batch_size)
   2. gradient accumulation   (train.grad_accum = 2, 4, 8, ...)
   3. gradient checkpointing  (train.grad_checkpointing = true)
-  4. lower precision         (precision.dtype = "bf16")
+  4. lower precision         (precision.dtype = "auto": bf16, or fp16 on older GPUs)
   5. smaller model           (model.d_model, model.n_layers)"""
 
 
