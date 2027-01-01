@@ -58,14 +58,14 @@ Sweeps (`chapters/ch09_scaling/summary.py`), benchmarks (`omni bench`) and data 
 The notebook's first cell is enough to read and run a chapter. To use the `omni` command too:
 
 ```bash
-!pip install -q -e . --no-deps --ignore-requires-python && pip install -q safetensors tomli-w jsonschema
+!pip install -q -e . --no-deps && pip install -q safetensors tomli-w jsonschema
 !omni doctor
 ```
 
 Run this from the repository folder, `Omni-from-scratch`. It keeps the service's own PyTorch, which
-is already built for its GPU. The project is developed on Python 3.12, but the code runs on 3.11 or
-newer, hence `--ignore-requires-python`. It also needs PyTorch 2.4 or newer. The first cell warns
-you if the service has older versions.
+is already built for its GPU. The course runs on Python 3.11 to 3.13: Kaggle has 3.11 and Colab
+has 3.13, and the tests run on both, as well as on 3.12, which the project is developed on. It
+also needs PyTorch 2.4 or newer. The first cell warns you if the service has older versions.
 
 ## How the course checks this
 
