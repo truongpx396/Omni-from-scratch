@@ -63,7 +63,10 @@ Hours are the 4090 estimates from each `chapter.toml`.
 
 With `precision.dtype=auto` a T4 trains in fp16. Measured on Colab's T4 (2027-01-01), training
 steps of the Chapter 05 and 06 full-size models ran at 51,786 and 18,387 tokens a second: 3.5 and
-2.9 times fp32. Its numbers are still T4 numbers:
+2.9 times fp32. Quality matched fp32: the Chapter 05 and 06 smoke runs (1,000 steps, two seeds)
+ended within -0.012 to +0.030 of fp32's validation loss, less than the 0.04 to 0.11 spread between
+seeds, with no skipped updates. Full-length runs in fp16 have not been compared yet. Its numbers
+are still T4 numbers:
 
 - **Fine on a T4:** chapter 10's real two-GPU tests and scaling efficiency (Kaggle 2 × T4), and
   quality results that do not depend on the hardware, if the run fits in 16 GB per GPU.
