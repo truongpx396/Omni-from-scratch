@@ -22,6 +22,7 @@ automatically. Field types: `str`, `int`, `float`, `bool`, `date` (YYYY-MM-DD), 
 | `reading_minutes` | int | > 0 |
 | `tracks` | table track→enum{required, optional, skip} | must define all 4 tracks |
 | `compute.smoke` | {hardware: str, minutes: float} | minutes < 10 on `laptop-cpu` (FR-010) |
+| `compute.notebook` | "cpu" \| "gpu" | the Colab or Kaggle runtime the notebook needs; "gpu" only if it trains models for minutes |
 | `compute.full` | {hardware: str, hours: float, memory_gb: float, cost_usd: float} | required unless chapter has no training |
 | `exports` | list[str] | library module paths written by this chapter (ownership, R3) |
 | `boundary_in` | list[artifact id] | artifacts needed to start this chapter standalone (FR-004) |

@@ -30,6 +30,7 @@ import difflib
 import hashlib
 import re
 import sys
+import tomllib
 import urllib.request
 from pathlib import Path
 
@@ -53,15 +54,21 @@ MERMAID_INK = "https://mermaid.ink/svg/"
 # The first code cell of every generated notebook. It makes a notebook opened straight from GitHub
 # in Google Colab or Kaggle work: it fetches the repository, installs the few small packages those
 # services lack (they already have PyTorch and NumPy), and moves into the chapter's folder, so
-# relative paths such as configs/smoke.toml work. On a learner's own machine it does nothing.
+# relative paths such as configs/smoke.toml work. It says whether this notebook needs a GPU (from
+# compute.notebook in chapter.toml), so free GPU hours go only to chapters that use them. With
+# KEEP_RUNS_ON_DRIVE, the repository's runs/ folder lives in Google Drive, so checkpoints survive
+# the session and `--resume auto` continues from them. On a learner's own machine it does nothing.
 CLOUD_CELL = """\
 # Running on Google Colab or Kaggle? This cell fetches the course and moves into this chapter's
 # folder. On your own computer it does nothing. (Kaggle: turn on Internet in the settings panel.)
+KEEP_RUNS_ON_DRIVE = False  # Colab: True keeps runs/ (checkpoints) in Google Drive across sessions
 import os
+import shutil
 import subprocess
 import sys
 
 ON_CLOUD = "google.colab" in sys.modules or "KAGGLE_KERNEL_RUN_TYPE" in os.environ
+NEEDS_GPU = {needs_gpu}  # this notebook trains models; a CPU runtime is enough otherwise
 if ON_CLOUD and not os.path.exists("chapter.toml"):
     repo = os.path.abspath("Omni-from-scratch")
     if not os.path.isdir(repo):
@@ -74,11 +81,26 @@ if ON_CLOUD and not os.path.exists("chapter.toml"):
 
     print("PyTorch", torch.__version__, "| GPU:",
           torch.cuda.get_device_name(0) if torch.cuda.is_available() else "none")
-    if not torch.cuda.is_available():
-        print("No GPU: training runs much slower. Colab: Runtime > Change runtime type > T4 GPU."
-              " Kaggle: Settings > Accelerator > GPU T4.")
+    if NEEDS_GPU and not torch.cuda.is_available():
+        print("This notebook trains models, much faster on a GPU. Colab: Runtime > Change runtime"
+              " type > T4 GPU. Kaggle: Settings > Accelerator > GPU T4.")
+    if not NEEDS_GPU and torch.cuda.is_available():
+        print("This notebook runs well on a CPU. To save your free GPU hours, switch to a CPU"
+              " runtime (Colab: Runtime > Change runtime type > CPU).")
     if sys.version_info < (3, 11) or tuple(map(int, torch.__version__.split(".")[:2])) < (2, 4):
-        print("This course needs Python 3.11+ and PyTorch 2.4+: run  pip install -U torch")"""
+        print("This course needs Python 3.11+ and PyTorch 2.4+: run  pip install -U torch")
+if ON_CLOUD and KEEP_RUNS_ON_DRIVE and "google.colab" in sys.modules:
+    from google.colab import drive
+
+    drive.mount("/content/drive")  # Google asks you to allow access
+    keep, runs = "/content/drive/MyDrive/omni-runs", os.path.abspath("../../runs")
+    os.makedirs(keep, exist_ok=True)
+    if not os.path.islink(runs):
+        if os.path.isdir(runs):  # runs made before Drive was connected: move them there
+            shutil.copytree(runs, keep, dirs_exist_ok=True)
+            shutil.rmtree(runs)
+        os.symlink(keep, runs)
+    print("runs/ is kept in Google Drive (MyDrive/omni-runs); continue a run with --resume auto")"""
 
 
 def chapter_id(folder: Path) -> str:
@@ -107,9 +129,19 @@ def read_cells(source: Path) -> list[dict]:
     return cells
 
 
-def cloud_cell(rel: str) -> str:
+def cloud_cell(rel: str, needs_gpu: bool = False) -> str:
     """The cloud setup cell for the chapter folder `rel` (repository-relative, POSIX)."""
-    return CLOUD_CELL.replace("{url}", GITHUB_URL + ".git").replace("{rel}", rel)
+    cell = CLOUD_CELL.replace("{url}", GITHUB_URL + ".git").replace("{rel}", rel)
+    return cell.replace("{needs_gpu}", str(needs_gpu))
+
+
+def needs_gpu(chapter: Path) -> bool:
+    """compute.notebook in chapter.toml: "gpu" for notebooks that train models for minutes."""
+    meta = chapter / "chapter.toml"
+    if not meta.exists():
+        return False
+    with open(meta, "rb") as f:
+        return tomllib.load(f).get("compute", {}).get("notebook") == "gpu"
 
 
 def diagram_file(diagrams: Path, code: str) -> Path:
@@ -181,7 +213,9 @@ def render_diagrams(root: Path, ids: list[str] | None = None, fetch=fetch_svg) -
     return len(missing)
 
 
-def notebook_json(cells: list[dict], rel: str | None = None, diagrams: Path | None = None) -> str:
+def notebook_json(
+    cells: list[dict], rel: str | None = None, diagrams: Path | None = None, gpu: bool = False
+) -> str:
     """A deterministic notebook: fixed cell ids, minimal metadata, no outputs.
 
     With `rel`, the cloud setup cell (id `cloud-setup`) follows the first markdown cell.
@@ -192,7 +226,7 @@ def notebook_json(cells: list[dict], rel: str | None = None, diagrams: Path | No
         if rel is not None and i == 1:
             nb.cells.append(
                 nbformat.v4.new_code_cell(
-                    cloud_cell(rel), id="cloud-setup", metadata={"tags": ["cloud-setup"]}
+                    cloud_cell(rel, gpu), id="cloud-setup", metadata={"tags": ["cloud-setup"]}
                 )
             )
         meta = {"tags": cell["tags"]} if cell["tags"] else {}
@@ -291,7 +325,7 @@ def render(chapter: Path, root: Path) -> dict[Path, str]:
     if exercises.exists():
         cells = with_exercise_links(cells, rel)
     out = {
-        chapter / "main.ipynb": notebook_json(cells, rel, chapter / "diagrams"),
+        chapter / "main.ipynb": notebook_json(cells, rel, chapter / "diagrams", needs_gpu(chapter)),
         chapter / "README.md": readme_markdown(cells, rel),
     }
     summary = summary_py(cells, rel)

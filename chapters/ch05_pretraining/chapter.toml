@@ -38,6 +38,7 @@ scale_up = "required"
 practitioner = "optional"
 
 [compute]
+notebook = "gpu"  # the Colab or Kaggle runtime the notebook needs: "cpu" or "gpu"
 full = { hardware = "rtx4090-24gb", hours = 3.0, memory_gb = 18.0, cost_usd = 1.2 }
 
 [compute.smoke]

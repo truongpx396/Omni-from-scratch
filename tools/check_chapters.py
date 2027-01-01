@@ -198,6 +198,10 @@ def check_metadata(ch: Chapter, all_ids: dict[str, float], anchors: set[str]) ->
     smoke = m["compute"].get("smoke", {})
     if smoke.get("hardware") != "laptop-cpu" or not smoke.get("minutes", 99) < 10:
         problems.append("[b] compute.smoke must be on laptop-cpu and take < 10 minutes")
+    if m["compute"].get("notebook") not in ("cpu", "gpu"):
+        problems.append(
+            '[b] compute.notebook must be "cpu" or "gpu": the cloud runtime the notebook needs'
+        )
     full = m["compute"].get("full")
     if full != "none" and not (
         isinstance(full, dict) and {"hardware", "hours", "memory_gb", "cost_usd"} <= set(full)

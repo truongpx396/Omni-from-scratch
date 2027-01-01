@@ -32,6 +32,27 @@ def test_notebook_starts_with_the_cloud_setup_cell(repo):
     compile(source, "cloud-setup", "exec")  # valid Python
 
 
+def test_cloud_cell_says_which_runtime_the_notebook_needs(repo):
+    """GPU hours go to notebooks that train; the exercises always run on a CPU."""
+
+    def cloud_source(path):
+        nb = json.loads(path.read_text(encoding="utf-8"))
+        return "".join(nb["cells"][1]["source"])
+
+    assert "NEEDS_GPU = False" in cloud_source(chapter(repo) / "main.ipynb")
+    edit_toml = chapter(repo) / "chapter.toml"
+    edit_toml.write_text(
+        edit_toml.read_text(encoding="utf-8").replace('notebook = "cpu"', 'notebook = "gpu"'),
+        encoding="utf-8",
+    )
+    build_chapters.write(build_chapters.render_all(repo), repo)
+    assert "NEEDS_GPU = True" in cloud_source(chapter(repo) / "main.ipynb")
+    assert "NEEDS_GPU = False" in cloud_source(chapter(repo) / "exercises" / "exercises.ipynb")
+    source = cloud_source(chapter(repo) / "main.ipynb")
+    assert "KEEP_RUNS_ON_DRIVE = False" in source and "MyDrive/omni-runs" in source
+    compile(source, "cloud-setup", "exec")
+
+
 def test_readme_links_to_colab_and_kaggle(repo):
     text = (chapter(repo) / "README.md").read_text(encoding="utf-8")
     title, links = text.splitlines()[1], text.splitlines()[3]

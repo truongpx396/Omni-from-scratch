@@ -149,3 +149,8 @@ def test_notebook_code_must_not_use_dunder_file(repo):
     )
     found = problems(repo)
     assert any("[p] exercises/exercises.py:" in p and "REPO_ROOT" in p for p in found)
+
+
+def test_notebook_runtime_is_required(repo):
+    edit(chapter_toml(repo), 'notebook = "cpu"', 'notebook = "tpu"')
+    assert any("compute.notebook" in p for p in problems(repo))
