@@ -13,6 +13,13 @@ chapter's `expected/PENDING` names the task, the hardware and the command.
 
 ### Added
 
+- **Cloud notebooks that work on Colab and Kaggle (#14):** every notebook, chapters and exercises,
+  was run on Colab's free T4 GPU. Chapter code trains on the GPU when there is one (`DEVICE`,
+  overridden by `OMNI_DEVICE`). Each chapter says which runtime it needs (`compute.notebook`), so
+  free GPU hours go only to notebooks that train. `KEEP_RUNS_ON_DRIVE = True` keeps checkpoints in
+  Google Drive, and `--resume auto` continues them in a new session. Diagrams are embedded
+  pictures, the Exercises section opens the exercises notebook in one click, and Python 3.11 to
+  3.13 are supported (Kaggle runs 3.11, Colab 3.13).
 - **Feedback form:** a 4-question GitHub Discussions form (clarity, exercises, time, re-reading),
   linked from every chapter, and the pilot-testing protocol for SC-001, SC-008, SC-009 and SC-013
   in `dev/LOG.md`.
@@ -87,6 +94,10 @@ chapter's `expected/PENDING` names the task, the hardware and the command.
 
 ### Fixed
 
+- Found on Colab's T4 (#14): Appendix G crashed in bf16 (now only on GPUs that have it); Chapter
+  10's FSDP round trip segfaulted on any machine with a GPU (the mesh now follows the backend);
+  Chapters 22 and 23 and two exercises notebooks stopped on `__file__`; notebooks trained on the
+  CPU even with a GPU attached.
 - `simulate` (Chapter 10) stops at once when a rank crashes, instead of waiting out its timeout.
 - Chapter 21's refusals now hold on phrasings never seen in training: it trains on seven
   phrasings instead of three (safety 87–100% over four seeds, up from 63–87%).

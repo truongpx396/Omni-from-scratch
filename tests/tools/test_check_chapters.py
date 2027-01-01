@@ -166,10 +166,12 @@ def test_chapter_needs_the_feedback_link(repo):
 def test_bold_terms_need_a_glossary_entry(repo):
     main = repo / "chapters" / "ch99_demo" / "main.py"
     text = main.read_text(encoding="utf-8").replace(
-        "you will add two numbers", "you will add two **integers** and two **sums**")
+        "you will add two numbers", "you will add two **integers** and two **sums**"
+    )
     main.write_text(text, encoding="utf-8")
     (repo / "docs" / "glossary.md").write_text(
-        "# Glossary\n\nIntro.\n\n**Integer (int).** A whole number. [99]\n", encoding="utf-8")
+        "# Glossary\n\nIntro.\n\n**Integer (int).** A whole number. [99]\n", encoding="utf-8"
+    )
     problems = [p for p in check_chapters.run_checks(repo, ["ch99"]) if "[o]" in p]
     assert problems == ["ch99: [o] bold term 'sums' is missing from docs/glossary.md"], problems
 

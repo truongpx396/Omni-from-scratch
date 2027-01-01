@@ -413,8 +413,12 @@ def term_keys(term: str) -> set[str]:
     keys = set()
     for form in (" ".join(f.split()) for f in forms):
         if form:
-            keys |= {form, re.sub(r"ies$", "y", form), re.sub(r"s$", "", form),
-                     re.sub(r"es$", "", form)}
+            keys |= {
+                form,
+                re.sub(r"ies$", "y", form),
+                re.sub(r"s$", "", form),
+                re.sub(r"es$", "", form),
+            }
     return keys
 
 
