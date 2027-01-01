@@ -183,10 +183,13 @@ from datasets import Dataset
 from trl import SFTConfig, SFTTrainer
 
 t = settings["train"]
+# bf16 only where the hardware has it (Ampere, compute capability 8.0, or newer). A T4 reports bf16
+# support, but its matrix multiplies fail in bf16, so trl's default would crash on free Colab.
+BF16 = torch.cuda.is_available() and torch.cuda.get_device_capability()[0] >= 8
 config = SFTConfig(output_dir=tempfile.mkdtemp(), max_steps=20 if SMOKE else t["max_steps"],
                    per_device_train_batch_size=t["batch_size"], learning_rate=t["lr"],
                    logging_steps=t["max_steps"] // 4, save_strategy="no", report_to=[],
-                   use_cpu=not torch.cuda.is_available())
+                   bf16=BF16, use_cpu=not torch.cuda.is_available())
 start = time.perf_counter()
 result = SFTTrainer(model=model, args=config, train_dataset=Dataset.from_list(train_rows),
                     processing_class=tok).train()
@@ -239,6 +242,7 @@ def main(argv=None):
     import tempfile
     import tomllib
 
+    import torch
     from datasets import Dataset
     from peft import LoraConfig, get_peft_model
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -260,9 +264,11 @@ def main(argv=None):
         r=s["lora"]["r"], lora_alpha=s["lora"]["alpha"], target_modules="all-linear",
         task_type="CAUSAL_LM", modules_to_save=s["lora"].get("modules_to_save")))
     steps = args.steps or s["train"]["max_steps"]
+    bf16 = torch.cuda.is_available() and torch.cuda.get_device_capability()[0] >= 8  # not a T4
     config = SFTConfig(output_dir=tempfile.mkdtemp(), max_steps=steps,
                        per_device_train_batch_size=s["train"]["batch_size"],
-                       learning_rate=s["train"]["lr"], save_strategy="no", report_to=[])
+                       learning_rate=s["train"]["lr"], save_strategy="no", report_to=[],
+                       bf16=bf16, use_cpu=not torch.cuda.is_available())
     result = SFTTrainer(model=model, args=config, train_dataset=Dataset.from_list(rows),
                         processing_class=tok).train()
     print(f"final training loss {result.training_loss:.2f}")
