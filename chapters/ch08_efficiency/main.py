@@ -299,17 +299,33 @@ import functools
 import torch
 
 from omni.core.errors import ConfigError
+from omni.train.loop import NoScaler
+
+HALF = {"bf16": torch.bfloat16, "fp16": torch.float16}
 
 
 def autocast_factory(dtype="fp32", device_type="cpu"):
     """Return a function with no arguments that opens the autocast context for `dtype`."""
     if dtype == "fp32":
         return contextlib.nullcontext
-    if dtype == "bf16":
-        return functools.partial(torch.autocast, device_type=device_type, dtype=torch.bfloat16)
+    if dtype in HALF:
+        return functools.partial(torch.autocast, device_type=device_type, dtype=HALF[dtype])
     raise ConfigError(f"precision.dtype = {dtype!r} is not supported by the training loop: "
-                      "use fp32 or bf16. fp16 needs a loss scaler; fp8 needs special kernels "
-                      "(bonus 02).")
+                      "use fp32, bf16, fp16 or auto. fp8 needs special kernels (bonus 02).")
+
+
+def make_scaler(dtype, device_type="cpu"):
+    """torch's GradScaler for fp16, whose small range turns tiny gradients into zeros; else none."""
+    return torch.amp.GradScaler(device_type) if dtype == "fp16" else NoScaler()
+
+
+def resolve_dtype(dtype, device):
+    """precision.dtype "auto": bf16 where it is fast, fp16 on other CUDA GPUs, fp32 elsewhere."""
+    if dtype != "auto":
+        return dtype
+    if fast_bf16(device):
+        return "bf16"
+    return "fp16" if torch.device(device).type == "cuda" else "fp32"
 
 
 def fast_bf16(device):
@@ -349,6 +365,33 @@ print(f"bf16 is fast here: {fast_bf16(DEVICE)}")
 # careful with `torch.cuda.is_bf16_supported()`: it says True there too, because bf16 works, only
 # slowly. So `fast_bf16` asks for compute capability 8.0 (Ampere) or newer, and the benchmark below
 # switches bf16 on only where it is fast. Always measure on the hardware you will train on.
+
+# %% [markdown]
+# ### fp16 and the loss scaler
+#
+# The T4 has fast fp16 math instead. fp16's problem is range: its smallest normal number is about
+# 6e-5, so a gradient of 1e-8 becomes exactly zero, and that weight stops learning. The fix is a
+# **loss scaler**: multiply the loss by a big factor (65,536 to start) before `backward`, so every
+# gradient is that much larger. Then divide the gradients by the same factor before clipping and
+# the update. If a gradient overflows to infinity, the scaler skips that update and halves the
+# factor; after many good steps it doubles it again.
+
+# %%
+g = torch.tensor(1e-8)
+print(f"gradient 1e-08 in fp16: {g.half().item():.1e}   "
+      f"scaled by 65536 first: {(g * 65536).half().item() / 65536:.2e}")
+
+# %% [markdown]
+# **Expected output**
+#
+# ```text
+# gradient 1e-08 in fp16: 0.0e+00   scaled by 65536 first: 1.00e-08
+# ```
+#
+# Chapter 05's loop has a `scaler` hook for this. `precision.dtype = "fp16"` turns on fp16
+# autocast and torch's `GradScaler`. `precision.dtype = "auto"` picks for you: bf16 where it is
+# fast, fp16 on older GPUs such as the T4, and fp32 on a CPU. On a free T4, pass
+# `precision.dtype=auto` to `omni train`: its fp16 math is several times faster than fp32.
 
 # %% [markdown]
 # ## 6. torch.compile
@@ -608,7 +651,7 @@ import torch
 from omni.core.device import DEVICE, capabilities
 from omni.train.loop import TrainHooks
 from omni.train.optim.build import build_optimizer
-from omni.train.precision import autocast_factory
+from omni.train.precision import autocast_factory, make_scaler, resolve_dtype
 
 
 def hooks_from_config(cfg, device=DEVICE):
@@ -627,9 +670,10 @@ def hooks_from_config(cfg, device=DEVICE):
             model.compile()
         return model
 
+    dtype = resolve_dtype(cfg.precision.dtype, device)  # "auto" -> bf16, fp16 or fp32 here
     return TrainHooks(wrap_model=wrap_model, build_optimizer=build_optimizer,
-                      autocast=autocast_factory(cfg.precision.dtype, device.type),
-                      compile_model=compile_model)
+                      autocast=autocast_factory(dtype, device.type),
+                      scaler=make_scaler(dtype, device.type), compile_model=compile_model)
 
 # %% [markdown]
 # Train the same model twice with Chapter 05's `train`: once with AdamW, once with Muon. Only the

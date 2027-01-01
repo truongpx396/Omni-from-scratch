@@ -88,7 +88,7 @@ warmup_steps = 200
 grad_clip = 1.0
 
 [precision]
-dtype = "bf16"               # fp32 | bf16 | fp8 (pro tier, H100 only)
+dtype = "bf16"               # fp32 | bf16 | fp16 (with a loss scaler) | auto | fp8 (pro tier, H100 only)
 compile = true
 attention = "sdpa"           # naive | sdpa
 
@@ -147,5 +147,7 @@ backend = "jsonl"            # jsonl (always) | wandb (optional)
 - `reused:*` values must be in `omni/components.toml`. In an `all_from_scratch` config, any
   `reused:*` value is an error.
 - `precision.dtype = "fp8"` requires `run.tier = "pro"` or `custom` and an FP8-capable GPU.
+- `precision.dtype = "auto"` resolves per device: bf16 where it is fast (compute capability 8.0+), fp16
+  with a loss scaler on other CUDA GPUs (such as the free T4), fp32 on a CPU.
 - Smoke configs: the estimated runtime on `laptop-cpu` must be < 10 min (estimator in
   `omni/core/estimate.py`; checked in CI by actually running).
