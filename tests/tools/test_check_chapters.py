@@ -137,3 +137,20 @@ def test_docs_and_readme_only_appendices_are_checked(repo):
     found = problems(repo)
     assert any("docs/bad.md" in p and "simply" in p for p in found)
     assert any("appendix/B_math/README.md" in p and "obviously" in p for p in found)
+
+
+def test_notebook_code_must_not_use_dunder_file(repo):
+    """Colab, Kaggle and Jupyter do not define __file__, so the notebook would stop there."""
+    exercises = repo / "chapters" / "ch99_demo" / "exercises" / "exercises.py"
+    exercises.write_text(
+        exercises.read_text(encoding="utf-8") + "\n# %%\nfrom pathlib import Path\n\n"
+        "HERE = Path(__file__).parent\n",
+        encoding="utf-8",
+    )
+    found = problems(repo)
+    assert any("[p] exercises/exercises.py:" in p and "REPO_ROOT" in p for p in found)
+
+
+def test_notebook_runtime_is_required(repo):
+    edit(chapter_toml(repo), 'notebook = "cpu"', 'notebook = "tpu"')
+    assert any("compute.notebook" in p for p in problems(repo))

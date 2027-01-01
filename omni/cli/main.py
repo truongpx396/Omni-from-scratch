@@ -59,7 +59,14 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     """Parse arguments and run the chosen command; return its exit code."""
     parser = build_parser()
-    args = parser.parse_args(argv)
+    args, extra = parser.parse_known_args(argv)
+    # Python 3.11's argparse gives `overrides` its (empty) value at the stage name, so overrides
+    # written after an option (`omni train pretrain --config c.toml optim.lr=3e-4`) come back
+    # unparsed. Python 3.12 fixed this; here they join the overrides on every version.
+    if extra and hasattr(args, "overrides") and not any(e.startswith("-") for e in extra):
+        args.overrides = [*(args.overrides or []), *extra]
+    elif extra:
+        parser.error(f"unrecognized arguments: {' '.join(extra)}")
     if not getattr(args, "handler", None):
         parser.print_help()
         return EXIT_USAGE

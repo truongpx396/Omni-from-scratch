@@ -4,6 +4,7 @@
 import json
 import shutil
 
+from omni.core.device import DEVICE
 from omni.core.logging import make_run_dir
 from omni.core.seed import seed_everything
 from omni.data.prepare_text import prepare_shards
@@ -33,7 +34,7 @@ def prepared_data(cfg, run_dir):
     return tok
 
 
-def run(cfg, resume=None, hooks=None, device="cpu"):
+def run(cfg, resume=None, hooks=None, device=DEVICE):
     """Tokenizer -> token shards -> GPT -> train. Returns the training summary."""
     seed_everything(cfg.run.seed)
     run_dir = make_run_dir(cfg)

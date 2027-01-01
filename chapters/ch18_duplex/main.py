@@ -434,6 +434,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from omni.core.device import DEVICE
 from omni.data.multimodal.synth_duplex import NO_WORD, WORDS, make_dialogue
 from omni.nn.modern.model import ModernBlock, ModernConfig
 from omni.nn.modern.rmsnorm import RMSNorm
@@ -493,10 +494,11 @@ class DuplexBatches:
 
     @torch.no_grad()
     def encode(self, tracks):
-        """(B, samples) tracks -> codes (B, K, frames)."""
-        return self.codec.encode(torch.as_tensor(tracks))[:, :self.K]
+        """(B, samples) tracks -> codes (B, K, frames) on the CPU; the codec runs where it is."""
+        device = next(self.codec.parameters()).device
+        return self.codec.encode(torch.as_tensor(tracks).to(device))[:, :self.K].cpu()
 
-    def get_batch(self, split, batch_size, seq_len=None, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len=None, device=DEVICE):
         """Random dialogues (training) or a fixed set (validation)."""
         import numpy as np
         rng = self.rng if split == "train" else random.Random(10**6)
@@ -520,7 +522,7 @@ class DuplexBatches:
 # choices back in, exactly as it would in a real call.
 
 # %% tags=["export=omni/audio/duplex.py"]
-def train_duplex(cfg, codec, resume=None, hooks=None, device="cpu"):
+def train_duplex(cfg, codec, resume=None, hooks=None, device=DEVICE):
     """Train a full-duplex model on generated dialogues; return (model, data, summary)."""
     from omni.core.logging import make_run_dir
     from omni.core.seed import seed_everything
@@ -528,6 +530,7 @@ def train_duplex(cfg, codec, resume=None, hooks=None, device="cpu"):
 
     seed_everything(cfg.run.seed)
     t = cfg.talker
+    codec.to(device)  # every batch is encoded fresh: on a GPU this is most of the speed-up
     data = DuplexBatches(codec, t.n_codebooks, cfg.run.seed)
     model = DuplexModel(t.n_codebooks, data.codec_size(), t.d_model, t.n_layers, t.n_heads)
     return model, data, train(model, data, cfg, hooks, make_run_dir(cfg), resume, device)
@@ -537,14 +540,16 @@ def train_duplex(cfg, codec, resume=None, hooks=None, device="cpu"):
 def run_live(model, user_codes):
     """Run the model frame by frame on the user's codes (K, T); return its codes and words."""
     model.eval()
+    device = next(model.parameters()).device  # the inputs go where the model is
+    user_codes = user_codes.to(device)
     K, T = user_codes.shape
-    own = torch.full((1, K, 1), model.V)
-    words = torch.full((1, 1), NO_WORD + 1)
+    own = torch.full((1, K, 1), model.V, device=device)
+    words = torch.full((1, 1), NO_WORD + 1, device=device)
     for t in range(T):
         (codes, word), _ = model({"user": user_codes[None, :, :t + 1], "own": own, "words": words})
         own = torch.cat([own, codes[0, :, -1].argmax(-1).view(1, K, 1)], dim=2)
         words = torch.cat([words, word[0, -1].argmax().view(1, 1)], dim=1)
-    return own[0, :, 1:], words[0, 1:].tolist()
+    return own[0, :, 1:].cpu(), words[0, 1:].tolist()
 
 # %% [markdown]
 # Scoring a run: how many replies are the right word, how fast the model stops after a cut, and
@@ -647,9 +652,10 @@ print(f"full duplex: answers {300 + 80 * float(np.median(scores['answer frames']
 # %% tags=["export=omni/train/stages/duplex.py"]
 from omni.audio.duplex import train_duplex
 from omni.audio.talker import load_codec
+from omni.core.device import DEVICE
 
 
-def run(cfg, resume=None, hooks=None, device="cpu"):
+def run(cfg, resume=None, hooks=None, device=DEVICE):
     """Full duplex: one model listens and speaks at once, and yields when interrupted."""
     return train_duplex(cfg, load_codec(cfg.talker.codec, cfg), resume, hooks, device)[2]
 

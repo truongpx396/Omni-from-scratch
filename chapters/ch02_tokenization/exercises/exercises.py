@@ -7,18 +7,18 @@
 # %% [markdown]
 # # Chapter 02 exercises
 #
-# Fill in each `TODO`. Then run this file. Each check prints "pass" or tells you what is wrong.
+# Fill in each `TODO`, then run this file (in a notebook: run all cells). Each check prints
+# "pass" or tells you what is wrong.
 # The worked answers live in `../solutions/solutions.py`. Try for 15 minutes before you peek.
 
 # %% [markdown]
 # Setup: a small tokenizer trained on the start of the bundled sample.
 
 # %%
-from pathlib import Path
-
+from omni.core.paths import REPO_ROOT
 from omni.tokenizers.bpe import SPECIAL_TOKENS, BPETokenizer
 
-SAMPLE = Path(__file__).resolve().parents[3] / "data/samples/text/fineweb_edu_sample.txt"
+SAMPLE = REPO_ROOT / "data/samples/text/fineweb_edu_sample.txt"
 tok = BPETokenizer.train(SAMPLE.read_text(encoding="utf-8")[:200_000], vocab_size=1024)
 
 # %% [markdown]

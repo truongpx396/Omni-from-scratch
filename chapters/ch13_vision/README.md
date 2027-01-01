@@ -508,6 +508,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
+from omni.core.device import DEVICE
 from omni.data.multimodal.image_text import load_records, make_scene
 
 IGNORE = -100  # a label with this value adds nothing to the loss
@@ -573,7 +574,7 @@ class ImageTextBatches:
             out += [(f"<|image|>{qa['q']}", " " + qa["a"]) for qa in record.get("qa", [])]
         return out
 
-    def get_batch(self, split, batch_size, seq_len=None, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len=None, device=DEVICE):
         """One random (prompt, answer) pair for each of batch_size images."""
         if split == "train" and self.train is None:
             chosen = [make_scene(self.rng.randrange(10**6)) for _ in range(batch_size)]
@@ -630,6 +631,7 @@ import torch
 import torch.nn as nn
 from safetensors.torch import load_file
 
+from omni.core.device import DEVICE
 from omni.core.logging import make_run_dir
 from omni.core.seed import seed_everything
 from omni.data.multimodal.collate import ImageTextBatches, build_example, to_images
@@ -706,6 +708,7 @@ def answer(model, tok, media, prompt, max_new_tokens=16):
     counts = {f"<|{name}|>": c.n_tokens_for(media[name])
               for name, c in model.connectors.items() if name in media}
     device = next(model.parameters()).device
+    media = {name: x.to(device) for name, x in media.items()}  # the inputs go where the model is
     ids = torch.tensor([build_example(tok, prompt, "", counts)[0]], device=device)  # the prompt
     cache = model.lm.new_cache()
     logits, _ = model({"input_ids": ids, **media}, cache=cache)
@@ -828,7 +831,7 @@ def stage_tokenizer(cfg, run_dir, corpus=media_text):
     return tok
 
 
-def train_vlm(cfg, task, resume=None, hooks=None, device="cpu"):
+def train_vlm(cfg, task, resume=None, hooks=None, device=DEVICE):
     """Train a vision-language model on 'caption', 'qa' or 'both'; return (model, tok, summary)."""
     seed_everything(cfg.run.seed)
     run_dir = make_run_dir(cfg)
@@ -1073,10 +1076,11 @@ Both call `train_vlm` with a different task. These become `omni/train/stages/ali
 `omni/train/stages/vlm_sft.py`.
 
 ```python
+from omni.core.device import DEVICE
 from omni.vision.vlm import train_vlm
 
 
-def run(cfg, resume=None, hooks=None, device="cpu"):
+def run(cfg, resume=None, hooks=None, device=DEVICE):
     """Alignment: encoder and language model frozen; the projector learns from captions."""
     cfg.train.freeze = sorted(set(cfg.train.freeze) | {"lm", "vision.encoder"})
     return train_vlm(cfg, "caption", resume, hooks, device)[2]
@@ -1085,10 +1089,11 @@ def run(cfg, resume=None, hooks=None, device="cpu"):
 The second stage keeps whatever `train.freeze` and `vision.freeze_encoder` say.
 
 ```python
+from omni.core.device import DEVICE
 from omni.vision.vlm import train_vlm
 
 
-def run(cfg, resume=None, hooks=None, device="cpu"):
+def run(cfg, resume=None, hooks=None, device=DEVICE):
     """Instruction tuning: the projector and the language model learn to answer questions."""
     return train_vlm(cfg, "qa", resume, hooks, device)[2]
 ```
@@ -1197,6 +1202,8 @@ loss 5.97 -> 0.34, held-out question accuracy 75%
 - Align with everything frozen but the projector, then tune the model to answer questions.
 
 ## Exercises
+
+[Open the exercises in Colab](https://colab.research.google.com/github/truongpx396/Omni-from-scratch/blob/main/chapters/ch13_vision/exercises/exercises.ipynb) · [Open them in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/truongpx396/Omni-from-scratch/blob/main/chapters/ch13_vision/exercises/exercises.ipynb)
 
 Open `exercises/exercises.py`. Try each one before you look at `solutions/solutions.py`.
 

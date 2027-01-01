@@ -68,3 +68,8 @@ def main(argv=None):
 # - Small examples are easy to check by hand.
 # - Tests compare your code with a trusted answer.
 # - The summary script runs the whole chapter.
+
+# %% [markdown]
+# ## Exercises
+#
+# Open `exercises/exercises.py`. Try each one before you look at `solutions/solutions.py`.

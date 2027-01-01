@@ -7,8 +7,10 @@ import time
 
 import torch
 
+from omni.core.device import DEVICE
 
-def peak_memory_mb(device="cpu"):
+
+def peak_memory_mb(device=DEVICE):
     """Peak memory so far: CUDA's allocator counter, or the process's peak resident size."""
     if str(device).startswith("cuda"):
         return torch.cuda.max_memory_allocated() / 2**20

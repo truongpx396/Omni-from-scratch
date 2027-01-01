@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Learn to build an efficient omni model (text, image, audio, video in; text and speech out) from scratch."
 readme = "README.md"
 license = "Apache-2.0"
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.11,<3.14"
 # Core: everything the learning path needs. Plain PyTorch, no high-level training libraries.
 dependencies = [
     "torch>=2.14",
@@ -55,7 +55,7 @@ markers = [
 
 [tool.ruff]
 line-length = 100
-target-version = "py312"
+target-version = "py311"  # the oldest supported Python (Kaggle runs 3.11)
 extend-exclude = ["*.ipynb", "chapters/*/summary.py", "specs", ".specify"]
 
 [tool.ruff.format]

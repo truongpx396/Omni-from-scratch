@@ -745,6 +745,7 @@ chapter, because Chapter 05's stage only knows the older model.
 ```python
 import shutil
 
+from omni.core.device import DEVICE
 from omni.core.logging import make_run_dir
 from omni.core.seed import seed_everything
 from omni.data.text import TokenData
@@ -753,7 +754,7 @@ from omni.train.loop import train
 from omni.train.stages.pretrain import prepared_data
 
 
-def run(cfg, resume=None, hooks=None, device="cpu"):
+def run(cfg, resume=None, hooks=None, device=DEVICE):
     """Tokenizer -> token shards -> ModernGPT -> train. Returns the training summary."""
     seed_everything(cfg.run.seed)
     run_dir = make_run_dir(cfg)
@@ -832,6 +833,8 @@ Compare with Chapter 05's smoke run: same data, size and steps, a lower validati
 - Measure every change with the same data and steps, and repeat it with several seeds.
 
 ## Exercises
+
+[Open the exercises in Colab](https://colab.research.google.com/github/truongpx396/Omni-from-scratch/blob/main/chapters/ch06_modern_arch/exercises/exercises.ipynb) · [Open them in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/truongpx396/Omni-from-scratch/blob/main/chapters/ch06_modern_arch/exercises/exercises.ipynb)
 
 Open `exercises/exercises.py`. Try each one before you look at `solutions/solutions.py`.
 

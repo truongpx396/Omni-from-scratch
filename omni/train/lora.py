@@ -2,12 +2,12 @@
 """Library code from chapters/ch11_sft_lora (see its README for the explanation)."""
 
 import copy
-import math
 
 import torch
 import torch.nn as nn
 
 from omni.core.checkpoint import save_checkpoint
+from omni.core.device import DEVICE
 from omni.core.logging import make_run_dir
 from omni.core.seed import seed_everything
 from omni.train.loop import train
@@ -23,8 +23,9 @@ class LoRALinear(nn.Module):
     def __init__(self, base, r=8, alpha=16, dropout=0.0):
         super().__init__()
         self.base, self.scale, self.merged = base, alpha / r, False
-        self.A = nn.Parameter(torch.randn(r, base.in_features) / math.sqrt(base.in_features))
-        self.B = nn.Parameter(torch.zeros(base.out_features, r))
+        like = {"device": base.weight.device, "dtype": base.weight.dtype}  # where the base layer is
+        self.A = nn.Parameter(torch.randn(r, base.in_features, **like) / base.in_features**0.5)
+        self.B = nn.Parameter(torch.zeros(base.out_features, r, **like))
         self.drop = nn.Dropout(dropout)
         base.weight.requires_grad_(False)
 
@@ -101,7 +102,7 @@ def strip_adapters(model):
     return model
 
 
-def train_lora(cfg, resume=None, hooks=None, device="cpu"):
+def train_lora(cfg, resume=None, hooks=None, device=DEVICE):
     """Train a LoRA adapter on train.init_from; returns (model, tokenizer, data, summary)."""
     seed_everything(cfg.run.seed)
     model, tok = load_base(cfg, device)

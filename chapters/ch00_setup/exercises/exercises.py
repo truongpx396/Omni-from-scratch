@@ -7,16 +7,17 @@
 # %% [markdown]
 # # Chapter 00 exercises
 #
-# Fill in each `TODO`. Then run this file. Each check prints "pass" or tells you what is wrong.
+# Fill in each `TODO`, then run this file (in a notebook: run all cells). Each check prints
+# "pass" or tells you what is wrong.
 # The worked answers live in `../solutions/solutions.py`. Try for 10 minutes before you peek.
 
 # %% [markdown]
 # Setup: the paths these exercises use.
 
 # %%
-from pathlib import Path
+from omni.core.paths import REPO_ROOT
 
-CHAPTERS = Path(__file__).resolve().parents[2]
+CHAPTERS = REPO_ROOT / "chapters"
 PILOT_CONFIG = CHAPTERS / "ch03_attention" / "configs" / "smoke.toml"
 
 # %% [markdown]

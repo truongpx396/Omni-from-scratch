@@ -7,7 +7,8 @@
 # %% [markdown]
 # # Appendix A exercises
 #
-# Fill in each `TODO`. Then run this file. Each check prints "pass" or tells you what is wrong.
+# Fill in each `TODO`, then run this file (in a notebook: run all cells). Each check prints
+# "pass" or tells you what is wrong.
 
 # %% [markdown]
 # Setup: PyTorch.

@@ -279,9 +279,13 @@ from omni.train.distributed.ddp import broadcast_parameters
 
 
 def device_mesh(world):
-    """A one-dimensional mesh of all ranks, on GPUs if there are any, else on the CPU."""
+    """A one-dimensional mesh of all ranks: on GPUs with nccl, on the CPU with gloo.
+
+    Ask the backend, not torch.cuda: simulated ranks (gloo) on a machine with a GPU still hold CPU
+    tensors, and a GPU mesh over them crashes.
+    """
     from torch.distributed.device_mesh import init_device_mesh
-    return init_device_mesh("cuda" if torch.cuda.is_available() else "cpu", (world,))
+    return init_device_mesh("cuda" if dist.get_backend() == "nccl" else "cpu", (world,))
 
 
 def fully_sharded(model, mesh=None):
@@ -839,10 +843,11 @@ def loop_matches_single(rank, world, strategy):
     cfg.train.max_steps, cfg.train.batch_size, cfg.eval.every_steps, cfg.eval.iters = 5, 8, 5, 1
     cfg.optim.warmup_steps, cfg.optim.schedule, cfg.optim.lr = 0, "constant", 0.01
     single = Regression()
-    expected = train(single, HalfBatch(0, 1), cfg)["losses"]
+    expected = train(single, HalfBatch(0, 1), cfg, device="cpu")["losses"]  # gloo: CPU tensors
     cfg.parallel.strategy = strategy
     model = Regression()
-    mine = train(model, HalfBatch(rank, world), cfg, distributed_hooks(cfg, TrainHooks()))["losses"]
+    hooks = distributed_hooks(cfg, TrainHooks())
+    mine = train(model, HalfBatch(rank, world), cfg, hooks, device="cpu")["losses"]
     mine = torch.tensor(mine)
     dist.all_reduce(mine)  # each rank's loss covers half the batch: average them
     return torch.allclose(mine / world, torch.tensor(expected), atol=1e-5)
@@ -873,7 +878,8 @@ def run_rank(rank, world, config_path, overrides=()):
     cfg.run.seed += rank  # different batches on each rank; the weights start equal anyway
     if rank:
         cfg.run.name = f"{cfg.run.name}-rank{rank}"
-    device = f"cuda:{rank % torch.cuda.device_count()}" if torch.cuda.is_available() else "cpu"
+    on_gpu = dist.get_backend() == "nccl"  # gloo (--simulate, or no GPU) joins CPU processes
+    device = f"cuda:{rank % torch.cuda.device_count()}" if on_gpu else "cpu"
     hooks = distributed_hooks(cfg, hooks_from_config(cfg, device))
     summary = stages.load_stage(cfg.train.stage).run(cfg, hooks=hooks, device=device)
     return summary["final_loss"]
@@ -981,6 +987,8 @@ main(["--world-size", str(WORLDS[-1]), "run.out_dir=../../runs", "run.name=ch10-
 - Context parallelism passes key-value chunks around a ring; expert parallelism uses all-to-all.
 
 ## Exercises
+
+[Open the exercises in Colab](https://colab.research.google.com/github/truongpx396/Omni-from-scratch/blob/main/chapters/ch10_distributed/exercises/exercises.ipynb) · [Open them in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/truongpx396/Omni-from-scratch/blob/main/chapters/ch10_distributed/exercises/exercises.ipynb)
 
 Open `exercises/exercises.py`. Try each one before you look at `solutions/solutions.py`.
 

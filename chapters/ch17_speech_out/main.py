@@ -261,6 +261,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from omni.audio.delay_pattern import build_delay
+from omni.core.device import DEVICE
 from omni.nn.modern.model import ModernBlock, ModernConfig
 from omni.nn.modern.rmsnorm import RMSNorm
 
@@ -359,11 +360,12 @@ class SpokenAnswers:
         if text not in self.cache:
             hop = round(self.codec.sample_rate / self.codec.frame_rate)
             wav = torch.as_tensor(speak(text, self.codec.sample_rate, hop=hop))[None]
+            wav = wav.to(next(self.codec.parameters()).device)  # encode where the codec lives
             with torch.no_grad():
                 self.cache[text] = self.codec.encode(wav)[0, :self.model.talker.K].cpu()
         return self.cache[text]
 
-    def get_batch(self, split, batch_size, seq_len=None, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len=None, device=DEVICE):
         """Random answers (training) or a fixed list (validation)."""
         rng = self.rng if split == "train" else random.Random(10**6)
         texts = [self.answers(rng) for _ in range(batch_size)]
@@ -407,7 +409,7 @@ def codebook_size(codec):
 # The training function. It returns everything the rest of the chapter needs.
 
 # %% tags=["export=omni/audio/talker.py"]
-def train_talker(cfg, codec=None, resume=None, hooks=None, device="cpu"):
+def train_talker(cfg, codec=None, resume=None, hooks=None, device=DEVICE):
     """Train a Talker on spoken answers; return (model, tok, codec, data, summary)."""
     import shutil
 
@@ -492,6 +494,9 @@ def pick(logits, temperature=0.0, generator=None):
     if temperature <= 0:
         return logits.argmax(-1)
     probs = torch.softmax(logits / temperature, dim=-1)
+    if generator is not None and generator.device != probs.device:  # a seeded CPU generator
+        return torch.multinomial(probs.to(generator.device), 1, generator=generator)[:, 0].to(
+            probs.device)
     return torch.multinomial(probs, 1, generator=generator)[:, 0]
 
 
@@ -549,9 +554,10 @@ def stream_audio(model, codec, ids, chunk_frames=2, **kwargs):
     frames, sent = [], 0
 
     def decoded():
-        """The waveform of all frames so far."""
+        """The waveform of all frames so far, on the CPU (it goes to a speaker or a file)."""
+        device = next(codec.parameters()).device
         with torch.no_grad():
-            return codec.decode(torch.stack(frames, dim=1)[None].cpu())[0]
+            return codec.decode(torch.stack(frames, dim=1)[None].to(device))[0].cpu()
 
     for frame in stream_frames(model, ids, **kwargs):
         frames.append(frame)
@@ -652,9 +658,10 @@ print(f"{text!r}: first audio after {report['first_audio_ms']:.0f} ms; {len(audi
 
 # %% tags=["export=omni/train/stages/talker.py"]
 from omni.audio.talker import train_talker
+from omni.core.device import DEVICE
 
 
-def run(cfg, resume=None, hooks=None, device="cpu"):
+def run(cfg, resume=None, hooks=None, device=DEVICE):
     """Train a Talker that speaks the frozen Thinker's answers in codec frames."""
     return train_talker(cfg, resume=resume, hooks=hooks, device=device)[4]
 

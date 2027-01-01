@@ -2,12 +2,13 @@
 """Library code from chapters/ch22_eval (see its README for the explanation)."""
 
 import json
-from pathlib import Path
 
 import torch
 
+from omni.core.paths import REPO_ROOT
+
 MODEL_KINDS, GROUP = {"text", "chat"}, "text"
-DATA = Path(__file__).resolve().parents[3] / "data" / "samples" / "text" / "core_mini.jsonl"
+DATA = REPO_ROOT / "data" / "samples" / "text" / "core_mini.jsonl"
 
 
 @torch.no_grad()

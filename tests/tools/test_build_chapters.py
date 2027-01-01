@@ -1,5 +1,6 @@
 """Tests for tools/build_chapters.py (task T015)."""
 
+import base64
 import json
 import subprocess
 import sys
@@ -31,12 +32,88 @@ def test_notebook_starts_with_the_cloud_setup_cell(repo):
     compile(source, "cloud-setup", "exec")  # valid Python
 
 
+def test_cloud_cell_says_which_runtime_the_notebook_needs(repo):
+    """GPU hours go to notebooks that train; the exercises always run on a CPU."""
+
+    def cloud_source(path):
+        nb = json.loads(path.read_text(encoding="utf-8"))
+        return "".join(nb["cells"][1]["source"])
+
+    assert "NEEDS_GPU = False" in cloud_source(chapter(repo) / "main.ipynb")
+    edit_toml = chapter(repo) / "chapter.toml"
+    edit_toml.write_text(
+        edit_toml.read_text(encoding="utf-8").replace('notebook = "cpu"', 'notebook = "gpu"'),
+        encoding="utf-8",
+    )
+    build_chapters.write(build_chapters.render_all(repo), repo)
+    assert "NEEDS_GPU = True" in cloud_source(chapter(repo) / "main.ipynb")
+    assert "NEEDS_GPU = False" in cloud_source(chapter(repo) / "exercises" / "exercises.ipynb")
+    source = cloud_source(chapter(repo) / "main.ipynb")
+    assert "KEEP_RUNS_ON_DRIVE = False" in source and "MyDrive/omni-runs" in source
+    compile(source, "cloud-setup", "exec")
+
+
 def test_readme_links_to_colab_and_kaggle(repo):
     text = (chapter(repo) / "README.md").read_text(encoding="utf-8")
     title, links = text.splitlines()[1], text.splitlines()[3]
     assert title == "# Chapter 99: Adding numbers"
     assert "colab.research.google.com/github/" in links and "chapters/ch99_demo/main.ipynb" in links
     assert "kaggle.com/kernels/welcome?src=https://github.com/" in links
+
+
+def test_exercises_section_links_to_the_exercises_notebook(repo):
+    """In Colab or Kaggle, the end of a chapter opens its exercises in one click."""
+    exercises = "chapters/ch99_demo/exercises/exercises.ipynb"
+    readme = (chapter(repo) / "README.md").read_text(encoding="utf-8")
+    nb = json.loads((chapter(repo) / "main.ipynb").read_text(encoding="utf-8"))
+    cell = next(
+        "".join(c["source"]) for c in nb["cells"] if "".join(c["source"]).startswith("## Exercises")
+    )
+    for text in (readme.split("## Exercises", 1)[1], cell):
+        links = text.split("\n")[2]
+        assert links.startswith("[Open the exercises in Colab](https://colab.research.google.com/")
+        assert exercises in links and "kaggle.com/kernels/welcome?src=https://github.com/" in links
+
+
+DIAGRAM = "## Plan\n\n```mermaid\nflowchart LR\n    A[Text] --> B[Model]\n```\n\nDone."
+CODE = "flowchart LR\n    A[Text] --> B[Model]"
+SVG = b'<svg xmlns="http://www.w3.org/2000/svg"><text>Text, Model</text></svg>'
+
+
+def test_notebook_diagrams_are_pictures(tmp_path):
+    """Colab shows ```mermaid as code, so notebooks get a picture; the alt text names the boxes."""
+    linked = build_chapters.mermaid_as_picture(DIAGRAM, tmp_path)
+    code = base64.urlsafe_b64encode(CODE.encode()).decode()
+    assert linked == f"## Plan\n\n![Diagram: Text, Model](https://mermaid.ink/svg/{code})\n\nDone."
+
+    build_chapters.diagram_file(tmp_path, CODE).write_bytes(SVG)
+    embedded = build_chapters.mermaid_as_picture(DIAGRAM, tmp_path)
+    data = base64.b64encode(SVG).decode()
+    picture = f"![Diagram: Text, Model](data:image/svg+xml;base64,{data})"
+    assert embedded == f"## Plan\n\n{picture}\n\nDone."
+
+
+def test_render_diagrams_stores_new_pictures_and_drops_old_ones(repo, capsys):
+    source = chapter(repo) / "main.py"
+    source.write_text(
+        source.read_text(encoding="utf-8")
+        + "\n# %% [markdown]\n# ## Plan\n#\n# ```mermaid\n# flowchart LR\n"
+        "#     A[Text] --> B[Model]\n# ```\n",
+        encoding="utf-8",
+    )
+    stale = chapter(repo) / "diagrams" / "000000000000.svg"
+    stale.parent.mkdir()
+    stale.write_bytes(SVG)
+    assert build_chapters.main(["--root", str(repo), "--check"]) == 3
+    assert "missing diagram picture: chapters/ch99_demo/diagrams/" in capsys.readouterr().out
+
+    assert build_chapters.render_diagrams(repo, fetch=lambda code: SVG) == 1
+    assert not stale.exists()
+    assert build_chapters.diagram_file(chapter(repo) / "diagrams", CODE).read_bytes() == SVG
+    build_chapters.write(build_chapters.render_all(repo), repo)
+    assert build_chapters.main(["--root", str(repo), "--check"]) == 0
+    notebook = (chapter(repo) / "main.ipynb").read_text(encoding="utf-8")
+    assert "data:image/svg+xml;base64," in notebook
 
 
 def test_readme_is_marked_generated(repo):

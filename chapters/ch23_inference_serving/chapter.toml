@@ -39,6 +39,7 @@ scale_up = "required"
 practitioner = "required"
 
 [compute]
+notebook = "cpu"  # the Colab or Kaggle runtime the notebook needs: "cpu" or "gpu"
 full = "none"  # no training; serving the full Thinker-Talker needs one 24 GB GPU for SC-005's latency
 
 [compute.smoke]

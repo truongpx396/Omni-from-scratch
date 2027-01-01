@@ -33,6 +33,7 @@ scale_up = "required"
 practitioner = "optional"
 
 [compute]
+notebook = "cpu"  # the Colab or Kaggle runtime the notebook needs: "cpu" or "gpu"
 full = "none"  # no training in this chapter
 
 [compute.smoke]

@@ -18,6 +18,9 @@ def pick(logits, temperature, generator=None):
     if temperature == 0:
         return logits.argmax(dim=-1, keepdim=True)
     probs = F.softmax(logits.float() / temperature, dim=-1)
+    if generator is not None and generator.device != probs.device:  # a seeded CPU generator
+        picked = torch.multinomial(probs.to(generator.device), 1, generator=generator)
+        return picked.to(probs.device)
     return torch.multinomial(probs, 1, generator=generator)
 
 

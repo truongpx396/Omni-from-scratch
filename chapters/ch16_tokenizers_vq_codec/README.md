@@ -100,6 +100,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from omni.core.device import DEVICE
+
 
 class VectorQuantizer(nn.Module):
     """Snap vectors to the nearest of n_codes codebook entries (EMA updates, straight-through)."""
@@ -236,7 +238,7 @@ class SceneImages:
         import random
         self.size, self.rng, self.meta = size, random.Random(seed), {}
 
-    def get_batch(self, split, batch_size, seq_len=None, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len=None, device=DEVICE):
         """Fresh scenes for training; a fixed set for validation."""
         from omni.data.multimodal.collate import to_images
         from omni.data.multimodal.image_text import make_scene
@@ -247,7 +249,7 @@ class SceneImages:
         return images.to(device), images.to(device)
 
 
-def train_vq_image(cfg, resume=None, hooks=None, device="cpu"):
+def train_vq_image(cfg, resume=None, hooks=None, device=DEVICE):
     """Train an image VQ-VAE on shape scenes; return (model, summary)."""
     from omni.core.logging import make_run_dir
     from omni.core.seed import seed_everything
@@ -469,6 +471,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from omni.audio.losses import multi_scale_stft_loss
+from omni.core.device import DEVICE
 from omni.tokenizers.rvq import ResidualVQ
 
 
@@ -541,7 +544,7 @@ class AudioCrops:
         self.records = None if source.startswith("synthetic:") else load_audio_records(source)
         self.source, self.rng, self.meta = source, random.Random(seed), {}
 
-    def get_batch(self, split, batch_size, seq_len=None, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len=None, device=DEVICE):
         """Random crops (training) or the start of fixed clips (validation)."""
         from omni.data.multimodal.audio_text import synthetic
         rng = self.rng if split == "train" else random.Random(10**6)
@@ -556,7 +559,7 @@ class AudioCrops:
         return crops, crops
 
 
-def train_codec(cfg, resume=None, hooks=None, device="cpu"):
+def train_codec(cfg, resume=None, hooks=None, device=DEVICE):
     """Train a speech codec from scratch on data.path; return (model, data, summary)."""
     from omni.core.logging import make_run_dir
     from omni.core.seed import seed_everything
@@ -717,10 +720,11 @@ Two stages wrap the training functions: `omni train vq` for the image tokenizer 
 `omni/train/stages/codec.py`.
 
 ```python
+from omni.core.device import DEVICE
 from omni.tokenizers.vq import train_vq_image
 
 
-def run(cfg, resume=None, hooks=None, device="cpu"):
+def run(cfg, resume=None, hooks=None, device=DEVICE):
     """Train an image tokenizer (VQ-VAE) on shape scenes."""
     return train_vq_image(cfg, resume, hooks, device)[1]
 ```
@@ -729,10 +733,11 @@ The speech codec stage trains on `data.path`: synthetic tone speech, or a `trans
 corpus such as LibriSpeech.
 
 ```python
+from omni.core.device import DEVICE
 from omni.tokenizers.codec_scratch import train_codec
 
 
-def run(cfg, resume=None, hooks=None, device="cpu"):
+def run(cfg, resume=None, hooks=None, device=DEVICE):
     """Train a speech codec from scratch: convolutions, residual quantizer, spectral loss."""
     return train_codec(cfg, resume, hooks, device)[2]
 ```
@@ -811,6 +816,8 @@ loss 3.17 -> 1.75; spectral loss: silence 4.52, codec 1.20 (1 codebook 1.24, all
 - A codec at 12.5 frames per second gives sequences short enough for a language model to write.
 
 ## Exercises
+
+[Open the exercises in Colab](https://colab.research.google.com/github/truongpx396/Omni-from-scratch/blob/main/chapters/ch16_tokenizers_vq_codec/exercises/exercises.ipynb) · [Open them in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/truongpx396/Omni-from-scratch/blob/main/chapters/ch16_tokenizers_vq_codec/exercises/exercises.ipynb)
 
 Open `exercises/exercises.py`. Try each one before you look at `solutions/solutions.py`.
 

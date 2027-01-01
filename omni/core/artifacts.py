@@ -21,8 +21,8 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 from omni.core.errors import ArtifactError
+from omni.core.paths import REPO_ROOT
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MANIFEST = REPO_ROOT / "artifacts" / "manifest.toml"
 PICKLE_SUFFIXES = {".bin", ".pt", ".pth", ".ckpt", ".pkl", ".pickle"}
 CHUNK = 1 << 20

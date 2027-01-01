@@ -18,10 +18,28 @@ on them.
 Kaggle needs a phone-verified account for GPUs and Internet access. Turn both on in the notebook's
 settings panel. Amazon SageMaker Studio Lab stopped taking new users in 2026.
 
+**Pick the runtime before you run anything.** Free GPU hours are limited, and Colab counts them
+for as long as a GPU runtime is connected, used or not. So use a GPU only for the notebooks that
+train models:
+
+| Runtime | Notebooks |
+|---|---|
+| GPU (Colab: *Runtime → Change runtime type → T4 GPU*; Kaggle: *Settings → Accelerator → GPU T4*) | Chapters 05, 06, 08, 09 and 11–18 |
+| CPU | Chapters 00–04, 07, 10, 22 and 23, the appendices, and every exercises notebook |
+
+Chapter code trains on the GPU when one is attached. On Colab, the Chapter 05 notebook took 740
+seconds on the 2-core CPU and 38 seconds on the T4. The first cell of every notebook says which
+runtime it needs, if you picked the other one. Each chapter records it as `compute.notebook` in its
+`chapter.toml`.
+
+A few chapters stay slow even on the T4, because their small models leave the GPU mostly idle while
+the 2-core CPU prepares data: Chapter 18's notebook took about 10 minutes there. The numbers you get
+on a GPU differ slightly from each chapter's expected outputs, which were recorded on a laptop CPU.
+
 ## What runs on a free T4
 
-- **Every smoke run and every chapter notebook.** The weekly GPU check runs them on Kaggle's T4
-  (see below).
+- **Every smoke run and every chapter notebook.** All of them were run on Colab's T4. The weekly
+  GPU check can run them on Kaggle's T4 once its secrets are set (see below).
 - **Some full runs, but slowly.** Full configs are sized for a 24 GB RTX 4090. A T4 is several times
   slower, and it has no fast bf16: it only emulates it. Chapter 08's benchmark detects this and
   leaves bf16 off. Plan a free session with `omni plan --gpu t4-16gb --hours 12`.
@@ -33,16 +51,19 @@ settings panel. Amazon SageMaker Studio Lab stopped taking new users in 2026.
 Free sessions stop after a few hours and delete their files. Every long job in this course can
 continue where it stopped, so keep its folder somewhere that survives the session:
 
-1. **Colab:** mount Google Drive (`from google.colab import drive; drive.mount("/content/drive")`),
-   and pass `run.out_dir=/content/drive/MyDrive/omni-runs` to your command.
+1. **Colab:** in the notebook's first cell, set `KEEP_RUNS_ON_DRIVE = True` and run it. Google
+   asks you to allow access to your Drive. The repository's `runs/` folder then lives in
+   `MyDrive/omni-runs`, so everything the notebook and `omni` commands save goes there.
    **Kaggle:** files in `/kaggle/working` are kept when you choose *Save Version*. Download the run
    folder, or attach it as a dataset next time.
 2. Add `train.save_every=250` so a stopped run loses at most 250 steps.
-3. In the next session, run the same command with `--resume auto`:
+3. In the next session, set `KEEP_RUNS_ON_DRIVE = True` again, then run the same command with
+   `--resume auto`:
 
    ```bash
+   %cd /content/Omni-from-scratch
    !omni train pretrain-modern --config chapters/ch06_modern_arch/configs/full.toml \
-       run.out_dir=/content/drive/MyDrive/omni-runs train.save_every=250 --resume auto
+       train.save_every=250 --resume auto
    ```
 
 Sweeps (`chapters/ch09_scaling/summary.py`), benchmarks (`omni bench`) and data recipes
@@ -53,14 +74,14 @@ Sweeps (`chapters/ch09_scaling/summary.py`), benchmarks (`omni bench`) and data 
 The notebook's first cell is enough to read and run a chapter. To use the `omni` command too:
 
 ```bash
-!pip install -q -e . --no-deps --ignore-requires-python && pip install -q safetensors tomli-w jsonschema
+!pip install -q -e . --no-deps && pip install -q safetensors tomli-w jsonschema
 !omni doctor
 ```
 
 Run this from the repository folder, `Omni-from-scratch`. It keeps the service's own PyTorch, which
-is already built for its GPU. The project is developed on Python 3.12, but the code runs on 3.11 or
-newer, hence `--ignore-requires-python`. It also needs PyTorch 2.4 or newer. The first cell warns
-you if the service has older versions.
+is already built for its GPU. The course runs on Python 3.11 to 3.13: Kaggle has 3.11 and Colab
+has 3.13, and the tests run on both, as well as on 3.12, which the project is developed on. It
+also needs PyTorch 2.4 or newer. The first cell warns you if the service has older versions.
 
 ## How the course checks this
 

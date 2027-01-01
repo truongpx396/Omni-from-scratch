@@ -7,6 +7,7 @@ import torch.nn.functional as F
 
 from omni.audio.encoder import AudioEncoder
 from omni.audio.wer import wer
+from omni.core.device import DEVICE
 from omni.core.logging import make_run_dir
 from omni.core.seed import seed_everything
 from omni.data.multimodal.audio_text import (
@@ -65,7 +66,7 @@ def evaluate_wer(model, records, batch_size=16):
     return wer([r for r, _ in pairs], [h for _, h in pairs]), pairs
 
 
-def train_asr(cfg, resume=None, hooks=None, device="cpu"):
+def train_asr(cfg, resume=None, hooks=None, device=DEVICE):
     """Train a from-scratch encoder with CTC on data.path; return (model, data, summary)."""
     seed_everything(cfg.run.seed)
     run_dir = make_run_dir(cfg)

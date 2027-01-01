@@ -111,6 +111,10 @@ You can switch tracks at any time. Every chapter runs on a laptop first. On Appl
 PyTorch can use the built-in GPU through Metal Performance Shaders (MPS). The laptop track still
 applies, because MPS memory is shared with the rest of the system.
 
+Chapter code trains on a GPU with Compute Unified Device Architecture (CUDA) when there is one,
+such as the free T4 on Colab, and on the CPU otherwise. To choose, set the environment variable
+`OMNI_DEVICE` to `cpu`, `cuda` or `mps` before you start Python.
+
 ## 4. Your first smoke run
 
 A **smoke run** is a tiny version of a chapter's work. It proves the code runs, in under ten
@@ -264,6 +268,8 @@ main(["--config", "configs/smoke.toml"])
 - Configs are small files, and any value can be changed from the command line.
 
 ## Exercises
+
+[Open the exercises in Colab](https://colab.research.google.com/github/truongpx396/Omni-from-scratch/blob/main/chapters/ch00_setup/exercises/exercises.ipynb) · [Open them in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/truongpx396/Omni-from-scratch/blob/main/chapters/ch00_setup/exercises/exercises.ipynb)
 
 Open `exercises/exercises.py`. Try each one before you look at `solutions/solutions.py`.
 

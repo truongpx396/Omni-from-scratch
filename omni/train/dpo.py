@@ -9,6 +9,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from omni.core.checkpoint import save_checkpoint
+from omni.core.device import DEVICE
 from omni.core.logging import make_run_dir
 from omni.core.seed import seed_everything
 from omni.eval.tasks import gsm8k_mini
@@ -107,7 +108,7 @@ class PreferenceData:
         self.pools = {"val": pairs[:n_val], "train": pairs[n_val:]}
         self.pad, self.rng = pad_id, random.Random(seed)
 
-    def get_batch(self, split, batch_size, seq_len, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len, device=DEVICE):
         """(batch dict, None): the loss needs no separate targets."""
         pick = [self.rng.choice(self.pools[split]) for _ in range(batch_size)]
         chosen, c_mask = pad_answers([(p["prompt"], p["chosen"]) for p in pick], self.pad, device)
@@ -125,7 +126,7 @@ def save_policy(policy, tok, cfg, run_dir):
     return folder
 
 
-def train_dpo(cfg, pairs=None, resume=None, hooks=None, device="cpu"):
+def train_dpo(cfg, pairs=None, resume=None, hooks=None, device=DEVICE):
     """DPO from train.init_from; returns (DPOModel, tokenizer, data, summary)."""
     seed_everything(cfg.run.seed)
     policy, tok = load_base(cfg, device)

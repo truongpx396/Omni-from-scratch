@@ -3,13 +3,13 @@
 
 import torch
 
-from omni.core.device import capabilities
+from omni.core.device import DEVICE, capabilities
 from omni.train.loop import TrainHooks
 from omni.train.optim.build import build_optimizer
 from omni.train.precision import autocast_factory
 
 
-def hooks_from_config(cfg, device="cpu"):
+def hooks_from_config(cfg, device=DEVICE):
     """TrainHooks for Chapter 05's loop, built from precision.*, optim.* and train.*."""
     device = torch.device(device)
 

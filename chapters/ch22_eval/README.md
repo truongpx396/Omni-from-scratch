@@ -133,6 +133,7 @@ from pathlib import Path
 from omni.cli.chat import CHAT_STAGES, load_model, model_kind
 from omni.core.checkpoint import load_checkpoint
 from omni.core.config import load_config
+from omni.core.device import DEVICE
 from omni.tokenizers.bpe import BPETokenizer
 
 TASKS = ["core-mini", "ifeval-mini", "gsm8k-mini", "humaneval-mini", "vqa-mini",
@@ -156,7 +157,7 @@ loader. A text model whose config names a post-training stage is a chat model.
 ```python
 
 
-def load_bundle(ckpt, device="cpu"):
+def load_bundle(ckpt, device=DEVICE):
     """Load any checkpoint folder from earlier chapters, and work out its kind."""
     ckpt = Path(ckpt)
     cfg = load_config(ckpt / "config.resolved.toml")
@@ -238,12 +239,13 @@ choice's tokens instead. Our `core-mini` has 40 short questions written for this
 
 ```python
 import json
-from pathlib import Path
 
 import torch
 
+from omni.core.paths import REPO_ROOT
+
 MODEL_KINDS, GROUP = {"text", "chat"}, "text"
-DATA = Path(__file__).resolve().parents[3] / "data" / "samples" / "text" / "core_mini.jsonl"
+DATA = REPO_ROOT / "data" / "samples" / "text" / "core_mini.jsonl"
 
 
 @torch.no_grad()
@@ -548,9 +550,10 @@ from pathlib import Path
 import torch
 
 from omni.audio.wer import wer
+from omni.core.paths import REPO_ROOT
 
 MODEL_KINDS, GROUP = {"speech-out"}, "speech_out"
-DEFAULT_ASR = Path(__file__).resolve().parents[3] / "runs" / "ch14-smoke" / "checkpoints" / "last"
+DEFAULT_ASR = REPO_ROOT / "runs" / "ch14-smoke" / "checkpoints" / "last"
 
 
 @torch.no_grad()
@@ -633,8 +636,10 @@ import time
 
 import torch
 
+from omni.core.device import DEVICE
 
-def peak_memory_mb(device="cpu"):
+
+def peak_memory_mb(device=DEVICE):
     """Peak memory so far: CUDA's allocator counter, or the process's peak resident size."""
     if str(device).startswith("cuda"):
         return torch.cuda.max_memory_allocated() / 2**20
@@ -912,6 +917,8 @@ text model ../../runs/ch06-smoke/checkpoints/last
 - The report card keeps "not measured" apart from "scored zero".
 
 ## Exercises
+
+[Open the exercises in Colab](https://colab.research.google.com/github/truongpx396/Omni-from-scratch/blob/main/chapters/ch22_eval/exercises/exercises.ipynb) · [Open them in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/truongpx396/Omni-from-scratch/blob/main/chapters/ch22_eval/exercises/exercises.ipynb)
 
 Open `exercises/exercises.py`. Try each one before you look at `solutions/solutions.py`.
 

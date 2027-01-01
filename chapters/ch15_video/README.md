@@ -333,6 +333,7 @@ import numpy as np
 import torch
 
 from omni.audio.mel import read_wav
+from omni.core.device import DEVICE
 from omni.data.multimodal.audio_text import batch_features
 from omni.data.multimodal.collate import IGNORE, to_images
 from omni.data.multimodal.image_text import COLORS, SHAPES, draw
@@ -447,7 +448,7 @@ class VideoTextBatches:
         self.val = clips[:held_out] if clips else [make_clip(10**6 + i) for i in range(64)]
         self.meta = {"vocab_size": tok.vocab_size}
 
-    def get_batch(self, split, batch_size, seq_len=None, device="cpu"):
+    def get_batch(self, split, batch_size, seq_len=None, device=DEVICE):
         """One random question for each of batch_size clips."""
         if split == "train" and self.train is None:
             chosen = [make_clip(self.rng.randrange(10**6)) for _ in range(batch_size)]
@@ -497,6 +498,7 @@ import torch
 import torch.nn as nn
 
 from omni.audio.speech_lm import AudioConnector, build_audio_encoder
+from omni.core.device import DEVICE
 from omni.core.logging import make_run_dir
 from omni.core.seed import seed_everything
 from omni.data.multimodal.audio_text import batch_features
@@ -594,7 +596,7 @@ def av_text(cfg, count=500):
                      for qa in make_clip(10**7 + i)["qa"])
 
 
-def train_av(cfg, resume=None, hooks=None, device="cpu"):
+def train_av(cfg, resume=None, hooks=None, device=DEVICE):
     """Train an audio-visual model on data.path; return (model, tok, data, summary)."""
     seed_everything(cfg.run.seed)
     run_dir = make_run_dir(cfg)
@@ -672,10 +674,11 @@ design matters.
 `omni/train/stages/av_sft.py`.
 
 ```python
+from omni.core.device import DEVICE
 from omni.video.avlm import train_av
 
 
-def run(cfg, resume=None, hooks=None, device="cpu"):
+def run(cfg, resume=None, hooks=None, device=DEVICE):
     """Audio-visual tuning: answer questions about short clips with sound."""
     return train_av(cfg, resume, hooks, device)[3]
 ```
@@ -752,6 +755,8 @@ loss 5.69 -> 0.13
 - Chapter 13's multimodal model handles video and sound together with no change.
 
 ## Exercises
+
+[Open the exercises in Colab](https://colab.research.google.com/github/truongpx396/Omni-from-scratch/blob/main/chapters/ch15_video/exercises/exercises.ipynb) · [Open them in Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/truongpx396/Omni-from-scratch/blob/main/chapters/ch15_video/exercises/exercises.ipynb)
 
 Open `exercises/exercises.py`. Try each one before you look at `solutions/solutions.py`.
 

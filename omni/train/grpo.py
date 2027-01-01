@@ -8,6 +8,7 @@ import random
 import torch
 import torch.nn as nn
 
+from omni.core.device import DEVICE
 from omni.core.logging import make_run_dir
 from omni.core.seed import seed_everything
 from omni.train.dpo import problem_source, save_policy
@@ -80,7 +81,7 @@ class Rollouts:
         return ids, mask, group_advantages(rewards).to(device), rewards
 
 
-def get_batch(self, split, batch_size, seq_len, device="cpu"):
+def get_batch(self, split, batch_size, seq_len, device=DEVICE):
     """(batch dict, None) from batch_size prompts, each with a group of answers."""
     groups = [self.group(self.draw(self.rngs[split]), device)
               for _ in range(batch_size)]
@@ -96,7 +97,7 @@ def get_batch(self, split, batch_size, seq_len, device="cpu"):
 Rollouts.get_batch = get_batch
 
 
-def train_grpo(cfg, resume=None, hooks=None, device="cpu"):
+def train_grpo(cfg, resume=None, hooks=None, device=DEVICE):
     """GRPO from train.init_from; returns (GRPOModel, tokenizer, rollouts, summary)."""
     seed_everything(cfg.run.seed)
     policy, tok = load_base(cfg, device)
