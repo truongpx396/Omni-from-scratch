@@ -55,8 +55,11 @@ Hours are the 4090 estimates from each `chapter.toml`.
 2. Fill the chapter's rows in `docs/targets.md` (value, source run, date). Only numbers from the
    run: nothing estimated.
 3. Publish the artifact the chapter produces: upload the checkpoint folder (for example to the
-   Hugging Face Hub), then fill its entry in `artifacts/manifest.toml`: `status = "published"`,
-   `urls`, `files` with SHA-256, `config_sha` and `data_version`. `omni fetch <id>` then works.
+   Hugging Face Hub), then let `tools/publish_artifact.py` fill its entry in
+   `artifacts/manifest.toml` (status, URLs, file checksums, `config_sha`):
+   `python tools/publish_artifact.py <id> <checkpoint folder> --url <where you uploaded it>
+   --data-version <version> --verify`. With `--verify` it downloads the files back and checks
+   them, so `omni fetch <id>` is known to work.
 4. When a chapter's targets are all measured, set `status = "verified"` in its `chapter.toml`.
 
 ## What a free T4 can and cannot give
