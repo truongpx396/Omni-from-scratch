@@ -23,6 +23,11 @@ files = [
 
 ## Rules
 
+- Publish with `tools/publish_artifact.py <id> <folder> --url <url> [--data-version V] --verify`:
+  it hashes the files, fills this entry (`status = "published"`), and downloads it back to check.
+  The optimizer state (`state.safetensors`) is left out unless `--with-optimizer-state`; keep it for
+  checkpoints that must resume exactly, such as speedrun stages.
+
 - Weights are stored as `safetensors` only (no pickle), for safety and portability.
 - Every chapter's `boundary_in` ids MUST exist here. CI fails otherwise.
 - Speedrun stage outputs use ids `speedrun/<tier>/S<k>` so any stage can resume from a published

@@ -474,6 +474,7 @@ def main(argv=None):
 
     from omni.bench.harness import prepare_data
     from omni.core.config import load_config
+    from omni.core.device import DEVICE
     from omni.scaling.laws import fit_power_law, predict
     from omni.scaling.sweep import load_rows, plan_point, run_point, run_sweep, width_for_compute
 
@@ -483,7 +484,7 @@ def main(argv=None):
     parser.add_argument("--predict", default=None, help="compute factor to predict, like 10x")
     parser.add_argument("--check", action="store_true", help="also train the predicted run")
     parser.add_argument("--fresh", action="store_true", help="ignore rows saved by earlier runs")
-    parser.add_argument("--device", default="cpu", help="cpu or cuda")
+    parser.add_argument("--device", default=DEVICE, help="cpu, cuda or mps (default: a GPU if any)")
     parser.add_argument("overrides", nargs="*", help="section.key=value overrides")
     args = parser.parse_args(argv)
     cfg = load_config(args.config, args.overrides)

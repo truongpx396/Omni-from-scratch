@@ -68,8 +68,9 @@ continue where it stopped, so keep its folder somewhere that survives the sessio
        train.save_every=250 --resume auto
    ```
 
-Sweeps (`chapters/ch09_scaling/summary.py`), benchmarks (`omni bench`) and data recipes
-(`omni data clean`) continue the same way: run the same command again.
+A chapter's own training script continues the same way: `summary.py --config configs/full.toml
+--resume auto` (Chapters 05, 06 and 11–21). Sweeps (`chapters/ch09_scaling/summary.py`), benchmarks
+(`omni bench`) and data recipes (`omni data clean`) continue when you run the same command again.
 
 ## Running commands in a cloud notebook
 

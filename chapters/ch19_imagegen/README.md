@@ -717,6 +717,7 @@ def main(argv=None):
     import numpy as np
     import torch
 
+    from omni.core.checkpoint import resolve_resume
     from omni.core.config import load_config
     from omni.data.multimodal.image_text import make_scene
     from omni.imagegen.faithfulness import faithfulness
@@ -725,10 +726,11 @@ def main(argv=None):
 
     parser = argparse.ArgumentParser(description="Chapter 19: generating images")
     parser.add_argument("--config", default="configs/smoke.toml", help="path to a TOML config")
+    parser.add_argument("--resume", help="a checkpoint folder, or auto: this run's last one")
     parser.add_argument("overrides", nargs="*", help="section.key=value overrides")
     args = parser.parse_args(argv)
     cfg = load_config(args.config, args.overrides)
-    model, tok, _ = train_imagegen(cfg)
+    model, tok, _ = train_imagegen(cfg, resume=resolve_resume(args.resume, cfg))
     tests = [make_scene(10**7 + 5000 + i) for i in range(64)]
     ids = torch.nn.utils.rnn.pad_sequence([torch.tensor(tok.encode(s["caption"])) for s in tests],
                                           batch_first=True, padding_value=tok.special["<|pad|>"])

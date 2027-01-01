@@ -10,10 +10,11 @@ def main(argv=None):
 
     from omni.bench.harness import format_table, run_ladder
     from omni.core.config import load_config
+    from omni.core.device import DEVICE
 
     parser = argparse.ArgumentParser(description="Chapter 08: efficiency on one GPU")
     parser.add_argument("--config", default="configs/smoke.toml", help="path to a TOML config")
-    parser.add_argument("--device", default="cpu", help="cpu or cuda")
+    parser.add_argument("--device", default=DEVICE, help="cpu, cuda or mps (default: a GPU if any)")
     parser.add_argument("--fresh", action="store_true", help="ignore rungs saved by earlier runs")
     parser.add_argument("overrides", nargs="*", help="section.key=value overrides")
     args = parser.parse_args(argv)
