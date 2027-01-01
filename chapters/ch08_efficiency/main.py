@@ -392,10 +392,10 @@ print(f"gradient 1e-08 in fp16: {g.half().item():.1e}   "
 # autocast and torch's `GradScaler`. `precision.dtype = "auto"` picks for you: bf16 where it is
 # fast, fp16 on older GPUs such as the T4, and fp32 on a CPU. On a free T4, pass
 # `precision.dtype=auto` to `omni train`. Measured on a T4 with the full-size models of Chapters
-# 05 and 06: 3.5 and 2.9 times faster than fp32, using about 20% less memory. Quality held: the
-# smoke runs of both chapters reached the same validation loss in fp16 as in fp32 (differences of
-# -0.012 to +0.030 over two seeds, less than the 0.04 to 0.11 gap between the seeds themselves),
-# and the scaler never had to skip an update.
+# 05 and 06: 3.5 and 2.9 times faster than fp32, using about 20% less memory. Quality held too.
+# The smoke runs of both chapters reached the same validation loss in fp16 as in fp32: within
+# -0.012 to +0.030 over two seeds, less than the 0.04 to 0.11 gap between the seeds themselves.
+# The scaler never had to skip an update.
 
 # %% [markdown]
 # ## 6. torch.compile
