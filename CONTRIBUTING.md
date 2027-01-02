@@ -32,6 +32,9 @@ Every chapter folder looks the same (`specs/001-omni-learning-curriculum/contrac
 
 - Edit `main.py` only. Then run `uv run python tools/build_chapters.py` to regenerate the notebook,
   README, summary script and library modules. CI fails if they drift (`--check`).
+- Every notebook has a menu of all chapters, built from each `chapter.toml`. After changing a
+  chapter's title, part or order, run `build_chapters.py` without chapter ids and commit every
+  notebook it changes.
 - Library code lives in cells tagged `export=omni/<path>.py`. All imports of a module go in its
   first export cell.
 - **Module ownership:** each `omni/` module belongs to exactly one chapter (its `exports`). A

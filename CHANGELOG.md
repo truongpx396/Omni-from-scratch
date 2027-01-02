@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **A menu in every notebook:** previous chapter, exercises and next chapter at the top and the
+  bottom, and a folded list of all chapters, with Colab and Kaggle links. `tools/build_chapters.py`
+  builds it from each `chapter.toml`, and `tools/new_chapter.py` adds a new chapter to every menu.
+
 ## [0.1.0] - 2026-12-31
 
 The first complete release: all 25 chapters (00–24) and appendices A–G run on a laptop, from a

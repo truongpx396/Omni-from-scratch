@@ -4,6 +4,11 @@ No computer of your own, or you want a free GPU for a few hours? Every chapter p
 **Open in Colab** and **Open in Kaggle** links. The first code cell of each notebook fetches the
 course and moves into the chapter's folder. On your own computer that cell does nothing.
 
+Every notebook also has a menu, at the top and the bottom: the previous chapter, the exercises and
+the next chapter. At the top, **All chapters** opens the full list. Each notebook you open is a new
+session, so run its first code cell again. Files from the last notebook are not there, unless you
+keep them in Google Drive (see [long runs](#long-runs-on-a-free-session)).
+
 ## Which service
 
 Free tiers change often. These are the terms as of December 2026; check each site before you rely
