@@ -72,7 +72,11 @@ seeds, with no skipped updates. Full-length runs in fp16 have not been compared 
 are still T4 numbers:
 
 - **Fine on a T4:** chapter 10's real two-GPU tests and scaling efficiency (Kaggle 2 × T4), and
-  quality results that do not depend on the hardware, if the run fits in 16 GB per GPU.
+  quality results that do not depend on the hardware, if the run fits in 16 GB per GPU. Measured
+  on Kaggle's two T4s (2027-01-02), Chapter 10's model in fp16 with batches of 16: steps 50 to
+  200 took 55.5 s per rank with DDP and with FSDP, against 48.7 to 52.5 s on one GPU. That is a
+  1.75 to 1.89 times speed-up, around the 1.8 times that `test_multigpu.py` asks of the reference
+  GPUs; the one-GPU time varies by about 8% between runs.
 - **Needs the reference GPU:** chapter 08's speed-up table (bf16 and fused kernels on newer GPUs),
   chapter 17's first-audio time "on one 24 GB GPU", the capstone's time and cost per tier, and the
   pro run.
