@@ -21,6 +21,10 @@ Usage:
     python tools/build_chapters.py --check      # fail (exit 3) if any generated file is stale
     python tools/build_chapters.py --render-diagrams   # draw new diagrams (needs the network)
 
+Every notebook also gets a menu: previous/next links at the top and the bottom, and a folded list
+of all chapters. It is built from each `chapter.toml` (id, title, part, order), so adding, renaming
+or reordering a chapter changes every notebook: run this tool without chapter ids then.
+
 Never edit generated files: edit `main.py` and run this tool.
 """
 
@@ -33,6 +37,7 @@ import sys
 import tomllib
 import urllib.request
 from pathlib import Path
+from typing import NamedTuple
 
 import jupytext
 import nbformat
@@ -43,6 +48,17 @@ EXPORT_PREFIX = "export="
 KERNEL = {"display_name": "Python 3", "language": "python", "name": "python3"}
 REPO_SLUG = "truongpx396/Omni-from-scratch"
 GITHUB_URL = f"https://github.com/{REPO_SLUG}"
+
+# The names of the curriculum's parts, as in docs/roadmap.md, in the order the menu lists them.
+PART_TITLES = {
+    "0": "Part 0: Start",
+    "I": "Part I: Language backbone",
+    "II": "Part II: Assistant",
+    "III": "Part III: Perception",
+    "IV": "Part IV: Generation",
+    "V": "Part V: Omni",
+    "appendix": "Appendices",
+}
 
 # Google Colab and Kaggle show a ```mermaid block as raw code, not as a diagram. In notebooks the
 # block becomes a picture (an SVG drawn once by mermaid.ink, stored in the chapter's diagrams/
@@ -214,15 +230,22 @@ def render_diagrams(root: Path, ids: list[str] | None = None, fetch=fetch_svg) -
 
 
 def notebook_json(
-    cells: list[dict], rel: str | None = None, diagrams: Path | None = None, gpu: bool = False
+    cells: list[dict],
+    rel: str | None = None,
+    diagrams: Path | None = None,
+    gpu: bool = False,
+    menu: tuple[str, str] | None = None,
 ) -> str:
     """A deterministic notebook: fixed cell ids, minimal metadata, no outputs.
 
-    With `rel`, the cloud setup cell (id `cloud-setup`) follows the first markdown cell.
+    With `rel`, the cloud setup cell (id `cloud-setup`) follows the first markdown cell. With
+    `menu`, its first text goes just above that cell and its second text ends the notebook.
     """
     nb = nbformat.v4.new_notebook()
     nb.metadata = {"kernelspec": KERNEL, "language_info": {"name": "python"}}
     for i, cell in enumerate(cells):
+        if menu is not None and i == 1:
+            nb.cells.append(nbformat.v4.new_markdown_cell(menu[0], id="chapter-menu"))
         if rel is not None and i == 1:
             nb.cells.append(
                 nbformat.v4.new_code_cell(
@@ -237,6 +260,8 @@ def notebook_json(
             nb.cells.append(
                 nbformat.v4.new_code_cell(cell["source"], id=f"cell-{i}", metadata=meta)
             )
+    if menu is not None and menu[1]:
+        nb.cells.append(nbformat.v4.new_markdown_cell(menu[1], id="chapter-menu-end"))
     return nbformat.writes(nb) + "\n"
 
 
@@ -245,6 +270,105 @@ def cloud_urls(notebook: str) -> tuple[str, str]:
     colab = f"https://colab.research.google.com/github/{REPO_SLUG}/blob/main/{notebook}"
     kaggle = f"https://kaggle.com/kernels/welcome?src={GITHUB_URL}/blob/main/{notebook}"
     return colab, kaggle
+
+
+class Entry(NamedTuple):
+    """One chapter or appendix in the notebook menu."""
+
+    rel: str  # its folder, repository-relative: chapters/ch04_gpt
+    label: str  # "Chapter 04" or "Appendix A"
+    title: str
+    part: str
+    order: float
+    has_exercises: bool
+
+
+def read_entries(root: Path) -> list[Entry]:
+    """Every chapter that has a notebook and a chapter.toml, in reading order."""
+    entries = []
+    for chapter in find_chapters(root):
+        if not (chapter / "chapter.toml").exists():
+            continue
+        with open(chapter / "chapter.toml", "rb") as f:
+            meta = tomllib.load(f)
+        number = chapter.name.split("_")[0]
+        appendix = meta["part"] == "appendix"
+        entries.append(
+            Entry(
+                rel=chapter.relative_to(root).as_posix(),
+                label=f"Appendix {number}" if appendix else f"Chapter {number[2:]}",
+                title=meta["title"],
+                part=meta["part"],
+                order=meta["order"],
+                has_exercises=(chapter / "exercises" / "exercises.py").exists(),
+            )
+        )
+    return sorted(entries, key=lambda e: e.order)
+
+
+def menu_links(entries: list[Entry], here: Entry, in_exercises: bool) -> str:
+    """Previous, exercises (or back to the chapter) and next: one line for Colab, one for Kaggle.
+
+    Appendices are not read in order, so they have no previous and next.
+    """
+    stops = []  # (text before the link, link text, notebook, text after the link)
+    path = [e for e in entries if e.part != "appendix"]
+    at = path.index(here) if here in path else None
+    if at:
+        stops.append(("← ", f"{path[at - 1].label}: {path[at - 1].title}", path[at - 1].rel, ""))
+    if in_exercises:
+        stops.append(("", f"Back to {here.label}", here.rel, ""))
+    elif here.has_exercises:
+        stops.append(("", "Exercises", f"{here.rel}/exercises", ""))
+    if at is not None and at + 1 < len(path):
+        stops.append(("", f"{path[at + 1].label}: {path[at + 1].title}", path[at + 1].rel, " →"))
+    lines = []
+    for service, name in enumerate(("Colab", "Kaggle")):
+        links = [
+            f"{before}[{text}]({cloud_urls(notebook_in(folder))[service]}){after}"
+            for before, text, folder, after in stops
+        ]
+        if links:
+            lines.append(f"**{name}:** " + " · ".join(links))
+    return "\n\n".join(lines)
+
+
+def notebook_in(folder: str) -> str:
+    """The notebook of a chapter folder, or of its exercises folder."""
+    return f"{folder}/{'exercises' if folder.endswith('/exercises') else 'main'}.ipynb"
+
+
+def chapter_list(entries: list[Entry], here: Entry) -> str:
+    """A folded list of every chapter, by part. The blank lines let Markdown work inside HTML."""
+    lines = [
+        "<details>",
+        "<summary><b>All chapters</b> (click to open)</summary>",
+        "",
+        "Each title opens in Colab. Every notebook starts its own session, so run its setup cell"
+        " first. To find your checkpoints again in the next Colab notebook, set"
+        " `KEEP_RUNS_ON_DRIVE = True` in that cell.",
+    ]
+    for part, part_title in PART_TITLES.items():
+        members = [e for e in entries if e.part == part]
+        if members:
+            lines += ["", f"**{part_title}**", ""]
+        for e in members:
+            colab, kaggle = cloud_urls(notebook_in(e.rel))
+            link = f"[{e.label}: {e.title}]({colab})"
+            link = f"**{link}** (you are here)" if e == here else link
+            lines.append(f"- {link} · [Kaggle]({kaggle})")
+    return "\n".join([*lines, "", "</details>"])
+
+
+def notebook_menu(
+    entries: list[Entry], rel: str, in_exercises: bool = False
+) -> tuple[str, str] | None:
+    """(top cell, bottom cell) of the menu for the chapter folder `rel`; None if it has no entry."""
+    here = next((e for e in entries if e.rel == rel), None)
+    if here is None:
+        return None
+    links = menu_links(entries, here, in_exercises)
+    return "\n\n".join(filter(None, [links, chapter_list(entries, here)])), links
 
 
 def open_links(rel: str) -> str:
@@ -317,15 +441,22 @@ def exports(cells: list[dict], rel: str) -> dict[str, str]:
     return {path: header + "\n\n\n".join(parts) + "\n" for path, parts in modules.items()}
 
 
-def render(chapter: Path, root: Path) -> dict[Path, str]:
-    """Every generated file for one chapter: {absolute path: content}."""
+def render(chapter: Path, root: Path, entries: list[Entry] | None = None) -> dict[Path, str]:
+    """Every generated file for one chapter: {absolute path: content}.
+
+    `entries` lists every chapter of the repository, for the notebook menu (default: read them).
+    """
+    if entries is None:
+        entries = read_entries(root)
     rel = chapter.relative_to(root).as_posix()
     cells = read_cells(chapter / "main.py")
     exercises = chapter / "exercises" / "exercises.py"
     if exercises.exists():
         cells = with_exercise_links(cells, rel)
     out = {
-        chapter / "main.ipynb": notebook_json(cells, rel, chapter / "diagrams", needs_gpu(chapter)),
+        chapter / "main.ipynb": notebook_json(
+            cells, rel, chapter / "diagrams", needs_gpu(chapter), notebook_menu(entries, rel)
+        ),
         chapter / "README.md": readme_markdown(cells, rel),
     }
     summary = summary_py(cells, rel)
@@ -334,7 +465,9 @@ def render(chapter: Path, root: Path) -> dict[Path, str]:
     for module, text in exports(cells, rel).items():
         out[root / module] = text
     if exercises.exists():
-        out[exercises.with_suffix(".ipynb")] = notebook_json(read_cells(exercises), rel)
+        out[exercises.with_suffix(".ipynb")] = notebook_json(
+            read_cells(exercises), rel, menu=notebook_menu(entries, rel, in_exercises=True)
+        )
     return out
 
 
@@ -342,8 +475,9 @@ def render_all(root: Path, ids: list[str] | None = None) -> dict[Path, str]:
     """Render chapters; refuse if two chapters export the same module."""
     outputs: dict[Path, str] = {}
     owners: dict[Path, str] = {}
+    entries = read_entries(root)  # all chapters, even when only some are rendered
     for chapter in find_chapters(root, ids):
-        for path, text in render(chapter, root).items():
+        for path, text in render(chapter, root, entries).items():
             if path in owners and path.suffix == ".py" and "omni" in path.parts:
                 raise SystemExit(
                     f"error: {path.relative_to(root)} is exported by both "

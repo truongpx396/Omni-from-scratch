@@ -5,7 +5,8 @@ Usage:
     python tools/new_chapter.py appC references --title "References"
 
 It copies the template to `chapters/<id>_<slug>/` (or `appendix/<letter>_<slug>/`), fills in
-the placeholders, and renders the generated files. The new chapter fails `check_chapters.py`
+the placeholders, and renders the generated files of every chapter, because each notebook's menu
+lists them all. The new chapter fails `check_chapters.py`
 only where the template says `TODO(fill)`.
 """
 
@@ -63,7 +64,7 @@ def create(chapter_id: str, slug: str, title: str | None = None, root: Path = RE
             for key, value in values.items():
                 text = text.replace("{{" + key + "}}", value)
             path.write_text(text, encoding="utf-8", newline="\n")
-    outputs = build_chapters.render(dest, root)
+    outputs = build_chapters.render_all(root)  # all of them: the new chapter joins every menu
     build_chapters.write(outputs, root)
     return dest
 

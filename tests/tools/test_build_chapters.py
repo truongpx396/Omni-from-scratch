@@ -6,6 +6,7 @@ import subprocess
 import sys
 
 import build_chapters
+import check_chapters
 
 
 def chapter(repo):
@@ -18,13 +19,20 @@ def test_notebook_has_no_outputs_and_fixed_ids(repo):
     code = [c for c in nb["cells"] if c["cell_type"] == "code"]
     assert code and all(c["outputs"] == [] and c["execution_count"] is None for c in code)
     ids = [c["id"] for c in nb["cells"]]
-    assert ids == ["cell-0", "cloud-setup"] + [f"cell-{i}" for i in range(1, len(ids) - 1)]
+    numbered = [f"cell-{i}" for i in range(1, len(ids) - 3)]
+    assert ids == ["cell-0", "chapter-menu", "cloud-setup", *numbered, "chapter-menu-end"]
+
+
+def cell_source(path, cell_id):
+    """The text of one cell of a notebook file."""
+    nb = json.loads(path.read_text(encoding="utf-8"))
+    return next("".join(c["source"]) for c in nb["cells"] if c["id"] == cell_id)
 
 
 def test_notebook_starts_with_the_cloud_setup_cell(repo):
     """Colab and Kaggle users get a cell that clones the repo and moves into the chapter."""
     nb = json.loads((chapter(repo) / "main.ipynb").read_text(encoding="utf-8"))
-    cell = nb["cells"][1]
+    cell = next(c for c in nb["cells"] if c["cell_type"] == "code")  # the first code cell
     assert cell["metadata"]["tags"] == ["cloud-setup"]
     source = "".join(cell["source"])
     assert "google.colab" in source and "KAGGLE_KERNEL_RUN_TYPE" in source
@@ -36,8 +44,7 @@ def test_cloud_cell_says_which_runtime_the_notebook_needs(repo):
     """GPU hours go to notebooks that train; the exercises always run on a CPU."""
 
     def cloud_source(path):
-        nb = json.loads(path.read_text(encoding="utf-8"))
-        return "".join(nb["cells"][1]["source"])
+        return cell_source(path, "cloud-setup")
 
     assert "NEEDS_GPU = False" in cloud_source(chapter(repo) / "main.ipynb")
     edit_toml = chapter(repo) / "chapter.toml"
@@ -73,6 +80,57 @@ def test_exercises_section_links_to_the_exercises_notebook(repo):
         links = text.split("\n")[2]
         assert links.startswith("[Open the exercises in Colab](https://colab.research.google.com/")
         assert exercises in links and "kaggle.com/kernels/welcome?src=https://github.com/" in links
+
+
+def colab(notebook):
+    return (
+        f"https://colab.research.google.com/github/{build_chapters.REPO_SLUG}/blob/main/{notebook}"
+    )
+
+
+def test_menu_links_to_the_neighbours_and_lists_every_chapter(repo, add_chapter):
+    """From any notebook, one click opens the previous, the next, or any other chapter."""
+    add_chapter(repo, "ch97_first", "ch97", 97)
+    middle = add_chapter(repo, "ch98_middle", "ch98", 98)
+    for folder in ("ch97_first", "ch98_middle"):  # two chapters may not export the same module
+        source = repo / "chapters" / folder / "main.py"
+        text = source.read_text(encoding="utf-8")
+        source.write_text(text.replace("omni/demo/adder.py", f"omni/demo/{folder}.py"), "utf-8")
+    build_chapters.write(build_chapters.render_all(repo), repo)
+
+    top = cell_source(middle / "main.ipynb", "chapter-menu")
+    bottom = cell_source(middle / "main.ipynb", "chapter-menu-end")
+    line = bottom.splitlines()[0]
+    assert top.startswith(bottom) and line.startswith("**Colab:** ← [Chapter 97: Adding numbers]")
+    first, last = (colab(f"chapters/{c}/main.ipynb") for c in ("ch97_first", "ch99_demo"))
+    exercises = colab("chapters/ch98_middle/exercises/exercises.ipynb")
+    assert line.index(first) < line.index(exercises) < line.index(last)
+    assert bottom.splitlines()[2].startswith("**Kaggle:** ← [Chapter 97")
+
+    folded = top.split("<details>", 1)[1]
+    assert "**Part V: Omni**" in folded and folded.count("(you are here)") == 1
+    for folder in ("ch97_first", "ch98_middle", "ch99_demo"):
+        assert f"]({colab(f'chapters/{folder}/main.ipynb')})" in folded
+    assert "**[Chapter 98: Adding numbers](" in folded
+
+    # The first chapter has no previous one, and the last has no next one.
+    ends = [
+        cell_source(repo / "chapters" / c / "main.ipynb", "chapter-menu-end")
+        for c in ("ch97_first", "ch99_demo")
+    ]
+    assert "←" not in ends[0] and "→" in ends[0]
+    assert "←" in ends[1] and "→" not in ends[1]
+
+
+def test_exercises_menu_links_back_to_the_chapter(repo):
+    menu = cell_source(chapter(repo) / "exercises" / "exercises.ipynb", "chapter-menu")
+    assert f"[Back to Chapter 99]({colab('chapters/ch99_demo/main.ipynb')})" in menu
+    assert "[Exercises]" not in menu
+
+
+def test_every_part_has_a_menu_title():
+    """A part without a title would silently drop its chapters from the menu."""
+    assert set(build_chapters.PART_TITLES) == check_chapters.PARTS
 
 
 DIAGRAM = "## Plan\n\n```mermaid\nflowchart LR\n    A[Text] --> B[Model]\n```\n\nDone."
