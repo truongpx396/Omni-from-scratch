@@ -64,6 +64,7 @@ course can stop at any moment and continue later. Run the same command again:
 | Job | How to continue | What is kept |
 |---|---|---|
 | Training (`omni train ...`) | add `--resume auto` | checkpoints at each evaluation, and every `train.save_every` steps; the tokenizer and token shards |
+| A chapter's training script (`summary.py`, Chapters 05, 06 and 11–21) | add `--resume auto` | the same as `omni train` |
 | Scaling sweep (Chapter 09 `summary.py`) | the same command | every finished point; each point's own checkpoints |
 | Benchmark (`omni bench`) | the same command | every finished row |
 | Cleaning (`omni data clean`) | the same command | every finished step (filters, exact copies, near copies, test leaks) |

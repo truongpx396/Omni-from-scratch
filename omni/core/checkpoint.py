@@ -91,6 +91,22 @@ def find_checkpoint(directory: str | Path) -> Path | None:
     return None
 
 
+def resolve_resume(resume: str | None, cfg) -> str | None:
+    """`auto` -> this run's last checkpoint if there is one (else None); anything else unchanged.
+
+    `omni train --resume` and every chapter's `summary.py --resume` use it.
+    """
+    from omni.core.errors import ConfigError
+
+    if resume != "auto":
+        return resume
+    if not cfg.run.name:
+        raise ConfigError("--resume auto needs run.name, so it knows which run to continue")
+    found = find_checkpoint(Path(cfg.run.out_dir) / cfg.run.name / "checkpoints" / "last")
+    print(f"resume: {found or 'no checkpoint yet, starting fresh'}")
+    return str(found) if found else None
+
+
 def load_checkpoint(
     directory: str | Path,
     model: torch.nn.Module,
@@ -103,12 +119,18 @@ def load_checkpoint(
     directory = find_checkpoint(directory) or Path(directory)
     load_model(model, str(directory / "model.safetensors"), strict=True, device=device)
     meta = json.loads((directory / "state.json").read_text(encoding="utf-8"))
-    tensors = load_file(str(directory / "state.safetensors"), device="cpu")
+    state = directory / "state.safetensors"  # optimizer and RNG tensors; may be left unpublished
+    tensors = load_file(str(state), device="cpu") if state.exists() else {}
     if optimizer is not None and "optimizer" in meta:
+        if not tensors:
+            raise FileNotFoundError(
+                f"{directory} has weights but no optimizer state (state.safetensors), so training "
+                "cannot resume from it. Start from it with train.init_from instead."
+            )
         optimizer.load_state_dict(_join_optimizer(meta["optimizer"], tensors))
     if scheduler is not None and "scheduler" in meta:
         scheduler.load_state_dict(meta["scheduler"])
-    if restore_rng:
+    if restore_rng and tensors:
         torch.set_rng_state(tensors["rng.torch_cpu"])
         cuda_states = [tensors[k] for k in sorted(tensors) if k.startswith("rng.cuda.")]
         if cuda_states and torch.cuda.is_available():

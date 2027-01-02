@@ -50,3 +50,17 @@ def test_chapter_runs():
 def test_solutions_pass_their_own_checks():
     out, _ = run("solutions/solutions.py")
     assert "all exercise checks passed" in out
+
+
+@pytest.mark.smoke
+def test_summary_resumes_a_stopped_run(tmp_path):
+    """`summary.py --resume auto` continues from the last checkpoint instead of starting over."""
+    common = ["--config", "configs/smoke.toml", f"run.out_dir={tmp_path}", "run.name=resume-test",
+              "eval.every_steps=20", "eval.iters=2"]
+    run("summary.py", *common, "train.max_steps=40")
+    out, _ = run("summary.py", *common, "train.max_steps=60", "--resume", "auto")
+    assert "resume: " in out and "checkpoints/last" in out.replace("\\", "/")
+    log = (tmp_path / "resume-test" / "log.jsonl").read_text(encoding="utf-8")
+    steps = [int(line.split('"step": ')[1].split(",")[0]) for line in log.splitlines()
+             if '"step": ' in line]
+    assert steps[-1] == 60 and steps.count(41) == 1  # 41 to 60 were added, not steps 1 to 20 again

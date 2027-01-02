@@ -4,7 +4,8 @@
 #
 # An artifact with `status = "pending"` is planned but not published yet: its reference run needs a
 # GPU (see the producing chapter's expected/PENDING). `omni fetch` explains this instead of
-# downloading. Publishing fills in `urls`, `files` (with SHA-256), `config_sha` and `data_version`.
+# downloading. Publishing fills in `urls`, `files` (with SHA-256), `config_sha` and `data_version`:
+# after uploading the files, run `python tools/publish_artifact.py <id> <folder> --url <url> --verify`.
 
 [[artifact]]
 id = "ch06/modern-base"

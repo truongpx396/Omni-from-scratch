@@ -9,9 +9,8 @@ Distributed training (Chapter 10): `--simulate N` runs N CPU processes joined by
 
 import importlib.util
 import os
-from pathlib import Path
 
-from omni.core.checkpoint import find_checkpoint
+from omni.core.checkpoint import resolve_resume
 from omni.core.config import load_config
 from omni.core.errors import ConfigError
 from omni.train import stages
@@ -72,17 +71,6 @@ def run_distributed(args, cfg) -> int:
         )
     print(f"final loss by rank: {[round(x, 4) for x in losses]}")
     return 0
-
-
-def resolve_resume(resume: str | None, cfg) -> str | None:
-    """`auto` -> this run's last checkpoint if there is one (else None); anything else unchanged."""
-    if resume != "auto":
-        return resume
-    if not cfg.run.name:
-        raise ConfigError("--resume auto needs run.name, so it knows which run to continue")
-    found = find_checkpoint(Path(cfg.run.out_dir) / cfg.run.name / "checkpoints" / "last")
-    print(f"resume: {found or 'no checkpoint yet, starting fresh'}")
-    return str(found) if found else None
 
 
 def stage_extras(stage, cfg) -> dict:
