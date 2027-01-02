@@ -162,6 +162,8 @@ def run_rank(rank, world, config_path, overrides=()):
         cfg.run.name = f"{cfg.run.name}-rank{rank}"
     on_gpu = dist.get_backend() == "nccl"  # gloo (--simulate, or no GPU) joins CPU processes
     device = f"cuda:{rank % torch.cuda.device_count()}" if on_gpu else "cpu"
+    if on_gpu:  # FSDP's device mesh uses the current GPU: without this, every rank shares GPU 0
+        torch.cuda.set_device(device)
     hooks = distributed_hooks(cfg, hooks_from_config(cfg, device))
     summary = stages.load_stage(cfg.train.stage).run(cfg, hooks=hooks, device=device)
     return summary["final_loss"]

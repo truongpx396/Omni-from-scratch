@@ -35,8 +35,11 @@ def add_arguments(parser) -> None:
     parser.add_argument("overrides", nargs="*", help="section.key=value overrides")
 
 
-def write_text_from_parquet(parquet_path, out, budget: int) -> int:
-    """Append documents from a Parquet file's `text` column to `out`; return bytes written."""
+def write_text_from_parquet(parquet_path, out, budget: int) -> tuple[int, bool]:
+    """Append documents from a Parquet file's `text` column to `out`.
+
+    Returns (bytes written, full): full is True when the next document did not fit the budget.
+    """
     import pyarrow.parquet as pq
 
     written = 0
@@ -44,10 +47,10 @@ def write_text_from_parquet(parquet_path, out, budget: int) -> int:
         for text in batch.column("text").to_pylist():
             chunk = (text.strip() + SEPARATOR).encode("utf-8")
             if written + len(chunk) > budget:
-                return written
+                return written, True
             out.write(chunk)
             written += len(chunk)
-    return written
+    return written, False
 
 
 def fineweb_sample(out_path: Path, max_bytes: int) -> int:
@@ -63,10 +66,10 @@ def fineweb_sample(out_path: Path, max_bytes: int) -> int:
             if total >= max_bytes:
                 break
             path = hf_hub_download(REPO, SHARD.format(index=index), repo_type="dataset")
-            added = write_text_from_parquet(path, out, max_bytes - total)
+            added, full = write_text_from_parquet(path, out, max_bytes - total)
             total += added
             print(f"shard {index}: +{added / 1e6:,.0f} MB (total {total / 1e6:,.0f} MB)")
-            if added == 0:
+            if full or added == 0:  # full: stop here, not after downloading one more shard
                 break
     return total
 

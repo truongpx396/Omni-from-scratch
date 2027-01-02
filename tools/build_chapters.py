@@ -99,10 +99,11 @@ if ON_CLOUD and not os.path.exists("chapter.toml"):
           torch.cuda.get_device_name(0) if torch.cuda.is_available() else "none")
     if NEEDS_GPU and not torch.cuda.is_available():
         print("This notebook trains models, much faster on a GPU. Colab: Runtime > Change runtime"
-              " type > T4 GPU. Kaggle: Settings > Accelerator > GPU T4.")
+              " type > T4 GPU. Kaggle: Settings > Accelerator > GPU T4 x2.")
     if not NEEDS_GPU and torch.cuda.is_available():
         print("This notebook runs well on a CPU. To save your free GPU hours, switch to a CPU"
-              " runtime (Colab: Runtime > Change runtime type > CPU).")
+              " runtime (Colab: Runtime > Change runtime type > CPU. Kaggle: Settings >"
+              " Accelerator > None).")
     if sys.version_info < (3, 11) or tuple(map(int, torch.__version__.split(".")[:2])) < (2, 4):
         print("This course needs Python 3.11+ and PyTorch 2.4+: run  pip install -U torch")
 if ON_CLOUD and KEEP_RUNS_ON_DRIVE and "google.colab" in sys.modules:

@@ -29,7 +29,9 @@ flowchart LR
 Every idea here was built by hand in Chapter 11: chat templates, loss masking, LoRA. Hugging Face's
 `transformers` loads the model, `peft` adds the adapters, and `trl` runs the training loop. This
 appendix is for the practitioner group. On your computer, install it with
-`uv sync --group practitioner`. On Colab or Kaggle, the next cell installs it.
+`uv sync --group practitioner`. On Colab or Kaggle, the next cell installs it. It also removes
+an old `torchao` if peft refuses to work with it: Kaggle ships torchao 0.10, and this appendix
+does not use torchao.
 
 ```python
 import importlib.util
@@ -38,11 +40,23 @@ import subprocess
 import sys
 
 PRACTITIONER = ["transformers>=4.45", "peft>=0.12", "trl>=0.11"]
+ON_CLOUD = "google.colab" in sys.modules or "KAGGLE_KERNEL_RUN_TYPE" in os.environ
 missing = [n for n in ("transformers", "peft", "trl") if importlib.util.find_spec(n) is None]
-if missing and ("google.colab" in sys.modules or "KAGGLE_KERNEL_RUN_TYPE" in os.environ):
+if missing and ON_CLOUD:
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", *PRACTITIONER], check=True)
 elif missing:
     print("Missing", ", ".join(missing), "- run: uv sync --group practitioner")
+
+
+def torchao_blocks_peft():
+    """True if peft rejects the installed torchao version (it would fail when adding LoRA)."""
+    check = "from peft.import_utils import is_torchao_available as f; f()"
+    result = subprocess.run([sys.executable, "-c", check], capture_output=True, text=True)
+    return "incompatible version of torchao" in result.stderr
+
+
+if ON_CLOUD and importlib.util.find_spec("torchao") and torchao_blocks_peft():
+    subprocess.run([sys.executable, "-m", "pip", "uninstall", "-q", "-y", "torchao"], check=True)
 ```
 
 ## At a glance
@@ -168,6 +182,19 @@ model.print_trainable_parameters()
 `SFTTrainer` is Chapter 11's `train_sft`: it applies the chat template, masks the prompt, batches,
 and runs the loop. `SFTConfig` holds what our config files hold: steps, batch size, learning rate.
 
+Kaggle gives a notebook two GPUs. `Trainer` would then copy the model to both with
+`nn.DataParallel`, which `SFTTrainer` refuses. `one_gpu` keeps the training on the first GPU.
+
+```python
+def one_gpu(config):
+    """The config, set to train on one GPU even when several are visible (Kaggle's T4 x2)."""
+    if config.n_gpu > 1:  # reading n_gpu sets up the devices, once
+        config._n_gpu = 1  # transformers keeps the GPU count here; there is no public setting
+    return config
+```
+
+Now train, and score the exact answers again.
+
 ```python
 from datasets import Dataset
 from trl import SFTConfig, SFTTrainer
@@ -181,7 +208,7 @@ config = SFTConfig(output_dir=tempfile.mkdtemp(), max_steps=20 if SMOKE else t["
                    logging_steps=t["max_steps"] // 4, save_strategy="no", report_to=[],
                    bf16=BF16, use_cpu=not torch.cuda.is_available())
 start = time.perf_counter()
-result = SFTTrainer(model=model, args=config, train_dataset=Dataset.from_list(train_rows),
+result = SFTTrainer(model=model, args=one_gpu(config), train_dataset=Dataset.from_list(train_rows),
                     processing_class=tok).train()
 after = accuracy(model, test_rows)
 print(f"trained in {time.perf_counter() - start:.0f} s; loss {result.training_loss:.2f}; "
@@ -257,7 +284,7 @@ def main(argv=None):
                        per_device_train_batch_size=s["train"]["batch_size"],
                        learning_rate=s["train"]["lr"], save_strategy="no", report_to=[],
                        bf16=bf16, use_cpu=not torch.cuda.is_available())
-    result = SFTTrainer(model=model, args=config, train_dataset=Dataset.from_list(rows),
+    result = SFTTrainer(model=model, args=one_gpu(config), train_dataset=Dataset.from_list(rows),
                         processing_class=tok).train()
     print(f"final training loss {result.training_loss:.2f}")
 ```
