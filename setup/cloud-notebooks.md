@@ -24,7 +24,7 @@ train models:
 
 | Runtime | Notebooks |
 |---|---|
-| GPU (Colab: *Runtime → Change runtime type → T4 GPU*; Kaggle: *Settings → Accelerator → GPU T4*) | Chapters 05, 06, 08, 09 and 11–18 |
+| GPU (Colab: *Runtime → Change runtime type → T4 GPU*; Kaggle: *Settings → Accelerator → GPU T4 x2*) | Chapters 05, 06, 08, 09, 11–21 and 24 |
 | CPU | Chapters 00–04, 07, 10, 22 and 23, the appendices, and every exercises notebook |
 
 Chapter code trains on the GPU when one is attached. On Colab, the Chapter 05 notebook took 740
@@ -82,8 +82,8 @@ The notebook's first cell is enough to read and run a chapter. To use the `omni`
 ```
 
 Run this from the repository folder, `Omni-from-scratch`. It keeps the service's own PyTorch, which
-is already built for its GPU. The course runs on Python 3.11 to 3.13: Kaggle has 3.11 and Colab
-has 3.13, and the tests run on both, as well as on 3.12, which the project is developed on. It
+is already built for its GPU. The course runs on Python 3.11 to 3.13: Kaggle and Colab both have 3.13
+(checked in January 2027), and the tests run on 3.11, 3.12 and 3.13. It
 also needs PyTorch 2.4 or newer. The first cell warns you if the service has older versions.
 
 ## How the course checks this

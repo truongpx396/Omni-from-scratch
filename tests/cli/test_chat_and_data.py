@@ -71,11 +71,36 @@ def test_parquet_text_respects_the_byte_budget(tmp_path):
     pq.write_table(pa.table({"text": docs, "id": list(range(100))}), path)
     out_path = tmp_path / "out.txt"
     with open(out_path, "wb") as out:
-        written = write_text_from_parquet(path, out, budget=200)
+        written, full = write_text_from_parquet(path, out, budget=200)
     text = out_path.read_text(encoding="utf-8")
     assert written == len(text.encode("utf-8")) <= 200
+    assert full  # the budget, not the end of the file, stopped it
     assert text.startswith("document number 0" + SEPARATOR)
     assert text.endswith(SEPARATOR)  # never cuts a document in half
+
+
+def test_download_stops_when_the_budget_is_full(tmp_path, monkeypatch):
+    """A full budget ends the download: no extra shard for a few missing bytes."""
+    pa = pytest.importorskip("pyarrow")
+    pq = pytest.importorskip("pyarrow.parquet")
+    import sys
+    import types
+
+    from omni.cli import data
+
+    path = tmp_path / "shard.parquet"
+    pq.write_table(pa.table({"text": [f"document number {i}" for i in range(100)]}), path)
+    fetched = []
+
+    def fake_download(repo, filename, repo_type):
+        fetched.append(filename)
+        return str(path)
+
+    hub = types.SimpleNamespace(hf_hub_download=fake_download)
+    monkeypatch.setitem(sys.modules, "huggingface_hub", hub)
+    total = data.fineweb_sample(tmp_path / "out" / "text.txt", max_bytes=250)
+    assert fetched == [data.SHARD.format(index=0)]  # stops short of 250, yet fetches one shard
+    assert 0 < total <= 250
 
 
 def test_clean_recipe_writes_clean_text_and_a_report(tmp_path, capsys):

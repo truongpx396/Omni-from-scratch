@@ -11,7 +11,9 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[3]
 CONFIGS = Path(__file__).resolve().parents[1] / "configs"
-STEPS = ["train.max_steps=200", "eval.every_steps=1000", "data.max_bytes=20_000_000"]
+# Throughput only, so the bundled 5 MB sample is enough: no download needed.
+STEPS = ["train.max_steps=200", "eval.every_steps=1000",
+         "data.path=data/samples/text/fineweb_edu_sample.txt"]
 
 
 def timed(command):
