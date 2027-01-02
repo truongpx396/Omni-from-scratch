@@ -3,6 +3,13 @@
 Run: python summary.py --config configs/smoke.toml
 """
 
+def one_gpu(config):
+    """The config, set to train on one GPU even when several are visible (Kaggle's T4 x2)."""
+    if config.n_gpu > 1:  # reading n_gpu sets up the devices, once
+        config._n_gpu = 1  # transformers keeps the GPU count here; there is no public setting
+    return config
+
+
 def main(argv=None):
     """Fine-tune a Hub model with LoRA on spoken-instruction transcripts; report exact match."""
     import argparse
@@ -37,7 +44,7 @@ def main(argv=None):
                        per_device_train_batch_size=s["train"]["batch_size"],
                        learning_rate=s["train"]["lr"], save_strategy="no", report_to=[],
                        bf16=bf16, use_cpu=not torch.cuda.is_available())
-    result = SFTTrainer(model=model, args=config, train_dataset=Dataset.from_list(rows),
+    result = SFTTrainer(model=model, args=one_gpu(config), train_dataset=Dataset.from_list(rows),
                         processing_class=tok).train()
     print(f"final training loss {result.training_loss:.2f}")
 
