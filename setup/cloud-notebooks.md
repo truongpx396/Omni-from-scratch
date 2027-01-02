@@ -40,9 +40,11 @@ on a GPU differ slightly from each chapter's expected outputs, which were record
 
 - **Every smoke run and every chapter notebook.** All of them were run on Colab's T4. The weekly
   GPU check can run them on Kaggle's T4 once its secrets are set (see below).
-- **Some full runs, but slowly.** Full configs are sized for a 24 GB RTX 4090. A T4 is several times
-  slower, and it has no fast bf16: it only emulates it. Chapter 08's benchmark detects this and
-  leaves bf16 off. Plan a free session with `omni plan --gpu t4-16gb --hours 12`.
+- **Some full runs, but slowly.** Full configs are sized for a 24 GB RTX 4090. A T4 has no fast
+  bf16, but it has fast fp16: add `precision.dtype=auto` to `omni train`, and it trains in fp16
+  with a loss scaler (Chapter 08). Measured on a T4 with the Chapter 05 and 06 full-size models:
+  51,786 and 18,387 tokens a second, 3.5 and 2.9 times the fp32 speed. Plan a free session with
+  `omni plan --gpu t4-16gb --hours 12`.
 - **Not the reference runs.** The numbers in each chapter's `expected/` folder come from the
   reference GPU in [hardware and cost](../docs/hardware-and-cost.md).
 

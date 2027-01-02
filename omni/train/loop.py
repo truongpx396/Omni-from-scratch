@@ -31,6 +31,24 @@ def no_step_hook(step, metrics):
     """Do nothing after a step (the default on_step)."""
 
 
+class NoScaler:
+    """Loss scaling that does nothing (the default). Chapter 08's fp16 uses torch's GradScaler."""
+
+    def scale(self, loss):
+        """The loss, unchanged."""
+        return loss
+
+    def unscale_(self, optimizer):
+        """Nothing to undo."""
+
+    def step(self, optimizer):
+        """A plain optimizer step."""
+        optimizer.step()
+
+    def update(self):
+        """Nothing to adapt."""
+
+
 @dataclass
 class TrainHooks:
     """Extension points with no-op defaults; later chapters fill them in (research R3)."""
@@ -40,6 +58,7 @@ class TrainHooks:
     autocast: Callable = field(default=contextlib.nullcontext)  # Chapter 08: bf16
     compile_model: Callable = identity  # Chapter 08: torch.compile
     on_step: Callable = no_step_hook  # anything that watches training
+    scaler: object = field(default_factory=NoScaler)  # Chapter 08: fp16 loss scaling
 
 
 def batch_size(cfg):
@@ -68,10 +87,12 @@ def train_step(model, opt, data, cfg, hooks, device=DEVICE):
         x, y = data.get_batch("train", batch_size(cfg), cfg.data.seq_len, device)
         with hooks.autocast():
             _, loss = model(x, y)
-        (loss / cfg.train.grad_accum).backward()
+        hooks.scaler.scale(loss / cfg.train.grad_accum).backward()
         total += loss.item() / cfg.train.grad_accum
+    hooks.scaler.unscale_(opt)  # clip the real gradients, not scaled ones
     torch.nn.utils.clip_grad_norm_(model.parameters(), cfg.optim.grad_clip)
-    opt.step()
+    hooks.scaler.step(opt)  # fp16: skips the update if a gradient overflowed
+    hooks.scaler.update()
     opt.zero_grad(set_to_none=True)
     return total
 

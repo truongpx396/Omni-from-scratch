@@ -220,7 +220,7 @@ class OptimConfig:
 class PrecisionConfig:
     """Numeric precision and kernels."""
 
-    dtype: str = "fp32"  # fp32 | bf16 | fp16 | fp8
+    dtype: str = "fp32"  # fp32 | bf16 | fp16 | fp8 | auto (bf16 where fast, else fp16 on CUDA)
     compile: bool = False
     attention: str = "sdpa"  # naive | sdpa
 
@@ -319,7 +319,7 @@ SECTIONS = {f.name: f.type for f in dataclasses.fields(Config) if f.name != "sou
 
 CHOICES = {
     ("run", "tier"): {"smoke", "baseline", "pro", "custom"},
-    ("precision", "dtype"): {"fp32", "bf16", "fp16", "fp8"},
+    ("precision", "dtype"): {"fp32", "bf16", "fp16", "fp8", "auto"},
     ("precision", "attention"): {"naive", "sdpa"},
     ("parallel", "strategy"): {"single", "ddp", "fsdp", "fsdp+ep"},
     ("optim", "name"): {"adamw", "muon+adamw", "sgd"},

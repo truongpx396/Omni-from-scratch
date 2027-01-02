@@ -66,6 +66,34 @@ def test_pretrain_stage_trains_on_the_gpu(tmp_path):
     assert result["final_loss"] < result["first_loss"]
 
 
+def test_auto_precision_trains_with_fp16_or_bf16_on_the_gpu(tmp_path):
+    """On a T4 "auto" means fp16 with a loss scaler; on Ampere or newer it means bf16."""
+    from omni.core.config import load_config
+    from omni.train.hooks import hooks_from_config
+    from omni.train.precision import fast_bf16, resolve_dtype
+    from omni.train.stages import pretrain
+
+    expected = "bf16" if fast_bf16("cuda") else "fp16"
+    assert resolve_dtype("auto", "cuda") == expected
+    sample = REPO / "data" / "samples" / "text" / "fineweb_edu_sample.txt"
+    cfg = load_config(
+        CH08_SMOKE,
+        [
+            f"run.out_dir={tmp_path}",
+            f"data.path={sample}",
+            "data.max_bytes=100000",
+            "model.vocab_size=300",
+            "precision.dtype=auto",
+            "train.max_steps=20",
+            "eval.iters=2",
+        ],
+    )
+    hooks = hooks_from_config(cfg, "cuda")
+    assert isinstance(hooks.scaler, torch.amp.GradScaler) is (expected == "fp16")
+    result = pretrain.run(cfg, hooks=hooks, device="cuda")
+    assert result["final_loss"] < result["first_loss"]
+
+
 def test_benchmark_reports_gpu_memory_and_skips_bf16_only_where_slow(tmp_path):
     from omni.bench.harness import LADDER, run_ladder
     from omni.train.precision import fast_bf16
