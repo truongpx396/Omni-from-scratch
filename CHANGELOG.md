@@ -10,6 +10,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **A menu in every notebook:** previous chapter, exercises and next chapter at the top and the
   bottom, and a folded list of all chapters, with Colab and Kaggle links. `tools/build_chapters.py`
   builds it from each `chapter.toml`, and `tools/new_chapter.py` adds a new chapter to every menu.
+- **How long each chapter takes, in one place:** `study_hours` in every `chapter.toml` (your time:
+  reading, running the cells, the exercises) is kept apart from machine time. Each "At a glance"
+  table now has three generated rows. **Your time** gives the study hours. **Runs on** says
+  whether the notebook needs a free Colab or Kaggle GPU, and gives the smoke run. **Full run**
+  gives the optional full run on a rented 24 GB GPU (RTX 4090, or L4 and A10G with prices) and
+  on a free T4, or says to rent a GPU when a run would need more than Kaggle's weekly hours. The
+  README table of contents has a time column. The roadmap's chapter table and a weekly pace table
+  are generated, so `build_chapters.py --check` catches drift.
 
 ## [0.1.0] - 2026-12-31
 

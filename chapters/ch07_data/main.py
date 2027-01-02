@@ -46,8 +46,6 @@
 # |---|---|
 # | **You will** | read documents as a stream; filter low-quality text; remove exact and near duplicates; remove test-set overlap; mix sources; pack and shard tokens |
 # | **You need** | Chapter 02 (tokenizer) and Chapter 05 (token shards) |
-# | **Reading time** | about 75 minutes |
-# | **Compute** | about 1 minute on a laptop CPU |
 # | **Tracks** | required for every track |
 
 # %% [markdown]

@@ -44,8 +44,6 @@
 # |---|---|
 # | **You will** | build embeddings, layer normalization and the feed-forward block; assemble a GPT; count parameters and FLOPs; generate text four ways |
 # | **You need** | Chapter 03 (attention). Chapter 02 (tokenizer) for the last section. |
-# | **Reading time** | about 60 minutes |
-# | **Compute** | about 20 seconds on a laptop CPU. No GPU needed. |
 # | **Tracks** | required for every track |
 
 # %% [markdown]

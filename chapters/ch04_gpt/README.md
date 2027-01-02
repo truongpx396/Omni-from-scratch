@@ -35,8 +35,9 @@ it with the attention layer from Chapter 03, and prove it can run OpenAI's real 
 |---|---|
 | **You will** | build embeddings, layer normalization and the feed-forward block; assemble a GPT; count parameters and FLOPs; generate text four ways |
 | **You need** | Chapter 03 (attention). Chapter 02 (tokenizer) for the last section. |
-| **Reading time** | about 60 minutes |
-| **Compute** | about 20 seconds on a laptop CPU. No GPU needed. |
+| **Your time** | about 4 hours: reading takes about 60 minutes; the rest is running the cells and doing the exercises |
+| **Runs on** | a laptop CPU, or a free Colab or Kaggle notebook on a CPU runtime. The smoke run takes about 20 seconds. |
+| **Full run** | none: this chapter trains nothing more. |
 | **Tracks** | required for every track |
 
 ## Setup

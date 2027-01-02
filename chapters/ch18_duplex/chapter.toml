@@ -13,6 +13,8 @@ objectives = [
 ]
 prerequisites = ["ch16", "ch17"]
 reading_minutes = 75
+study_hours = 5  # your time: reading, running the cells, exercises (an estimate until the pilot)
+gives = "a model that listens while it speaks and handles interruptions"
 exports = [
   "omni/audio/duplex.py",
   "omni/audio/turn_taking.py",

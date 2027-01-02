@@ -13,6 +13,8 @@ objectives = [
 ]
 prerequisites = ["ch02", "ch04"]
 reading_minutes = 75
+study_hours = 5  # your time: reading, running the cells, exercises (an estimate until the pilot)
+gives = "a model that writes readable sentences"
 exports = [
   "omni/data/prepare_text.py",
   "omni/data/text.py",

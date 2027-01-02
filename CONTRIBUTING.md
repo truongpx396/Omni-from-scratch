@@ -19,7 +19,7 @@ Every chapter folder looks the same (`specs/001-omni-learning-curriculum/contrac
 
 | Part | What it is |
 |---|---|
-| `chapter.toml` | metadata: id, title, part, objectives, prerequisites, exports, artifacts, compute |
+| `chapter.toml` | metadata: id, title, part, objectives, prerequisites, study time, exports, artifacts, compute |
 | `main.py` | the single source: prose and code in Jupytext percent format |
 | `main.ipynb`, `README.md`, `summary.py` | generated from `main.py`: never edit them by hand |
 | `configs/` | `smoke.toml` (a laptop in minutes) and `full.toml` (the reference run) |

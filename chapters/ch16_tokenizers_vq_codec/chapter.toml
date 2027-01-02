@@ -13,6 +13,8 @@ objectives = [
 ]
 prerequisites = ["ch13", "ch14"]
 reading_minutes = 90
+study_hours = 6  # your time: reading, running the cells, exercises (an estimate until the pilot)
+gives = "your own image tokenizer and speech codec"
 exports = [
   "omni/audio/losses.py",
   "omni/tokenizers/codec_scratch.py",

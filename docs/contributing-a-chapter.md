@@ -56,6 +56,14 @@ do not draw Mermaid. Keep the notebook working there too: find files with `REPO_
 `omni.core.paths`), not `__file__`, and build tensors on the model's device (`DEVICE`, from
 `omni.core.device`). In `chapter.toml`, `compute.notebook` says which runtime the notebook needs.
 
+Do not write times into "At a glance": give its table a `| **Tracks** |` row, and the build puts
+three rows above it from `chapter.toml`. **Your time** comes from `study_hours` (reading, running
+the cells and the exercises) and `reading_minutes`. **Runs on** comes from `compute.notebook` and
+`compute.smoke`. **Full run** comes from `compute.full`, on `laptop-cpu` or `rtx4090-24gb`; the
+L4, A10G and free T4 times are scaled from it with the speeds in `omni/core/estimate.py`. Add
+`compute.smoke.note` or `compute.full_note` for anything else, and a `[compute.t4]` table (`text`
+and `short`) when the T4 estimate does not apply. `gives` is the chapter's row in the roadmap.
+
 The readability rules are strict on purpose: short sentences, terms defined on first use, a prose
 cell before every code cell, cells of at most 40 lines.
 

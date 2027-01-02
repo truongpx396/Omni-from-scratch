@@ -47,8 +47,6 @@
 # |---|---|
 # | **You will** | use tensors; compute a derivative by hand; build an autograd engine; train a network; learn four debugging habits |
 # | **You need** | Python. Appendix A (PyTorch primer) helps but is not required. |
-# | **Reading time** | about 60 minutes |
-# | **Compute** | about 10 seconds on a laptop CPU. No GPU needed. |
 # | **Tracks** | required for every track |
 
 # %% [markdown]

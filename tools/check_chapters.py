@@ -22,6 +22,8 @@ Checks (letters match task T031):
     n  the chapter links to the feedback form
     o  every bold term (bold marks a new term) has an entry in docs/glossary.md
     p  notebook code (main.py, exercises.py) does not use __file__: notebooks do not define it
+    q  the "At a glance" table has a Tracks row and no hand-written time rows: build_chapters.py
+       writes those from chapter.toml (study_hours, compute)
 
 Each problem names the chapter and what is missing. Exit code 3 when anything fails.
 Standard library only, so it runs without installing the project.
@@ -82,6 +84,11 @@ REQUIRED_FILES = [
     "expected/outputs.md",
 ]
 TRAINING_FILES = ["configs/full.toml", "tests/test_overfit.py"]
+# Hardware a full run may name: build_chapters.py derives the other GPUs' times from these.
+FULL_RUN_HARDWARE = {"laptop-cpu", "rtx4090-24gb"}
+GENERATED_GLANCE_ROWS = re.compile(
+    r"^# \| \*\*(Reading time|Compute|Your time|Runs on|Full run)\*\* \|", re.M
+)
 REQUIRED_KEYS = [
     "id",
     "slug",
@@ -91,6 +98,8 @@ REQUIRED_KEYS = [
     "objectives",
     "prerequisites",
     "reading_minutes",
+    "study_hours",
+    "gives",
     "tracks",
     "compute",
     "exports",
@@ -211,6 +220,16 @@ def check_metadata(ch: Chapter, all_ids: dict[str, float], anchors: set[str]) ->
         problems.append(
             "[b] compute.full must be 'none' or list hardware, hours, memory_gb, cost_usd"
         )
+    elif isinstance(full, dict) and full["hardware"] not in FULL_RUN_HARDWARE:
+        problems.append(f"[b] compute.full.hardware must be one of {sorted(FULL_RUN_HARDWARE)}")
+    t4 = m["compute"].get("t4")
+    if t4 is not None and not (isinstance(t4, dict) and {"text", "short"} <= set(t4)):
+        problems.append("[b] compute.t4 must give text (the sentence) and short (the roadmap cell)")
+    hours = m["study_hours"]
+    if not isinstance(hours, (int, float)) or hours * 60 < m["reading_minutes"]:
+        problems.append("[b] study_hours must be a number of hours, at least the reading time")
+    if not isinstance(m["gives"], str) or not 0 < len(m["gives"]) <= 90:
+        problems.append("[b] gives: what the learner has at the end, in at most 90 characters")
     concept = m["id"].startswith("ch") and m["id"] != "ch00"
     refs = [r for r in m["references"] if UNFILLED not in r]
     if concept and len(m["references"]) < 3:
@@ -464,6 +483,21 @@ def check_unfilled(ch: Chapter) -> list[str]:
     return [f"[m] unfilled template content in {h}" for h in hits]
 
 
+def check_glance(ch: Chapter) -> list[str]:
+    """(q) The At a glance table: a Tracks row to put the time rows above, none written by hand."""
+    source = (ch.path / "main.py").read_text(encoding="utf-8")
+    problems = []
+    start = source.find("# ## At a glance")
+    block = source[start : source.find("# %%", start)] if start >= 0 else ""
+    if "# | **Tracks** |" not in block:
+        problems.append("[q] the '## At a glance' table needs a '| **Tracks** |' row")
+    for row in GENERATED_GLANCE_ROWS.findall(source):
+        problems.append(
+            f"[q] remove the '{row}' row: build_chapters.py writes it from chapter.toml"
+        )
+    return problems
+
+
 def check_notebook_paths(ch: Chapter) -> list[str]:
     """(p) No `__file__` in code that runs as a notebook: Colab, Kaggle and Jupyter lack it."""
     problems = []
@@ -528,7 +562,7 @@ def run_checks(root: Path, ids: list[str] | None = None) -> list[str]:
             ).read_text(encoding="utf-8"):
                 problems.append("[h] speech chapters need the '> ⚠️ Responsible use' callout")
             problems += [f"[i] {v}" for v in readability.check(ch.path, root)]
-            problems += check_entry_point(ch)
+            problems += check_entry_point(ch) + check_glance(ch)
             if FEEDBACK_FORM not in (ch.path / "main.py").read_text(encoding="utf-8"):
                 problems.append("[n] add the '## Feedback' section with the feedback form link")
             if glossary:

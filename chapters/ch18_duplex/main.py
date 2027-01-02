@@ -56,8 +56,6 @@
 # |---|---|
 # | **You will** | detect speech by loudness, run a turn-taking state machine with barge-in, generate overlapping dialogues, and train a tiny model that listens and speaks at once |
 # | **You need** | Chapter 17 (speaking) and Chapter 16 (the codec) |
-# | **Reading time** | about 75 minutes |
-# | **Compute** | about 4 minutes on a laptop CPU. Full run: about 12 hours on one 24 GB GPU. |
 # | **Tracks** | optional for every track |
 
 # %% [markdown]

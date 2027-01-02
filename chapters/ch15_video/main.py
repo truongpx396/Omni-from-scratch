@@ -49,8 +49,6 @@
 # |---|---|
 # | **You will** | read and sample video frames, budget tokens for long videos, give tokens time-aligned positions, interleave sound and picture by time, and train a tiny audio-visual model |
 # | **You need** | Chapter 13 (images) and Chapter 14 (audio) |
-# | **Reading time** | about 75 minutes |
-# | **Compute** | about 4 minutes on a laptop CPU. Full run: about 6 hours on one 24 GB GPU. |
 # | **Tracks** | required for every track except the practitioner fast path |
 
 # %% [markdown]

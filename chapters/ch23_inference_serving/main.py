@@ -54,8 +54,6 @@
 # |---|---|
 # | **You will** | batch requests with padding masks, stream text and audio, speed decoding up with a draft model, quantize weights to 8 and 4 bits, and serve a voice demo |
 # | **You need** | Chapter 06 (the key-value cache), Chapter 17 (the Talker) and Chapter 22 (evaluation) |
-# | **Reading time** | about 90 minutes |
-# | **Compute** | about 2 minutes on a laptop CPU. The demo runs on a laptop. |
 # | **Tracks** | required for every track |
 
 # %% [markdown]

@@ -46,8 +46,6 @@
 # |---|---|
 # | **You will** | profile a training step, compute the model's share of peak speed, and add fused attention, bf16, a fused optimizer, `torch.compile`, gradient checkpointing, Muon and data prefetching |
 # | **You need** | Chapter 05 (the training loop) and Chapter 06 (the modern model) |
-# | **Reading time** | about 90 minutes |
-# | **Compute** | about 3 minutes on a laptop CPU. Full benchmark: about 30 minutes on one 24 GB GPU. |
 # | **Tracks** | required for every track |
 
 # %% [markdown]

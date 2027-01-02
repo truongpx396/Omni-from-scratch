@@ -11,6 +11,8 @@ objectives = [
 ]
 prerequisites = []
 reading_minutes = 45
+study_hours = 3  # TODO(fill) your time: reading, running the cells, exercises
+gives = "TODO(fill) what the learner has at the end, in a few words"
 exports = []  # library modules written by `export=omni/<path>.py` cells
 boundary_in = []  # artifacts needed to start this chapter on its own
 boundary_out = []  # artifacts this chapter produces

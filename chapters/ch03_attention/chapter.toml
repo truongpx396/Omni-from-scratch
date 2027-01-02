@@ -2,6 +2,7 @@
 id = "ch03"
 slug = "attention"
 title = "Attention from scratch"
+toc_title = "Attention from scratch ⭐ pilot"  # the longer title in the README and roadmap tables
 part = "I"
 order = 3
 objectives = [
@@ -13,6 +14,8 @@ objectives = [
 ]
 prerequisites = ["ch01"]
 reading_minutes = 45
+study_hours = 3  # your time: reading, running the cells, exercises (an estimate until the pilot)
+gives = "the core layer of every modern model, checked against PyTorch"
 exports = ["omni/nn/attention.py"]
 boundary_in = []
 boundary_out = []
@@ -34,7 +37,7 @@ practitioner = "optional"
 
 [compute]
 notebook = "cpu"  # the Colab or Kaggle runtime the notebook needs: "cpu" or "gpu"
-full = "none"  # no training in this chapter
+full = "none"
 
 [compute.smoke]
 hardware = "laptop-cpu"

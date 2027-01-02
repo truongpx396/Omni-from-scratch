@@ -21,6 +21,10 @@ Usage:
     python tools/build_chapters.py --check      # fail (exit 3) if any generated file is stale
     python tools/build_chapters.py --render-diagrams   # draw new diagrams (needs the network)
 
+Every chapter's "At a glance" table gets its time rows (your time, where it runs, the full run),
+written from `chapter.toml` by `chapter_time.py`. A full build also writes the tables between the
+`<!-- BEGIN GENERATED: ... -->` lines of README.md and docs/roadmap.md.
+
 Every notebook also gets a menu: previous/next links at the top and the bottom, and a folded list
 of all chapters. It is built from each `chapter.toml` (id, title, part, order), so adding, renaming
 or reordering a chapter changes every notebook: run this tool without chapter ids then.
@@ -39,6 +43,7 @@ import urllib.request
 from pathlib import Path
 from typing import NamedTuple
 
+import chapter_time
 import jupytext
 import nbformat
 
@@ -150,6 +155,15 @@ def cloud_cell(rel: str, needs_gpu: bool = False) -> str:
     """The cloud setup cell for the chapter folder `rel` (repository-relative, POSIX)."""
     cell = CLOUD_CELL.replace("{url}", GITHUB_URL + ".git").replace("{rel}", rel)
     return cell.replace("{needs_gpu}", str(needs_gpu))
+
+
+def read_meta(chapter: Path) -> dict:
+    """The chapter's chapter.toml, or {} if it has none."""
+    path = chapter / "chapter.toml"
+    if not path.exists():
+        return {}
+    with open(path, "rb") as f:
+        return tomllib.load(f)
 
 
 def needs_gpu(chapter: Path) -> bool:
@@ -451,6 +465,9 @@ def render(chapter: Path, root: Path, entries: list[Entry] | None = None) -> dic
         entries = read_entries(root)
     rel = chapter.relative_to(root).as_posix()
     cells = read_cells(chapter / "main.py")
+    meta = read_meta(chapter)
+    if "study_hours" in meta:
+        cells = chapter_time.with_glance_rows(cells, meta)
     exercises = chapter / "exercises" / "exercises.py"
     if exercises.exists():
         cells = with_exercise_links(cells, rel)
@@ -486,6 +503,13 @@ def render_all(root: Path, ids: list[str] | None = None) -> dict[Path, str]:
                 )
             owners[path] = chapter.name
             outputs[path] = text
+    if not ids:  # the course-wide tables list every chapter, so only a full build writes them
+        metas = []
+        for chapter in find_chapters(root):
+            meta = read_meta(chapter)
+            if "study_hours" in meta:
+                metas.append({**meta, "_folder": chapter.relative_to(root).as_posix()})
+        outputs.update(chapter_time.course_pages(root, metas))
     return outputs
 
 
@@ -518,7 +542,7 @@ def write(outputs: dict[Path, str], root: Path) -> None:
     for path, text in outputs.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")
-        if path.name == "README.md":
+        if path.name == "README.md" and path.parent != root:  # chapter pages, not the front page
             page = root / "docs" / "chapters" / f"{path.parent.name}.md"
             page.parent.mkdir(parents=True, exist_ok=True)
             # The README lives two folders deep; the docs copy lives in docs/chapters/.

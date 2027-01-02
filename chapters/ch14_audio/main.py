@@ -49,8 +49,6 @@
 # |---|---|
 # | **You will** | read audio, compute a log-mel spectrogram from scratch, build an audio encoder, train speech recognition with CTC, measure word error rate, reuse the Whisper encoder, and build a speech-in language model |
 # | **You need** | Chapter 13 (the multimodal model) and Chapter 06 (the modern model) |
-# | **Reading time** | about 90 minutes |
-# | **Compute** | about 4 minutes on a laptop CPU. Full run: about 8 hours on one 24 GB GPU. |
 # | **Tracks** | required for every track except the practitioner fast path |
 
 # %% [markdown]

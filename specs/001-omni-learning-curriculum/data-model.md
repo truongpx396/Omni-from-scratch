@@ -20,10 +20,15 @@ automatically. Field types: `str`, `int`, `float`, `bool`, `date` (YYYY-MM-DD), 
 | `objectives` | list[str] | 3–6 items, each starts with a verb ("Build…", "Measure…") |
 | `prerequisites` | list[chapter id] | what the learner should know first (not build order); each must have smaller `order` |
 | `reading_minutes` | int | > 0 |
+| `study_hours` | number | the learner's time: reading, running the cells, exercises; ≥ reading time; an estimate until the pilot study |
+| `toc_title` | str, optional | a longer title for the README and roadmap tables |
+| `gives` | str | what the learner has at the end, ≤ 90 chars (the roadmap row) |
 | `tracks` | table track→enum{required, optional, skip} | must define all 4 tracks |
-| `compute.smoke` | {hardware: str, minutes: float} | minutes < 10 on `laptop-cpu` (FR-010) |
+| `compute.smoke` | {hardware: str, minutes: float, note?: str} | minutes < 10 on `laptop-cpu` (FR-010) |
 | `compute.notebook` | "cpu" \| "gpu" | the Colab or Kaggle runtime the notebook needs; "gpu" only if it trains models for minutes |
-| `compute.full` | {hardware: str, hours: float, memory_gb: float, cost_usd: float} | required unless chapter has no training |
+| `compute.full` | {hardware: str, hours: float, memory_gb: float, cost_usd: float, gpus?: int} | required unless chapter has no training; hardware is `laptop-cpu` or `rtx4090-24gb` (other GPUs' times are scaled from it) |
+| `compute.full_note` | str, optional | anything else about the full run, shown after it |
+| `compute.t4` | {text: str, short: str}, optional | replaces the estimated free-T4 time (in the chapter and in the roadmap) |
 | `exports` | list[str] | library module paths written by this chapter (ownership, R3) |
 | `boundary_in` | list[artifact id] | artifacts needed to start this chapter standalone (FR-004) |
 | `boundary_out` | list[artifact id] | artifacts this chapter produces |

@@ -13,6 +13,8 @@ objectives = [
 ]
 prerequisites = ["ch11"]
 reading_minutes = 40
+study_hours = 2  # your time: reading, running the cells, exercises (an estimate until the pilot)
+gives = "an open omni model fine-tuned with LoRA, and a way to tell if it helped"
 exports = []
 boundary_in = []
 boundary_out = []
@@ -37,3 +39,8 @@ full = { hardware = "rtx4090-24gb", hours = 2.0, memory_gb = 22.0, cost_usd = 0.
 [compute.smoke]
 hardware = "laptop-cpu"
 minutes = 2.0
+note = "with a tiny model"
+
+[compute.t4]  # replaces the estimate for a free T4
+text = "It does not fit a free T4: the 7-billion-parameter model needs about 22 GB."
+short = "not on a T4"

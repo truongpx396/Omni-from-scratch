@@ -13,6 +13,8 @@ objectives = [
 ]
 prerequisites = ["ch05", "ch06"]
 reading_minutes = 90
+study_hours = 6  # your time: reading, running the cells, exercises (an estimate until the pilot)
+gives = "a tiny model that answers questions about images"
 exports = [
   "omni/data/multimodal/collate.py",
   "omni/data/multimodal/image_text.py",

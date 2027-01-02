@@ -33,7 +33,9 @@ Chapters without training (e.g., ch00) may omit `configs/full.toml`, `test_overf
 1. `# Chapter NN: Title`
 2. **In one sentence** (≤ 30 words) + **Everyday analogy** (≤ 3 sentences) (FR-044)
 3. "What you will build" picture/diagram (Mermaid, shared color code)
-4. **At a glance**: objectives, prerequisites, reading time, compute (smoke/full), tracks
+4. **At a glance**: objectives, prerequisites, your time (reading + exercises), where it runs
+   (smoke), the optional full run (24 GB GPU, free T4), tracks. The time rows are generated from
+   `chapter.toml`
 5. Concept sections. Each one follows: **Intuition → Tiny hand-checkable example → Minimal code →
    Test against reference → Efficient version → Measured comparison** (where an efficient
    version exists) (FR-007, FR-046)

@@ -13,6 +13,8 @@ objectives = [
 ]
 prerequisites = ["ch06", "ch13", "ch16"]
 reading_minutes = 90
+study_hours = 5  # your time: reading, running the cells, exercises (an estimate until the pilot)
+gives = "a model that can also draw small images"
 exports = [
   "omni/imagegen/ar_head.py",
   "omni/imagegen/faithfulness.py",

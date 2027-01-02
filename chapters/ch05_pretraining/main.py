@@ -54,8 +54,6 @@
 # |---|---|
 # | **You will** | compute the next-token loss by hand; prepare token shards; load batches fast; schedule the learning rate; write a training loop with checkpoints; train and sample |
 # | **You need** | Chapter 02 (tokenizer) and Chapter 04 (GPT) |
-# | **Reading time** | about 75 minutes |
-# | **Compute** | smoke run: about 2 minutes on a laptop CPU. Full run: about 3 hours on one 24 GB GPU. |
 # | **Tracks** | required for every track; the full run belongs to the Single-GPU track |
 
 # %% [markdown]

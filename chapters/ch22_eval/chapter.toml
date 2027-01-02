@@ -13,6 +13,8 @@ objectives = [
 ]
 prerequisites = ["ch11", "ch13", "ch14", "ch17"]
 reading_minutes = 75
+study_hours = 4  # your time: reading, running the cells, exercises (an estimate until the pilot)
+gives = "an honest report card across every modality"
 exports = [
   "omni/eval/contamination.py",
   "omni/eval/harness.py",
@@ -44,7 +46,8 @@ practitioner = "required"
 
 [compute]
 notebook = "cpu"  # the Colab or Kaggle runtime the notebook needs: "cpu" or "gpu"
-full = "none"  # no training; evaluating the full models takes about 1 hour on one 24 GB GPU
+full = "none"
+full_note = "Evaluating the full models takes about 1 hour on one 24 GB GPU."
 
 [compute.smoke]
 hardware = "laptop-cpu"

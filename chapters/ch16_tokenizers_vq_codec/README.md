@@ -44,8 +44,9 @@ decoder rebuilds the input from those entries alone.
 |---|---|
 | **You will** | build vector quantization with the straight-through trick, a small image tokenizer, finite scalar quantization, residual quantization, and a neural speech codec trained from scratch |
 | **You need** | Chapter 14 (audio features) and Chapter 13 (images) |
-| **Reading time** | about 90 minutes |
-| **Compute** | about 4 minutes on a laptop CPU. Full runs: about 12 hours on one 24 GB GPU. |
+| **Your time** | about 6 hours: reading takes about 90 minutes; the rest is running the cells and doing the exercises |
+| **Runs on** | a free GPU notebook: Colab (T4 GPU) or Kaggle (GPU T4 x2). On a laptop CPU the smoke run takes about 2 minutes. |
+| **Full run** | Optional, and machine time: it trains while you do something else. About 12 hours on one 24 GB GPU: a rented RTX 4090 (about US$5), or about 16 hours on an L4 or A10G (US$13 to US$16). A free T4 would need about 75 hours, more than Kaggle's 30 free GPU hours a week: rent a GPU for this one. |
 | **Tracks** | required for every track except the practitioner fast path |
 
 ## Setup

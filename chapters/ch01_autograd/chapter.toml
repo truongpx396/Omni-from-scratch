@@ -13,6 +13,8 @@ objectives = [
 ]
 prerequisites = []
 reading_minutes = 60
+study_hours = 4  # your time: reading, running the cells, exercises (an estimate until the pilot)
+gives = "you can build and train a tiny network by hand"
 exports = ["omni/autograd/nn.py", "omni/autograd/value.py"]
 boundary_in = []
 boundary_out = []

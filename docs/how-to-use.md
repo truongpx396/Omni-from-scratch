@@ -29,7 +29,8 @@ Every chapter has the same parts, in the same order:
 
 1. **In one sentence** and an **everyday analogy**. You get the idea before any detail.
 2. **What you will build**: a small diagram.
-3. **At a glance**: goals, what you need, reading time, and compute time.
+3. **At a glance**: goals, what you need, your time, and where the notebook runs. It also gives the
+   optional full run's time on a rented 24 GB GPU and on a free T4.
 4. **Concept sections**. Each one goes from intuition, to a tiny example you can check by hand,
    to minimal code, to a test, to the faster version, to a measured comparison.
 5. **Good practices and common pitfalls**: symptom, cause and fix.

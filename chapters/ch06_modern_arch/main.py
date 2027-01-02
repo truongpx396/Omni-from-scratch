@@ -48,8 +48,6 @@
 # |---|---|
 # | **You will** | add rotary positions, RMSNorm, SwiGLU, grouped-query and latent attention, QK-norm, mixture-of-experts and a KV cache; measure each one |
 # | **You need** | Chapter 04 (the model) and Chapter 05 (training) |
-# | **Reading time** | about 90 minutes |
-# | **Compute** | about 3 minutes on a laptop CPU. Full run: about 3 hours on one 24 GB GPU. |
 # | **Tracks** | required for every track |
 
 # %% [markdown]

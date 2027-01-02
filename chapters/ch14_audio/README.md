@@ -40,8 +40,9 @@ read sound the way it read images.
 |---|---|
 | **You will** | read audio, compute a log-mel spectrogram from scratch, build an audio encoder, train speech recognition with CTC, measure word error rate, reuse the Whisper encoder, and build a speech-in language model |
 | **You need** | Chapter 13 (the multimodal model) and Chapter 06 (the modern model) |
-| **Reading time** | about 90 minutes |
-| **Compute** | about 4 minutes on a laptop CPU. Full run: about 8 hours on one 24 GB GPU. |
+| **Your time** | about 6 hours: reading takes about 90 minutes; the rest is running the cells and doing the exercises |
+| **Runs on** | a free GPU notebook: Colab (T4 GPU) or Kaggle (GPU T4 x2). On a laptop CPU the smoke run takes about 2 minutes. |
+| **Full run** | Optional, and machine time: it trains while you do something else. About 8 hours on one 24 GB GPU: a rented RTX 4090 (about US$3), or about 11 hours on an L4 or A10G (US$9 to US$11). A free T4 would need about 50 hours, more than Kaggle's 30 free GPU hours a week: rent a GPU for this one. |
 | **Tracks** | required for every track except the practitioner fast path |
 
 ## Setup

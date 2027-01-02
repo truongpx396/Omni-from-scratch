@@ -27,6 +27,24 @@ pages of several cloud and GPU-rental providers, rounded to a typical value. The
 spot or reserved prices are lower. Check today's price before a long run, and pass your own with
 `omni plan --usd`.
 
+## Which GPU for a full run
+
+Every chapter's full-run hours in `chapter.toml` are for one GeForce 4090 (`rtx4090-24gb`). Each
+chapter's **At a glance** table, and the [roadmap](roadmap.md), turn them into times on other GPUs
+with the speeds above (peak speed times utilization):
+
+| GPU | Time, compared with a 4090 | A 3-hour run |
+|---|---|---|
+| L4 or A10G (rented, 24 GB) | about 1.3 to 1.4 times as long | about 4 hours, US$3 to US$4 |
+| T4 (free on Colab and Kaggle, 16 GB, fp16) | about 6 times as long | about 19 hours, over two or more sessions |
+| A100 (rented, 80 GB) | about half | about 1.5 hours |
+
+The T4's utilization was measured on the Chapter 05 and 06 models. The other GPUs use the assumed
+utilization, so treat their times as plans. A free T4 is enough for the shorter full runs. Kaggle
+gives about 30 GPU hours a week, so a run that needs more than that is quicker and simpler on a
+rented GPU. Full configs may need more than a T4's 16 GB: halve the batch and accumulate gradients
+(Chapter 08).
+
 ## Capstone budgets
 
 | Tier | Hardware | Time limit | Cost limit |

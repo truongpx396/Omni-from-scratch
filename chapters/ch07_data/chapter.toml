@@ -13,6 +13,8 @@ objectives = [
 ]
 prerequisites = ["ch02", "ch05", "ch06"]
 reading_minutes = 75
+study_hours = 5  # your time: reading, running the cells, exercises (an estimate until the pilot)
+gives = "a clean, deduplicated, well-mixed training set"
 exports = [
   "omni/data/pipeline/clean.py",
   "omni/data/pipeline/decontam.py",
@@ -42,7 +44,8 @@ practitioner = "required"
 
 [compute]
 notebook = "cpu"  # the Colab or Kaggle runtime the notebook needs: "cpu" or "gpu"
-full = "none"  # no training; configs/full.toml is a cleaning recipe (about 32 GB RAM, a few hours)
+full = "none"
+full_note = "`configs/full.toml` is a data-cleaning recipe: about 32 GB of memory and a few hours on a CPU."
 
 [compute.smoke]
 hardware = "laptop-cpu"

@@ -54,8 +54,6 @@
 # |---|---|
 # | **You will** | build vector quantization with the straight-through trick, a small image tokenizer, finite scalar quantization, residual quantization, and a neural speech codec trained from scratch |
 # | **You need** | Chapter 14 (audio features) and Chapter 13 (images) |
-# | **Reading time** | about 90 minutes |
-# | **Compute** | about 4 minutes on a laptop CPU. Full runs: about 12 hours on one 24 GB GPU. |
 # | **Tracks** | required for every track except the practitioner fast path |
 
 # %% [markdown]

@@ -37,8 +37,9 @@ language model. You will also prove that it matches PyTorch's own version.
 |---|---|
 | **You will** | compute attention by hand; build one head; add a causal mask; build many heads; check against PyTorch |
 | **You need** | Chapter 01 (tensors). Chapter 02 is helpful but not required. |
-| **Reading time** | about 45 minutes |
-| **Compute** | under 1 minute on a laptop CPU. No GPU needed. |
+| **Your time** | about 3 hours: reading takes about 45 minutes; the rest is running the cells and doing the exercises |
+| **Runs on** | a laptop CPU, or a free Colab or Kaggle notebook on a CPU runtime. The smoke run takes about 10 seconds. |
+| **Full run** | none: this chapter trains nothing more. |
 | **Tracks** | required for Laptop, Single-GPU and Scale-up; optional for Practitioner |
 
 ## Setup

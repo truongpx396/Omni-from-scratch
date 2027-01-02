@@ -44,8 +44,9 @@ part from scratch on top of Chapter 06's key-value cache and Chapter 17's stream
 |---|---|
 | **You will** | batch requests with padding masks, stream text and audio, speed decoding up with a draft model, quantize weights to 8 and 4 bits, and serve a voice demo |
 | **You need** | Chapter 06 (the key-value cache), Chapter 17 (the Talker) and Chapter 22 (evaluation) |
-| **Reading time** | about 90 minutes |
-| **Compute** | about 2 minutes on a laptop CPU. The demo runs on a laptop. |
+| **Your time** | about 5 hours: reading takes about 90 minutes; the rest is running the cells and doing the exercises |
+| **Runs on** | a laptop CPU, or a free Colab or Kaggle notebook on a CPU runtime. The smoke run takes about 2 minutes. |
+| **Full run** | none: this chapter trains nothing more. Serving the full Thinker-Talker fast enough for the first-audio target needs one 24 GB GPU. |
 | **Tracks** | required for every track |
 
 ## Setup

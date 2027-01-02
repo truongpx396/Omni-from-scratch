@@ -13,6 +13,8 @@ objectives = [
 ]
 prerequisites = ["ch13", "ch14"]
 reading_minutes = 75
+study_hours = 5  # your time: reading, running the cells, exercises (an estimate until the pilot)
+gives = "a model that uses both frames and sound"
 exports = [
   "omni/data/multimodal/video_text.py",
   "omni/nn/modern/mrope.py",

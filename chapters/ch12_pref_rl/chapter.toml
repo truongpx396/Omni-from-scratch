@@ -13,6 +13,8 @@ objectives = [
 ]
 prerequisites = ["ch06", "ch11"]
 reading_minutes = 90
+study_hours = 6  # your time: reading, running the cells, exercises (an estimate until the pilot)
+gives = "an assistant that improves from feedback and rewards"
 exports = [
   "omni/eval/tasks/gsm8k_mini.py",
   "omni/train/dpo.py",

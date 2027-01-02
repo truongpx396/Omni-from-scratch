@@ -45,8 +45,6 @@
 # |---|---|
 # | **You will** | use the four collectives, build data parallelism and fully sharded training, and write tensor, pipeline, context and expert parallelism from scratch |
 # | **You need** | Chapter 05 (the training loop), Chapter 06 (attention and experts) and Chapter 08 (training hooks) |
-# | **Reading time** | about 90 minutes |
-# | **Compute** | about 2 minutes on a laptop CPU, as 2 to 4 simulated processes. Full run: 2 GPUs, about 1 hour. |
 # | **Tracks** | required for the scale-up track; optional elsewhere |
 
 # %% [markdown]

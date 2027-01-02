@@ -45,8 +45,9 @@ the first and biggest stage for every large language model.
 |---|---|
 | **You will** | compute the next-token loss by hand; prepare token shards; load batches fast; schedule the learning rate; write a training loop with checkpoints; train and sample |
 | **You need** | Chapter 02 (tokenizer) and Chapter 04 (GPT) |
-| **Reading time** | about 75 minutes |
-| **Compute** | smoke run: about 2 minutes on a laptop CPU. Full run: about 3 hours on one 24 GB GPU. |
+| **Your time** | about 5 hours: reading takes about 75 minutes; the rest is running the cells and doing the exercises |
+| **Runs on** | a free GPU notebook: Colab (T4 GPU) or Kaggle (GPU T4 x2). On a laptop CPU the smoke run takes about 2 minutes. |
+| **Full run** | Optional, and machine time: it trains while you do something else. About 3 hours on one 24 GB GPU: a rented RTX 4090 (about US$1.20), or about 4 hours on an L4 or A10G (US$3 to US$4). On a free T4 (Colab or Kaggle): about 19 hours in fp16 with `precision.dtype=auto`, over more than one session: keep checkpoints and continue with `--resume auto`. It needs about 18 GB as configured; if a T4's 16 GB run out, halve the batch and accumulate gradients (Chapter 08). |
 | **Tracks** | required for every track; the full run belongs to the Single-GPU track |
 
 ## Setup

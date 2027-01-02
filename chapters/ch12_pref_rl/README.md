@@ -41,8 +41,9 @@ checker scores the answers, and the better-than-average ones are reinforced.
 |---|---|
 | **You will** | write a math checker, sample answers fast with a key-value cache, train with DPO and GRPO, and watch for reward hacking |
 | **You need** | Chapter 11 (fine-tuning) and Chapter 06 (the key-value cache) |
-| **Reading time** | about 90 minutes |
-| **Compute** | about 5 minutes on a laptop CPU. Full run: about 6 hours on one 24 GB GPU. |
+| **Your time** | about 6 hours: reading takes about 90 minutes; the rest is running the cells and doing the exercises |
+| **Runs on** | a free GPU notebook: Colab (T4 GPU) or Kaggle (GPU T4 x2). On a laptop CPU the smoke run takes about 5 minutes. |
+| **Full run** | Optional, and machine time: it trains while you do something else. About 6 hours on one 24 GB GPU: a rented RTX 4090 (about US$2), or about 8 hours on an L4 or A10G (US$7 to US$8). A free T4 would need about 40 hours, more than Kaggle's 30 free GPU hours a week: rent a GPU for this one. |
 | **Tracks** | required for every track |
 
 ## Setup

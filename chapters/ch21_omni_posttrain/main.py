@@ -54,8 +54,6 @@
 # |---|---|
 # | **You will** | render spoken and visual conversations, fine-tune the omni model on a mixture, guard text skills, train and score refusals, and use verifiable rewards on images |
 # | **You need** | Chapter 20 (the omni Thinker), Chapter 11 (fine-tuning) and Chapter 12 (rewards) |
-# | **Reading time** | about 75 minutes |
-# | **Compute** | about 6 minutes on a laptop CPU. Full run: about 6 hours on one 24 GB GPU. |
 # | **Tracks** | required for every track except the practitioner fast path |
 
 # %% [markdown]

@@ -50,8 +50,6 @@
 # |---|---|
 # | **You will** | write a math checker, sample answers fast with a key-value cache, train with DPO and GRPO, and watch for reward hacking |
 # | **You need** | Chapter 11 (fine-tuning) and Chapter 06 (the key-value cache) |
-# | **Reading time** | about 90 minutes |
-# | **Compute** | about 5 minutes on a laptop CPU. Full run: about 6 hours on one 24 GB GPU. |
 # | **Tracks** | required for every track |
 
 # %% [markdown]

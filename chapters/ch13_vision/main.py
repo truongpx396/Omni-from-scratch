@@ -48,8 +48,6 @@
 # |---|---|
 # | **You will** | turn pixels into patches, build a Vision Transformer, compress visual tokens, connect an encoder to a language model, and train a tiny model to answer questions about images |
 # | **You need** | Chapter 06 (the modern model) and Chapter 05 (the training loop) |
-# | **Reading time** | about 90 minutes |
-# | **Compute** | about 3 minutes on a laptop CPU. Full run: about 6 hours on one 24 GB GPU. |
 # | **Tracks** | required for every track except the practitioner fast path |
 
 # %% [markdown]

@@ -34,8 +34,9 @@ You will build a **byte-pair encoding (BPE)** tokenizer, the kind used by most l
 |---|---|
 | **You will** | turn text into bytes; learn merges by hand; train a fast tokenizer; add special tokens; measure compression |
 | **You need** | Chapter 01 helps but is not required. Basic Python lists and dictionaries. |
-| **Reading time** | about 60 minutes |
-| **Compute** | about 30 seconds on a laptop CPU. No GPU needed. |
+| **Your time** | about 4 hours: reading takes about 60 minutes; the rest is running the cells and doing the exercises |
+| **Runs on** | a laptop CPU, or a free Colab or Kaggle notebook on a CPU runtime. The smoke run takes about 30 seconds. |
+| **Full run** | about 3 hours on a laptop CPU, with about 12 GB of memory. No GPU needed. |
 | **Tracks** | required for every track |
 
 ## Setup

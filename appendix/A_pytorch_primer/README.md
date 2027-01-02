@@ -28,8 +28,9 @@ flowchart LR
 |---|---|
 | **You will** | make tensors; get gradients; write a module; batch data; pick a device; save and load weights |
 | **You need** | basic Python |
-| **Reading time** | about 40 minutes |
-| **Compute** | a few seconds on a laptop CPU |
+| **Your time** | about 1 hour: reading takes about 40 minutes; the rest is running the cells and doing the exercises |
+| **Runs on** | a laptop CPU, or a free Colab or Kaggle notebook on a CPU runtime. The smoke run takes about 10 seconds. |
+| **Full run** | none: this chapter trains nothing more. |
 | **Tracks** | optional for every track; read it if PyTorch is new to you |
 
 ## Setup

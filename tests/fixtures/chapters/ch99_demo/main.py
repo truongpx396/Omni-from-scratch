@@ -8,7 +8,10 @@
 # %% [markdown]
 # ## At a glance
 #
-# You need nothing but Python. The whole chapter takes one minute.
+# | | |
+# |---|---|
+# | **You need** | nothing but Python |
+# | **Tracks** | required for every track |
 
 # %% [markdown]
 # ## 1. A tiny example

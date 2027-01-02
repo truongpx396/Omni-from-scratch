@@ -48,8 +48,6 @@
 # |---|---|
 # | **You will** | weigh the omni design choices, assemble a Thinker with three connectors, try a mixture of transformers, plan a staged curriculum with freezing, balance modalities, and train jointly |
 # | **You need** | Chapters 13, 14 and 15 (the connectors and their data), Chapter 11 (chat data) and Chapter 17 (the Talker) |
-# | **Reading time** | about 90 minutes |
-# | **Compute** | about 9 minutes on a laptop CPU. Full run: about 12 hours on one 24 GB GPU. |
 # | **Tracks** | required for every track except the practitioner fast path |
 
 # %% [markdown]
