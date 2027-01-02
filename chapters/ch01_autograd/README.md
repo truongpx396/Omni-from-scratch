@@ -38,8 +38,9 @@ code that computes gradients by hand. This is called **automatic differentiation
 |---|---|
 | **You will** | use tensors; compute a derivative by hand; build an autograd engine; train a network; learn four debugging habits |
 | **You need** | Python. Appendix A (PyTorch primer) helps but is not required. |
-| **Reading time** | about 60 minutes |
-| **Compute** | about 10 seconds on a laptop CPU. No GPU needed. |
+| **Your time** | about 4 hours: reading takes about 60 minutes; the rest is running the cells and doing the exercises |
+| **Runs on** | a laptop CPU, or a free Colab or Kaggle notebook on a CPU runtime. The smoke run takes about 10 seconds. |
+| **Full run** | about 3 minutes on a laptop CPU, with about 0.5 GB of memory. No GPU needed. |
 | **Tracks** | required for every track |
 
 ## Setup

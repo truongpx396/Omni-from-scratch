@@ -2,6 +2,7 @@
 id = "ch06"
 slug = "modern_arch"
 title = "Modern architecture"
+toc_title = "Modern architecture (RoPE, RMSNorm, SwiGLU, GQA, MLA, MoE, KV cache)"  # the longer title in the README and roadmap tables
 part = "I"
 order = 6
 objectives = [
@@ -13,6 +14,8 @@ objectives = [
 ]
 prerequisites = ["ch04", "ch05"]
 reading_minutes = 90
+study_hours = 6  # your time: reading, running the cells, exercises (an estimate until the pilot)
+gives = "the upgrades every current model uses, each one measured"
 exports = [
   "omni/nn/modern/gqa.py",
   "omni/nn/modern/kvcache.py",

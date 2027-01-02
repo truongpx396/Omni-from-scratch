@@ -13,6 +13,8 @@ objectives = [
 ]
 prerequisites = ["ch05", "ch06"]
 reading_minutes = 90
+study_hours = 6  # your time: reading, running the cells, exercises (an estimate until the pilot)
+gives = "training that runs at least three times faster"
 exports = [
   "omni/bench/harness.py",
   "omni/data/prefetch.py",
@@ -41,6 +43,7 @@ practitioner = "required"
 [compute]
 notebook = "gpu"  # the Colab or Kaggle runtime the notebook needs: "cpu" or "gpu"
 full = { hardware = "rtx4090-24gb", hours = 0.5, memory_gb = 16.0, cost_usd = 0.2 }
+full_note = "On a T4 the speed-ups come out different: it has no fast bf16."
 
 [compute.smoke]
 hardware = "laptop-cpu"

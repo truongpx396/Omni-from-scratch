@@ -11,6 +11,8 @@ objectives = [
 ]
 prerequisites = ["ch03"]
 reading_minutes = 5
+study_hours = 1
+gives = "a function that adds two numbers"
 exports = ["omni/demo/adder.py"]
 boundary_in = []
 boundary_out = []

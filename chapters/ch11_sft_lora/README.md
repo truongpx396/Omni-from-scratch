@@ -38,8 +38,9 @@ job by training a small add-on and leaving the original weights untouched.
 |---|---|
 | **You will** | write a chat template, mask the loss to replies, fine-tune a base model, build LoRA from scratch, and score instruction following |
 | **You need** | Chapter 06 (the modern model) and Chapter 05 (the training loop) |
-| **Reading time** | about 75 minutes |
-| **Compute** | about 3 minutes on a laptop CPU. Full run: about 4 hours on one 24 GB GPU. |
+| **Your time** | about 5 hours: reading takes about 75 minutes; the rest is running the cells and doing the exercises |
+| **Runs on** | a free GPU notebook: Colab (T4 GPU) or Kaggle (GPU T4 x2). On a laptop CPU the smoke run takes about 3 minutes. |
+| **Full run** | Optional, and machine time: it trains while you do something else. About 4 hours on one 24 GB GPU: a rented RTX 4090 (about US$1.60), or about 5 hours on an L4 or A10G (US$4 to US$5). On a free T4 (Colab or Kaggle): about 25 hours in fp16 with `precision.dtype=auto`, over more than one session: keep checkpoints and continue with `--resume auto`. It needs about 20 GB as configured; if a T4's 16 GB run out, halve the batch and accumulate gradients (Chapter 08). |
 | **Tracks** | required for every track |
 
 ## Setup

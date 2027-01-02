@@ -52,8 +52,6 @@
 # |---|---|
 # | **You will** | measure whether a picture matches its caption, train a tiny VAE, write flow matching and its sampler with guidance, generate image codes autoregressively, and compare the two per unit of compute |
 # | **You need** | Chapter 16 (image codes), Chapter 13 (shape scenes) and Chapter 06 (the modern model) |
-# | **Reading time** | about 90 minutes |
-# | **Compute** | about 20 minutes on a laptop CPU. Full run: about 6 hours on one 24 GB GPU. |
 # | **Tracks** | required for the single-GPU and scale-up tracks; optional on a laptop |
 
 # %% [markdown]

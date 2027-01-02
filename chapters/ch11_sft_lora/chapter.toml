@@ -13,6 +13,8 @@ objectives = [
 ]
 prerequisites = ["ch05", "ch06"]
 reading_minutes = 75
+study_hours = 5  # your time: reading, running the cells, exercises (an estimate until the pilot)
+gives = "a base model turned into a chat assistant"
 exports = [
   "omni/eval/tasks/ifeval_mini.py",
   "omni/train/chat_template.py",

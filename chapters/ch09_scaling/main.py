@@ -46,8 +46,6 @@
 # |---|---|
 # | **You will** | design a sweep, fit a scaling law, predict a 10x run within 5%, plan a run from a budget, and design fair small experiments |
 # | **You need** | Chapter 06 (the modern model) and Chapter 08 (the benchmark tools) |
-# | **Reading time** | about 75 minutes |
-# | **Compute** | about 6 minutes on a laptop CPU. Full sweep: about 2 hours on one 24 GB GPU. |
 # | **Tracks** | required for every track |
 
 # %% [markdown]

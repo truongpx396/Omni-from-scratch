@@ -43,8 +43,9 @@ merges the scores into the report card that the capstone's speedrun submits (`re
 |---|---|
 | **You will** | build a task harness, score multiple choice by likelihood, run generated code safely, score images, speech and video, measure latency, check for contamination, and write a report card |
 | **You need** | the models of Chapters 06, 11 and 13 to 17 (the chapter uses whichever you have) |
-| **Reading time** | about 75 minutes |
-| **Compute** | about 3 minutes on a laptop CPU. Full run: about 1 hour on one 24 GB GPU. |
+| **Your time** | about 4 hours: reading takes about 75 minutes; the rest is running the cells and doing the exercises |
+| **Runs on** | a laptop CPU, or a free Colab or Kaggle notebook on a CPU runtime. The smoke run takes about 3 minutes. |
+| **Full run** | none: this chapter trains nothing more. Evaluating the full models takes about 1 hour on one 24 GB GPU. |
 | **Tracks** | required for every track |
 
 ## Setup

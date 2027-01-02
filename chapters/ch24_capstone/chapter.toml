@@ -2,6 +2,7 @@
 id = "ch24"
 slug = "capstone"
 title = "The omni speedrun"
+toc_title = "Capstone: the omni speedrun"  # the longer title in the README and roadmap tables
 part = "V"
 order = 24
 objectives = [
@@ -13,6 +14,8 @@ objectives = [
 ]
 prerequisites = ["ch02", "ch06", "ch16", "ch17", "ch20", "ch21", "ch22", "ch23"]
 reading_minutes = 60
+study_hours = 4  # your time: reading, running the cells, exercises (an estimate until the pilot)
+gives = "the whole omni model, rebuilt with one command"
 exports = [
   "omni/speedrun/orchestrate.py",
   "omni/speedrun/stages.py",
@@ -37,7 +40,9 @@ practitioner = "optional"
 [compute]
 notebook = "gpu"  # the Colab or Kaggle runtime the notebook needs: "cpu" or "gpu"
 full = { hardware = "rtx4090-24gb", hours = 24.0, memory_gb = 22.0, cost_usd = 9.6 }
+full_note = "That is the baseline tier. The pro tier runs on one node with 8 H100 GPUs in at most 8 hours (at most US$300)."
 
 [compute.smoke]
 hardware = "laptop-cpu"
 minutes = 8.0
+note = "this page's reduced run; the speedrun's smoke tier takes under 30 minutes"

@@ -358,7 +358,7 @@ A contributor adds a new bonus topic or chapter. A chapter template, contributio
 
 ### Measurable Outcomes
 
-- **SC-001**: A learner with only basic Python finishes Part 0 and Part I through chapter 05 and has a text model producing readable sentences within **2 weekends (≈ 16 study hours)** on the Laptop or free-cloud track.
+- **SC-001**: A learner with only basic Python finishes Part 0 and Part I through chapter 05 and has a text model producing readable sentences within **2 weekends (≈ 16 study hours)** on the Laptop or free-cloud track. (The chapters' own estimates add up to about 21 hours; the pilot study measures which is right.)
 - **SC-002**: **100%** of chapters include every required part (FR-006), checked automatically.
 - **SC-003**: **100%** of chapter smoke runs finish in **under 10 minutes** on a typical laptop CPU. The full speedrun smoke variant finishes in **under 30 minutes**.
 - **SC-004**: The capstone omni speedrun meets both tiers with the same code:

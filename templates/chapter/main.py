@@ -41,8 +41,6 @@
 # |---|---|
 # | **You will** | TODO(fill) |
 # | **You need** | TODO(fill) |
-# | **Reading time** | TODO(fill) |
-# | **Compute** | TODO(fill) |
 # | **Tracks** | TODO(fill) |
 
 # %% [markdown]

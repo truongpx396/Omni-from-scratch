@@ -13,6 +13,8 @@ objectives = [
 ]
 prerequisites = ["ch06", "ch08"]
 reading_minutes = 75
+study_hours = 4  # your time: reading, running the cells, exercises (an estimate until the pilot)
+gives = "small runs that predict big ones"
 exports = [
   "omni/scaling/laws.py",
   "omni/scaling/planner.py",

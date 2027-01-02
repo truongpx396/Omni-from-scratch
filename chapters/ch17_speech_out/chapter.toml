@@ -13,6 +13,8 @@ objectives = [
 ]
 prerequisites = ["ch14", "ch16"]
 reading_minutes = 75
+study_hours = 6  # your time: reading, running the cells, exercises (an estimate until the pilot)
+gives = "a model that answers out loud, fast"
 exports = [
   "omni/audio/delay_pattern.py",
   "omni/audio/latency.py",

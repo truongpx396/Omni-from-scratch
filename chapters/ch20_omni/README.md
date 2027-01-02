@@ -39,8 +39,9 @@ balance: which parts learn when, and how much of each modality each step sees.
 |---|---|
 | **You will** | weigh the omni design choices, assemble a Thinker with three connectors, try a mixture of transformers, plan a staged curriculum with freezing, balance modalities, and train jointly |
 | **You need** | Chapters 13, 14 and 15 (the connectors and their data), Chapter 11 (chat data) and Chapter 17 (the Talker) |
-| **Reading time** | about 90 minutes |
-| **Compute** | about 9 minutes on a laptop CPU. Full run: about 12 hours on one 24 GB GPU. |
+| **Your time** | about 6 hours: reading takes about 90 minutes; the rest is running the cells and doing the exercises |
+| **Runs on** | a free GPU notebook: Colab (T4 GPU) or Kaggle (GPU T4 x2). On a laptop CPU the smoke run takes about 9 minutes. |
+| **Full run** | Optional, and machine time: it trains while you do something else. About 12 hours on one 24 GB GPU: a rented RTX 4090 (about US$5), or about 16 hours on an L4 or A10G (US$13 to US$16). A free T4 would need about 75 hours, more than Kaggle's 30 free GPU hours a week: rent a GPU for this one. |
 | **Tracks** | required for every track except the practitioner fast path |
 
 ## Setup

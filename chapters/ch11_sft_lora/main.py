@@ -47,8 +47,6 @@
 # |---|---|
 # | **You will** | write a chat template, mask the loss to replies, fine-tune a base model, build LoRA from scratch, and score instruction following |
 # | **You need** | Chapter 06 (the modern model) and Chapter 05 (the training loop) |
-# | **Reading time** | about 75 minutes |
-# | **Compute** | about 3 minutes on a laptop CPU. Full run: about 4 hours on one 24 GB GPU. |
 # | **Tracks** | required for every track |
 
 # %% [markdown]

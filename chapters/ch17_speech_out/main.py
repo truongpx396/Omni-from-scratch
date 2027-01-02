@@ -53,8 +53,6 @@
 # |---|---|
 # | **You will** | lay out codec frames with the delay pattern, build a Talker conditioned on Thinker hidden states, stream speech frame by frame, and measure time to first audio |
 # | **You need** | Chapter 16 (the codec) and Chapter 06 (the modern model) |
-# | **Reading time** | about 75 minutes |
-# | **Compute** | about 3 minutes on a laptop CPU. Full run: about 8 hours on one 24 GB GPU. |
 # | **Tracks** | required for every track except the practitioner fast path |
 
 # %% [markdown]

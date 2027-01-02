@@ -13,6 +13,8 @@ objectives = [
 ]
 prerequisites = ["ch11", "ch12", "ch20"]
 reading_minutes = 75
+study_hours = 5  # your time: reading, running the cells, exercises (an estimate until the pilot)
+gives = "an omni assistant that stays good at text"
 exports = [
   "omni/eval/tasks/safety_mini.py",
   "omni/omni_model/posttrain.py",

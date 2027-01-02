@@ -43,8 +43,9 @@ Because the Talker writes one frame at a time, audio can play as soon as the fir
 |---|---|
 | **You will** | lay out codec frames with the delay pattern, build a Talker conditioned on Thinker hidden states, stream speech frame by frame, and measure time to first audio |
 | **You need** | Chapter 16 (the codec) and Chapter 06 (the modern model) |
-| **Reading time** | about 75 minutes |
-| **Compute** | about 3 minutes on a laptop CPU. Full run: about 8 hours on one 24 GB GPU. |
+| **Your time** | about 6 hours: reading takes about 75 minutes; the rest is running the cells and doing the exercises |
+| **Runs on** | a free GPU notebook: Colab (T4 GPU) or Kaggle (GPU T4 x2). On a laptop CPU the smoke run takes about 2 minutes. |
+| **Full run** | Optional, and machine time: it trains while you do something else. About 8 hours on one 24 GB GPU: a rented RTX 4090 (about US$3), or about 11 hours on an L4 or A10G (US$9 to US$11). A free T4 would need about 50 hours, more than Kaggle's 30 free GPU hours a week: rent a GPU for this one. |
 | **Tracks** | required for every track except the practitioner fast path |
 
 ## Setup

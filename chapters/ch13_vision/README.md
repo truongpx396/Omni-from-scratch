@@ -39,8 +39,9 @@ models, follow this recipe.
 |---|---|
 | **You will** | turn pixels into patches, build a Vision Transformer, compress visual tokens, connect an encoder to a language model, and train a tiny model to answer questions about images |
 | **You need** | Chapter 06 (the modern model) and Chapter 05 (the training loop) |
-| **Reading time** | about 90 minutes |
-| **Compute** | about 3 minutes on a laptop CPU. Full run: about 6 hours on one 24 GB GPU. |
+| **Your time** | about 6 hours: reading takes about 90 minutes; the rest is running the cells and doing the exercises |
+| **Runs on** | a free GPU notebook: Colab (T4 GPU) or Kaggle (GPU T4 x2). On a laptop CPU the smoke run takes about 2 minutes. |
+| **Full run** | Optional, and machine time: it trains while you do something else. About 6 hours on one 24 GB GPU: a rented RTX 4090 (about US$2), or about 8 hours on an L4 or A10G (US$7 to US$8). A free T4 would need about 40 hours, more than Kaggle's 30 free GPU hours a week: rent a GPU for this one. |
 | **Tracks** | required for every track except the practitioner fast path |
 
 ## Setup

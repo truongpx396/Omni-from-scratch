@@ -37,8 +37,9 @@ equal or gets better.
 |---|---|
 | **You will** | profile a training step, compute the model's share of peak speed, and add fused attention, bf16, a fused optimizer, `torch.compile`, gradient checkpointing, Muon and data prefetching |
 | **You need** | Chapter 05 (the training loop) and Chapter 06 (the modern model) |
-| **Reading time** | about 90 minutes |
-| **Compute** | about 3 minutes on a laptop CPU. Full benchmark: about 30 minutes on one 24 GB GPU. |
+| **Your time** | about 6 hours: reading takes about 90 minutes; the rest is running the cells and doing the exercises |
+| **Runs on** | a free GPU notebook: Colab (T4 GPU) or Kaggle (GPU T4 x2). On a laptop CPU the smoke run takes about 2 minutes. |
+| **Full run** | Optional, and machine time: it trains while you do something else. About 30 minutes on one 24 GB GPU: a rented RTX 4090 (about US$0.20), or about 40 minutes on an L4 or A10G (US$0.55 to US$0.66). On a free T4 (Colab or Kaggle): about 3 hours in fp16 with `precision.dtype=auto`. On a T4 the speed-ups come out different: it has no fast bf16. |
 | **Tracks** | required for every track |
 
 ## Setup

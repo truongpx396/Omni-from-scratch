@@ -73,8 +73,6 @@ if ON_CLOUD and importlib.util.find_spec("torchao") and torchao_blocks_peft():
 # |---|---|
 # | **You will** | choose between building and fine-tuning, add LoRA adapters with peft, fine-tune with trl, and measure the change |
 # | **You need** | Chapter 11 (fine-tuning and LoRA); the `practitioner` dependency group; internet access for the Hub |
-# | **Reading time** | about 40 minutes |
-# | **Compute** | about 2 minutes on a laptop CPU with a tiny model. Full run: about 2 hours on one 24 GB GPU. |
 # | **Tracks** | the practitioner fast path |
 
 # %% [markdown]

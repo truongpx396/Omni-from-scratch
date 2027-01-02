@@ -46,8 +46,6 @@
 # |---|---|
 # | **You will** | compute attention by hand; build one head; add a causal mask; build many heads; check against PyTorch |
 # | **You need** | Chapter 01 (tensors). Chapter 02 is helpful but not required. |
-# | **Reading time** | about 45 minutes |
-# | **Compute** | under 1 minute on a laptop CPU. No GPU needed. |
 # | **Tracks** | required for Laptop, Single-GPU and Scale-up; optional for Practitioner |
 
 # %% [markdown]

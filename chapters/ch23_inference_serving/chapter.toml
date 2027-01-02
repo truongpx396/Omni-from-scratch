@@ -13,6 +13,8 @@ objectives = [
 ]
 prerequisites = ["ch06", "ch17", "ch22"]
 reading_minutes = 90
+study_hours = 5  # your time: reading, running the cells, exercises (an estimate until the pilot)
+gives = "a fast, small model behind a voice and image demo"
 exports = [
   "omni/infer/batching.py",
   "omni/infer/engine.py",
@@ -40,7 +42,8 @@ practitioner = "required"
 
 [compute]
 notebook = "cpu"  # the Colab or Kaggle runtime the notebook needs: "cpu" or "gpu"
-full = "none"  # no training; serving the full Thinker-Talker needs one 24 GB GPU for SC-005's latency
+full = "none"
+full_note = "Serving the full Thinker-Talker fast enough for the first-audio target needs one 24 GB GPU."
 
 [compute.smoke]
 hardware = "laptop-cpu"

@@ -52,8 +52,6 @@
 # |---|---|
 # | **You will** | build a task harness, score multiple choice by likelihood, run generated code safely, score images, speech and video, measure latency, check for contamination, and write a report card |
 # | **You need** | the models of Chapters 06, 11 and 13 to 17 (the chapter uses whichever you have) |
-# | **Reading time** | about 75 minutes |
-# | **Compute** | about 3 minutes on a laptop CPU. Full run: about 1 hour on one 24 GB GPU. |
 # | **Tracks** | required for every track |
 
 # %% [markdown]

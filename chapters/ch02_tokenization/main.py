@@ -43,8 +43,6 @@
 # |---|---|
 # | **You will** | turn text into bytes; learn merges by hand; train a fast tokenizer; add special tokens; measure compression |
 # | **You need** | Chapter 01 helps but is not required. Basic Python lists and dictionaries. |
-# | **Reading time** | about 60 minutes |
-# | **Compute** | about 30 seconds on a laptop CPU. No GPU needed. |
 # | **Tracks** | required for every track |
 
 # %% [markdown]

@@ -41,8 +41,6 @@
 # |---|---|
 # | **You will** | install the project; check your machine; choose a track; run a smoke test; learn the chapter layout and configs |
 # | **You need** | a computer with Python skills. No GPU needed. |
-# | **Reading time** | about 30 minutes |
-# | **Compute** | about 10 seconds on any laptop |
 # | **Tracks** | required for every track |
 
 # %% [markdown]
@@ -115,7 +113,8 @@ omni(["doctor"])
 # | Track | Hardware | What you run |
 # |---|---|---|
 # | Laptop | 16 GB RAM, no GPU | every chapter's smoke run |
-# | Single-GPU | one 24 GB GPU | every full run, and the baseline capstone |
+# | Free cloud GPU | a T4 on Colab or Kaggle | every notebook, and the shorter full runs |
+# | Single-GPU | one 24 GB GPU, your own or rented | every full run, and the baseline capstone |
 # | Scale-up | up to one node with 8 H100 GPUs | distributed training, and the pro capstone |
 # | Practitioner fast path | any | only the chapters marked "required" for practitioners |
 #
@@ -273,8 +272,9 @@ main(["--config", "configs/smoke.toml"])
 # %% [markdown]
 # ## Scale-up path
 #
-# - **When smoke runs feel easy:** rent one 24 GB GPU for the full runs.
-#   `docs/hardware-and-cost.md` compares prices.
+# - **When smoke runs feel easy:** try a full run. The shorter ones fit a free T4 on Colab or
+#   Kaggle, about 6 times slower than a 24 GB GPU; for the rest, rent one 24 GB GPU.
+#   Each chapter's "At a glance" gives both times, and `docs/hardware-and-cost.md` compares prices.
 # - **For the pro capstone:** rent a node with 8 H100 GPUs for a day. The same code runs there.
 # - **Without a computer:** free cloud notebooks run every smoke run (`setup/cloud-notebooks.md`).
 

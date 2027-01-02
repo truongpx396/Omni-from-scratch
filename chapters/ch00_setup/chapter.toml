@@ -13,6 +13,8 @@ objectives = [
 ]
 prerequisites = []
 reading_minutes = 30
+study_hours = 1  # your time: reading, running the cells, exercises (an estimate until the pilot)
+gives = "a working machine and a chosen track"
 exports = []
 boundary_in = []
 boundary_out = []

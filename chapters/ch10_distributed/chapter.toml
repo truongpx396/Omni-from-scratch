@@ -13,6 +13,8 @@ objectives = [
 ]
 prerequisites = ["ch05", "ch06", "ch08"]
 reading_minutes = 90
+study_hours = 6  # your time: reading, running the cells, exercises (an estimate until the pilot)
+gives = "training split across many GPUs"
 exports = [
   "omni/train/distributed/cp.py",
   "omni/train/distributed/ddp.py",
@@ -41,8 +43,13 @@ practitioner = "optional"
 
 [compute]
 notebook = "cpu"  # the Colab or Kaggle runtime the notebook needs: "cpu" or "gpu"
-full = { hardware = "rtx4090-24gb", hours = 1.0, memory_gb = 20.0, cost_usd = 0.8 }  # 2 GPUs
+full = { hardware = "rtx4090-24gb", hours = 1.0, memory_gb = 20.0, cost_usd = 0.8, gpus = 2 }
 
 [compute.smoke]
 hardware = "laptop-cpu"
 minutes = 2.0
+note = "as 2 to 4 simulated processes"
+
+[compute.t4]  # replaces the estimate for a free T4
+text = "Kaggle's free GPU T4 x2 runs it in fp16 with batches of 16: the two-GPU tests took about 6 minutes there (measured 2027-01-02), and the scaling measurement needs about 6 hours."
+short = "Kaggle T4 x2: ~6 hours"

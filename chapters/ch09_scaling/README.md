@@ -37,8 +37,9 @@ size, a token count, a time and a cost.
 |---|---|
 | **You will** | design a sweep, fit a scaling law, predict a 10x run within 5%, plan a run from a budget, and design fair small experiments |
 | **You need** | Chapter 06 (the modern model) and Chapter 08 (the benchmark tools) |
-| **Reading time** | about 75 minutes |
-| **Compute** | about 6 minutes on a laptop CPU. Full sweep: about 2 hours on one 24 GB GPU. |
+| **Your time** | about 4 hours: reading takes about 75 minutes; the rest is running the cells and doing the exercises |
+| **Runs on** | a free GPU notebook: Colab (T4 GPU) or Kaggle (GPU T4 x2). On a laptop CPU the smoke run takes about 1 minute. |
+| **Full run** | Optional, and machine time: it trains while you do something else. About 2 hours on one 24 GB GPU: a rented RTX 4090 (about US$0.80), or about 3 hours on an L4 or A10G (US$2 to US$3). On a free T4 (Colab or Kaggle): about 13 hours in fp16 with `precision.dtype=auto`, over more than one session: keep checkpoints and continue with `--resume auto`. |
 | **Tracks** | required for every track |
 
 ## Setup

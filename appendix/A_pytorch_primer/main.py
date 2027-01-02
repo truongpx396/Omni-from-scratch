@@ -37,8 +37,6 @@
 # |---|---|
 # | **You will** | make tensors; get gradients; write a module; batch data; pick a device; save and load weights |
 # | **You need** | basic Python |
-# | **Reading time** | about 40 minutes |
-# | **Compute** | a few seconds on a laptop CPU |
 # | **Tracks** | optional for every track; read it if PyTorch is new to you |
 
 # %% [markdown]

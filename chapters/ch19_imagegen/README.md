@@ -43,8 +43,9 @@ Omni models increasingly answer with pictures as well as words. Two designs domi
 |---|---|
 | **You will** | measure whether a picture matches its caption, train a tiny VAE, write flow matching and its sampler with guidance, generate image codes autoregressively, and compare the two per unit of compute |
 | **You need** | Chapter 16 (image codes), Chapter 13 (shape scenes) and Chapter 06 (the modern model) |
-| **Reading time** | about 90 minutes |
-| **Compute** | about 20 minutes on a laptop CPU. Full run: about 6 hours on one 24 GB GPU. |
+| **Your time** | about 5 hours: reading takes about 90 minutes; the rest is running the cells and doing the exercises |
+| **Runs on** | a free GPU notebook: Colab (T4 GPU) or Kaggle (GPU T4 x2). On a laptop CPU the smoke run takes about 9 minutes. |
+| **Full run** | Optional, and machine time: it trains while you do something else. About 6 hours on one 24 GB GPU: a rented RTX 4090 (about US$2), or about 8 hours on an L4 or A10G (US$7 to US$8). A free T4 would need about 40 hours, more than Kaggle's 30 free GPU hours a week: rent a GPU for this one. |
 | **Tracks** | required for the single-GPU and scale-up tracks; optional on a laptop |
 
 ## Setup

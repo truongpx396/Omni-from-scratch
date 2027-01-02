@@ -46,8 +46,6 @@
 # |---|---|
 # | **You will** | read a speedrun config, run the stages with resume and time tracking, compare tiers, run the all-from-scratch mode and the add-ons, and submit a report card |
 # | **You need** | every chapter from 02 to 23 (the speedrun reuses their stages) |
-# | **Reading time** | about 60 minutes |
-# | **Compute** | about 8 minutes on a laptop CPU for this page's reduced run; the smoke tier takes under 30 minutes. Baseline: 24 hours on one 24 GB GPU. |
 # | **Tracks** | required for every track |
 
 # %% [markdown]

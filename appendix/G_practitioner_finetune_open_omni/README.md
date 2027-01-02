@@ -65,8 +65,9 @@ if ON_CLOUD and importlib.util.find_spec("torchao") and torchao_blocks_peft():
 |---|---|
 | **You will** | choose between building and fine-tuning, add LoRA adapters with peft, fine-tune with trl, and measure the change |
 | **You need** | Chapter 11 (fine-tuning and LoRA); the `practitioner` dependency group; internet access for the Hub |
-| **Reading time** | about 40 minutes |
-| **Compute** | about 2 minutes on a laptop CPU with a tiny model. Full run: about 2 hours on one 24 GB GPU. |
+| **Your time** | about 2 hours: reading takes about 40 minutes; the rest is running the cells and doing the exercises |
+| **Runs on** | a laptop CPU, or a free Colab or Kaggle notebook on a CPU runtime. The smoke run takes about 2 minutes (with a tiny model). |
+| **Full run** | Optional, and machine time: it trains while you do something else. About 2 hours on one 24 GB GPU: a rented RTX 4090 (about US$0.80), or about 3 hours on an L4 or A10G (US$2 to US$3). It does not fit a free T4: the 7-billion-parameter model needs about 22 GB. |
 | **Tracks** | the practitioner fast path |
 
 ## 1. Build or fine-tune?
